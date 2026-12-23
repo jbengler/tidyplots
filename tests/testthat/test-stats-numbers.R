@@ -1,30 +1,7 @@
 # Are the right groups compared, and are the numbers right? Results are checked
-# against base R and rstatix.
+# against base R and rstatix. Plot layouts are checked in test-stats-rules.R.
 
 # Pairs of groups compared ------------------------------------------------------
-
-test_that("comparisons along x use level names and exact p values", {
-  p <- study |>
-    tidyplot(x = treatment, y = score) |>
-    add_test_pvalue(ref_group = "A", p_adjust_method = "holm", hide_info = TRUE)
-  r <- test_results(p)
-  expect_equal(r$group1, c("A", "A", "A"))
-  expect_equal(r$group2, c("B", "C", "D"))
-  raw <- vapply(
-    c("B", "C", "D"),
-    function(g) {
-      stats::t.test(
-        study$score[study$treatment == "A"],
-        study$score[study$treatment == g]
-      )$p.value
-    },
-    numeric(1)
-  )
-  expect_equal(r$p, unname(raw))
-  # adjusted from exact, not rounded p values
-  expect_equal(r$p.adj, unname(stats::p.adjust(raw, "holm")))
-  expect_equal(r$label[1], format_p_value(r$p.adj[1], 0.0001))
-})
 
 test_that("ref.group and comparisons take group names", {
   p <- study |> tidyplot(x = treatment, y = score)
@@ -39,15 +16,6 @@ test_that("ref.group and comparisons take group names", {
     add_test_pvalue(ref_group = "B", hide_info = TRUE) |>
     reorder_x_axis_levels("D", "C")
   expect_equal(unique(test_results(q)$group1), "B")
-})
-
-test_that("tests are computed per facet panel", {
-  p <- study |>
-    tidyplot(x = treatment, y = score) |>
-    add_test_pvalue(hide_info = TRUE) |>
-    split_plot(by = group)
-  r <- test_results(p)
-  expect_equal(paste(r$PANEL, r$group1, r$group2), c("1 A B", "2 C D"))
 })
 
 test_that("tests follow later changes of the data", {
@@ -91,20 +59,6 @@ test_that("the name of the test is taken from the result", {
   expect_equal(r$method, expected$method)
   expect_equal(r$statistic_name, "W")
   expect_equal(r$p, expected$p.value)
-})
-
-test_that("tests use untransformed values on a transformed axis", {
-  p <- study |>
-    tidyplot(x = treatment, y = score) |>
-    add_test_pvalue(comparisons = list(c("A", "C")), hide_info = TRUE) |>
-    adjust_y_axis(transform = "log10")
-  expect_equal(
-    test_results(p)$p,
-    stats::t.test(
-      study$score[study$treatment == "A"],
-      study$score[study$treatment == "C"]
-    )$p.value
-  )
 })
 
 test_that("tests include values outside the scale limits", {
@@ -263,17 +217,6 @@ test_that("Dunn's test matches rstatix", {
   expect_equal(h$p.adj, stats::p.adjust(expected_p, "holm"), tolerance = 1e-9)
 })
 
-test_that("post-hoc tests work within color groups", {
-  s <- suppressWarnings(
-    study |>
-      tidyplot(x = dose, y = score, color = group) |>
-      add_test_pvalue(method = "tukey_hsd", hide_info = TRUE) |>
-      get_stats()
-  )
-  expect_equal(s$axis_group, c("high", "low"))
-  expect_true(all(s$status == "computed"))
-})
-
 test_that("groups without variation fail instead of giving p = 0", {
   # 0.1 + 0.2 and 0.3 differ by a rounding error only
   constant <- list(
@@ -389,22 +332,6 @@ test_that("add_test_letters() uses alpha and p.adjust.method", {
   expect_equal(strict, expected)
   t_holm <- get_stats(p |> add_test_letters(method = "t_test", p_adjust_method = "holm", hide_info = TRUE))
   expect_equal(t_holm$p.adj, stats::p.adjust(t_holm$p, "holm"))
-})
-
-test_that("letters are computed per group of the discrete axis and per panel", {
-  g <- study |>
-    tidyplot(x = dose, y = score, color = group) |>
-    add_test_letters(method = "t_test", hide_info = TRUE) |>
-    get_stats(table = "groups")
-  expect_equal(g$axis_group, c("high", "high", "low", "low"))
-  expect_equal(g$letters, c("a", "b", "a", "b"))
-  g <- study |>
-    tidyplot(x = treatment, y = score) |>
-    add_test_letters(hide_info = TRUE) |>
-    split_plot(by = group) |>
-    get_stats(table = "groups")
-  expect_equal(g$facet, rep(c("group = placebo", "group = treatment"), each = 2))
-  expect_equal(g$letters[g$facet == "group = treatment"], c("a", "b"))
 })
 
 test_that("groups without values get no letters", {

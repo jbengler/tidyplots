@@ -298,4 +298,8 @@ test_that("rule: horizontal plots and reordering change no results", {
     expect_equal(results("horizontal color groups", test), results("color groups", test))
     expect_equal(results("reversed color groups", test), results("color groups", test))
   }
+  # brackets have the same distance to the values
+  heights <- function(name) rule_rows(rule_plot(layouts[[name]], add_test_pvalue), "comparison")$y
+  expect_equal(heights("horizontal"), heights("vertical"))
+  expect_equal(heights("horizontal color groups"), heights("color groups"))
 })

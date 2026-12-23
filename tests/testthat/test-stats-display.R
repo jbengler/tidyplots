@@ -1,20 +1,9 @@
-# Does the plot show the results correctly? Positions of brackets, labels, and
-# letters, and hiding. The appearance is checked with images in
-# test-add-stats.R, and drawing in all plot layouts in test-stat-smoke.R.
+# Does the plot show the results correctly? Special cases of brackets, labels,
+# letters, and hiding. What holds for all plot layouts, like the positions of
+# brackets, is checked in test-stats-rules.R, the appearance with images in
+# test-add-stats.R.
 
 # Brackets ----------------------------------------------------------------------
-
-test_that("comparisons within color groups are made per x group", {
-  p <- study |>
-    tidyplot(x = dose, y = score, color = group) |>
-    add_test_pvalue(hide_info = TRUE)
-  r <- test_results(p)
-  expect_equal(r$axis_group, c("high", "low"))
-  expect_equal(r$group1, c("placebo", "placebo"))
-  expect_equal(r$group2, c("treatment", "treatment"))
-  expect_equal(r$xmin, c(0.8, 1.8))
-  expect_equal(r$xmax, c(1.2, 2.2))
-})
 
 test_that("brackets of color groups line up with groups that have values", {
   d <- data.frame(x = "a", g = rep(c("u", "v", "w"), each = 4), y = c(1:4, 3:6, NA, NA, NA, NA))
@@ -27,32 +16,6 @@ test_that("brackets of color groups line up with groups that have values", {
   expect_equal(c(uv$xmin, uv$xmax), dash)
 })
 
-test_that("horizontal plots give the same results as vertical plots", {
-  v <- study |>
-    tidyplot(x = dose, y = score, color = group) |>
-    add_test_pvalue(hide_info = TRUE)
-  h <- study |>
-    tidyplot(x = score, y = dose, color = group) |>
-    add_test_pvalue(hide_info = TRUE)
-  rv <- test_results(v)
-  rh <- test_results(h)
-  expect_equal(rh$p, rv$p)
-  expect_equal(rh$ymin, rv$xmin)
-  expect_equal(rh$ymax, rv$xmax)
-  expect_equal(rh$x, rv$y)
-  expect_true(all(rh$flipped_aes))
-})
-
-test_that("plots with tests can be built and drawn", {
-  p <- study |>
-    tidyplot(x = dose, y = score, color = group) |>
-    add_mean_bar(alpha = 0.4) |>
-    add_test_asterisks(hide_info = TRUE)
-  grDevices::pdf(NULL)
-  on.exit(grDevices::dev.off(), add = TRUE)
-  expect_no_error(ggplot2::ggplotGrob(p))
-})
-
 # Labels and hiding -------------------------------------------------------------
 
 test_that("p values are shown with the given accuracy", {
@@ -63,20 +26,6 @@ test_that("p values are shown with the given accuracy", {
     p |> add_test_pvalue(ref_group = "A", p_adjust_method = "holm", accuracy = 0.01, hide_info = TRUE)
   )
   expect_equal(r$label, format_p_value(stats::p.adjust(r$p, "holm"), 0.01))
-  r <- test_results(p |> add_test_asterisks(ref_group = "A", hide_ns = FALSE, hide_info = TRUE))
-  expect_equal(r$label, r$p.adj.signif)
-})
-
-test_that("hidden comparisons are computed but not shown", {
-  d <- study
-  d$score <- c(1, 2, 3, 4, 5, 1.5, 2.5, 3.5, 4.5, 5.5, 20, 21, 22, 23, 24, 1, 2, 3, 4, 5)
-  r <- test_results(
-    d |> tidyplot(x = treatment, y = score) |> add_test_asterisks(hide_info = TRUE)
-  )
-  expect_equal(nrow(r), 6)
-  expect_true(all(r$status == "computed"))
-  expect_equal(r$shown, r$p.adj.signif != "ns")
-  expect_true(any(!r$shown))
 })
 
 test_that("hide_ns hides the last interval, whatever its symbol", {
@@ -110,9 +59,6 @@ test_that("add_test_letters() shows letters from all pairwise comparisons", {
   labels <- built[built$row_type == "group", ]
   expect_equal(labels$label, g$letters)
   expect_true(all(labels$shown))
-  # letters above the highest value of each group
-  top <- tapply(study$score, study$treatment, max)
-  expect_true(all(labels$y > top[labels$group]))
   # the axis is not extended by hidden brackets
   expect_lt(max(built$y, na.rm = TRUE), max(study$score) * 1.2)
 })

@@ -55,16 +55,6 @@ test_that("get_stats() columns do not depend on variable names", {
   expect_equal(s$method, rep("Welch Two Sample t-test", 2))
 })
 
-test_that("get_stats() matches the labels drawn", {
-  p <- study |>
-    tidyplot(x = treatment, y = score) |>
-    add_test_pvalue(p_adjust_method = "holm", hide_info = TRUE)
-  expect_equal(
-    test_results(p)$label,
-    format_p_value(get_stats(p)$p.adj, 0.0001)
-  )
-})
-
 test_that("get_stats() returns the groups table", {
   d <- study
   d$score[d$dose == "high" & d$group == "placebo"] <- NA
