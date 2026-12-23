@@ -268,12 +268,7 @@ ff_bar <- function(.fun, .count = FALSE) {
         )
     }
     # remove padding between bar and axis
-    if (is_flipped(plot)) {
-      plot <- plot |> adjust_x_axis(padding = c(0, NA), force_continuous = TRUE)
-    } else {
-      plot <- plot |> adjust_y_axis(padding = c(0, NA), force_continuous = TRUE)
-    }
-    plot
+    remove_baseline_padding(plot)
   }
 }
 ## Dash function factory
@@ -498,13 +493,7 @@ ff_line <- function(.fun, .count = FALSE, .geom) {
     }
     if (.geom == "area") {
       # remove padding between area and axis
-      if (is_flipped(plot)) {
-        plot <- plot |>
-          adjust_x_axis(padding = c(0, NA), force_continuous = TRUE)
-      } else {
-        plot <- plot |>
-          adjust_y_axis(padding = c(0, NA), force_continuous = TRUE)
-      }
+      plot <- remove_baseline_padding(plot)
     }
     plot
   }

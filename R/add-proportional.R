@@ -155,12 +155,7 @@ ff_barstack <- function(.position_fun) {
     }
 
     # remove padding between bar and axis
-    if (is_flipped(plot)) {
-      plot <- plot |> adjust_x_axis(padding = c(0, NA), force_continuous = TRUE)
-    } else {
-      plot <- plot |> adjust_y_axis(padding = c(0, NA), force_continuous = TRUE)
-    }
-    plot
+    remove_baseline_padding(plot)
   }
 }
 #' Add bar stack
