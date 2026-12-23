@@ -13,25 +13,25 @@ test_that("stats work", {
     add_test_pvalue() |>
     vdiffr::expect_doppelganger("add stats pvalue no ref.group", fig = _)
   p2 |>
-    add_test_pvalue(ref.group = 1) |>
+    add_test_pvalue(ref_group = "A") |>
     vdiffr::expect_doppelganger("add stats pvalue ref.group", fig = _)
   p2 |>
-    add_test_pvalue(comparisons = list(c(1, 4), c(2, 3))) |>
+    add_test_pvalue(comparisons = list(c("A", "D"), c("B", "C"))) |>
     vdiffr::expect_doppelganger("add stats pvalue comparisons", fig = _)
   p2 |>
-    add_test_pvalue(ref.group = 1, p.adjust.method = "bonferroni") |>
+    add_test_pvalue(ref_group = "A", p_adjust_method = "bonferroni") |>
     vdiffr::expect_doppelganger(
       "add stats pvalue ref.group bonferroni",
       fig = _
     )
   p2 |>
-    add_test_asterisks(ref.group = 1, p.adjust.method = "bonferroni") |>
+    add_test_asterisks(ref_group = "A", p_adjust_method = "bonferroni") |>
     vdiffr::expect_doppelganger(
       "add stats asterisks ref.group bonferroni",
       fig = _
     )
   p2 |>
-    add_test_asterisks(comparisons = list(c(1, 4), c(2, 3))) |>
+    add_test_asterisks(comparisons = list(c("A", "D"), c("B", "C"))) |>
     vdiffr::expect_doppelganger("add stats asterisks comparisons", fig = _)
 
   p3 <-
@@ -45,10 +45,10 @@ test_that("stats work", {
     add_test_pvalue() |>
     vdiffr::expect_doppelganger("add grouped stats pvalue", fig = _)
   p3 |>
-    add_test_pvalue(p.adjust.method = "bonferroni") |>
+    add_test_pvalue(p_adjust_method = "bonferroni") |>
     vdiffr::expect_doppelganger("add grouped stats pvalue bonferroni", fig = _)
   p3 |>
-    add_test_asterisks(p.adjust.method = "bonferroni") |>
+    add_test_asterisks(p_adjust_method = "bonferroni") |>
     vdiffr::expect_doppelganger(
       "add grouped stats asterisks bonferroni",
       fig = _
@@ -114,11 +114,11 @@ test_that("manual stats work", {
     add_sem_errorbar()
 
   p |>
-    add_test_pvalue_manual(data = stat_df) |>
+    add_test_pvalue_manual(data = stat_df, label = "p") |>
     vdiffr::expect_doppelganger("add manual stats pvalue", fig = _)
 
   p |>
-    add_test_asterisks_manual(data = stat_df) |>
+    add_test_asterisks_manual(data = stat_df, label = "p.signif") |>
     vdiffr::expect_doppelganger("add manual stats asterisks", fig = _)
 })
 
@@ -137,11 +137,101 @@ test_that("method.args are passed on to the test", {
 
   expect_equal(first_p(p |> add_test_pvalue()), welch)
   expect_equal(
-    first_p(p |> add_test_pvalue(method.args = list(var.equal = TRUE))),
+    first_p(p |> add_test_pvalue(method_args = list(var.equal = TRUE))),
     student
   )
   expect_equal(
-    first_p(p |> add_test_asterisks(method.args = list(var.equal = TRUE))),
+    first_p(p |> add_test_asterisks(method_args = list(var.equal = TRUE))),
     student
   )
+})
+
+test_that("stats in horizontal plots work", {
+  study |>
+    tidyplot(x = score, y = treatment, color = treatment) |>
+    add_mean_dash() |>
+    add_sem_errorbar() |>
+    add_data_points() |>
+    add_test_pvalue(ref_group = "A") |>
+    vdiffr::expect_doppelganger("add stats pvalue horizontal", fig = _)
+  study |>
+    tidyplot(x = score, y = dose, color = group) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_asterisks(hide_ns = FALSE) |>
+    vdiffr::expect_doppelganger("add grouped stats asterisks horizontal", fig = _)
+})
+
+test_that("manual stats in horizontal plots work", {
+  stat_df <- data.frame(
+    group1 = c("A", "A"), group2 = c("B", "C"),
+    p = c(0.025, 0.001), p.signif = c("*", "**"), y.position = 50
+  )
+  study |>
+    tidyplot(x = score, y = treatment, color = treatment) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_asterisks_manual(data = stat_df, label = "p.signif") |>
+    vdiffr::expect_doppelganger("add manual stats asterisks horizontal", fig = _)
+})
+
+test_that("post-hoc and overall tests work", {
+  study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_omnibus() |>
+    add_test_pvalue(method = "tukey_hsd") |>
+    vdiffr::expect_doppelganger("add stats tukey omnibus", fig = _)
+  study |>
+    tidyplot(x = dose, y = score, color = group) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_omnibus(method = "welch_anova") |>
+    add_test_asterisks(method = "games_howell", hide_ns = FALSE) |>
+    vdiffr::expect_doppelganger("add grouped stats asterisks omnibus", fig = _)
+  study |>
+    tidyplot(x = score, y = treatment, color = treatment) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_omnibus(method = "kruskal_wallis") |>
+    add_test_pvalue(method = "dunn_test", p_adjust_method = "holm", ref_group = "A") |>
+    vdiffr::expect_doppelganger("add stats dunn omnibus horizontal", fig = _)
+})
+
+test_that("compact letters work", {
+  study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_mean_bar(alpha = 0.4) |>
+    add_sem_errorbar() |>
+    add_data_points() |>
+    add_test_letters() |>
+    vdiffr::expect_doppelganger("add test letters", fig = _)
+  study |>
+    tidyplot(x = dose, y = score, color = group) |>
+    add_mean_bar(alpha = 0.4) |>
+    add_data_points() |>
+    add_test_letters(method = "t_test") |>
+    vdiffr::expect_doppelganger("add grouped test letters", fig = _)
+  study |>
+    tidyplot(x = score, y = treatment, color = treatment) |>
+    add_boxplot() |>
+    add_test_letters(method = "dunn_test", p_adjust_method = "holm") |>
+    vdiffr::expect_doppelganger("add test letters horizontal", fig = _)
+})
+
+test_that("overall tests alone and with letters work", {
+  study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_omnibus() |>
+    vdiffr::expect_doppelganger("add test omnibus", fig = _)
+  study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_mean_dash() |>
+    add_data_points() |>
+    add_test_omnibus() |>
+    add_test_letters() |>
+    vdiffr::expect_doppelganger("add test omnibus letters", fig = _)
 })

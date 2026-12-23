@@ -133,7 +133,7 @@ climate |>
 study |> 
   tidyplot(x = treatment, y = score, color = treatment) |> 
   add_boxplot() |> 
-  add_test_pvalue(ref.group = 1)
+  add_test_pvalue(ref_group = "A")
 ```
 
 <img src="man/figures/README-unnamed-chunk-10-1.png" alt="" style="display: block; margin: auto;" />
@@ -199,5 +199,5 @@ without their contributions.
 
 tidyplots relies on several fantastic packages that handle all the heavy
 lifting behind the scenes. These include cli, dplyr, forcats,
-ggbeeswarm, ggplot2, ggpubr, ggrastr, ggrepel, glue, Hmisc, htmltools,
+ggbeeswarm, ggplot2, ggrastr, ggrepel, glue, Hmisc, htmltools,
 lifecycle, purrr, rlang, scales, stringr, tidyr, and tidyselect.

@@ -54,12 +54,12 @@
 <circle cx='313.44' cy='306.59' r='1.42' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='313.44' cy='220.51' r='1.42' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='313.44' cy='242.03' r='1.42' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<circle cx='377.87' cy='227.36' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='377.87' cy='204.86' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='377.87' cy='291.91' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='377.87' cy='234.20' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='377.87' cy='270.39' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <circle cx='377.87' cy='312.45' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='377.87' cy='270.39' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='377.87' cy='234.20' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='377.87' cy='291.91' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='377.87' cy='204.86' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='377.87' cy='227.36' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <polyline points='313.44,328.10 377.87,227.36 ' style='stroke-width: 0.53; stroke-linecap: butt;' />
 <polyline points='313.44,285.07 377.87,204.86 ' style='stroke-width: 0.53; stroke-linecap: butt;' />
 <polyline points='313.44,249.85 377.87,291.91 ' style='stroke-width: 0.53; stroke-linecap: butt;' />
@@ -107,9 +107,9 @@
 <text x='345.66' y='186.33' text-anchor='middle' style='font-size: 7.00px; font-family: sans;' textLength='79.39px' lengthAdjust='spacingAndGlyphs'>add paired stats asterisks</text>
 <text x='416.52' y='363.81' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='38.76px' lengthAdjust='spacingAndGlyphs'>method = t_test</text>
 <text x='416.52' y='369.86' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='47.79px' lengthAdjust='spacingAndGlyphs'>paired_by = control</text>
-<text x='416.52' y='375.91' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='58.70px' lengthAdjust='spacingAndGlyphs'>p.adjust.method = none</text>
-<text x='416.52' y='381.96' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='43.12px' lengthAdjust='spacingAndGlyphs'>ref.group = NULL</text>
+<text x='416.52' y='375.91' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='61.81px' lengthAdjust='spacingAndGlyphs'>p_adjust_method = none</text>
+<text x='416.52' y='381.96' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='44.68px' lengthAdjust='spacingAndGlyphs'>ref_group = NULL</text>
 <text x='416.52' y='388.00' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='52.46px' lengthAdjust='spacingAndGlyphs'>comparisons = NULL</text>
-<text x='416.52' y='394.05' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='39.69px' lengthAdjust='spacingAndGlyphs'>hide.ns = TRUE</text>
+<text x='416.52' y='394.05' text-anchor='end' style='font-size: 5.60px; font-family: sans;' textLength='41.25px' lengthAdjust='spacingAndGlyphs'>hide_ns = TRUE</text>
 </g>
 </svg>

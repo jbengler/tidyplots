@@ -94,7 +94,7 @@ test_that("split plot works", {
     tidyplot(x = group, y = expression, color = group) |>
     add_mean_dash() |>
     add_data_points_beeswarm(white_border = TRUE) |>
-    add_test_asterisks(comparisons = list(c(1, 3), c(2, 4))) |>
+    add_test_asterisks(comparisons = list(c("Ein", "Hin"), c("Eip", "Hip"))) |>
     adjust_size(25, 25) |>
     split_plot(by = external_gene_name) |>
     vdiffr::expect_doppelganger("split plot gene expression", fig = _)

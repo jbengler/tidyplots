@@ -55,6 +55,7 @@ reference:
 - subtitle: Statistical testing
 - contents:
   - starts_with("add_test")
+  - get_stats
 - subtitle: Annotation
 - contents:
   - starts_with("add_title")

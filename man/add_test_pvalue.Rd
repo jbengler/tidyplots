@@ -9,20 +9,21 @@ add_test_pvalue(
   plot,
   padding_top = 0.15,
   method = "t_test",
-  p.adjust.method = "none",
-  ref.group = NULL,
+  p_adjust_method = "none",
+  ref_group = NULL,
   comparisons = NULL,
   paired_by = NULL,
-  label = "{tidyplots::format_p_value(p.adj, 0.0001)}",
-  label.size = 7/ggplot2::.pt,
-  step.increase = 0.15,
+  accuracy = 1e-04,
+  fontsize = 7,
+  step_increase = 0.15,
   vjust = -0.25,
-  bracket.nudge.y = 0.1,
-  hide.ns = FALSE,
-  p.adjust.by = "panel",
-  symnum.args = list(cutpoints = c(0, 0.001, 0.01, 0.05, Inf), symbols = c("***", "**",
-    "*", "ns")),
-  method.args = list(),
+  bracket_nudge = 0.1,
+  linewidth = 0.3,
+  tip_length = 0.02,
+  hide_ns = FALSE,
+  p_adjust_by = "panel",
+  signif_symbols = c(`***` = 0.001, `**` = 0.01, `*` = 0.05, ns = 1),
+  method_args = list(),
   color = plot$tidyplot$ink,
   hide_info = FALSE,
   ...
@@ -32,20 +33,20 @@ add_test_asterisks(
   plot,
   padding_top = 0.1,
   method = "t_test",
-  p.adjust.method = "none",
-  ref.group = NULL,
+  p_adjust_method = "none",
+  ref_group = NULL,
   comparisons = NULL,
   paired_by = NULL,
-  label = "p.adj.signif",
-  label.size = 10/ggplot2::.pt,
-  step.increase = 0.2,
+  fontsize = 10,
+  step_increase = 0.2,
   vjust = 0.3,
-  bracket.nudge.y = 0.15,
-  hide.ns = TRUE,
-  p.adjust.by = "panel",
-  symnum.args = list(cutpoints = c(0, 0.001, 0.01, 0.05, Inf), symbols = c("***", "**",
-    "*", "ns")),
-  method.args = list(),
+  bracket_nudge = 0.15,
+  linewidth = 0.3,
+  tip_length = 0.02,
+  hide_ns = TRUE,
+  p_adjust_by = "panel",
+  signif_symbols = c(`***` = 0.001, `**` = 0.01, `*` = 0.05, ns = 1),
+  method_args = list(),
   color = plot$tidyplot$ink,
   hide_info = FALSE,
   ...
@@ -54,107 +55,136 @@ add_test_asterisks(
 \arguments{
 \item{plot}{A \code{tidyplot} generated with the function \code{tidyplot()}.}
 
-\item{padding_top}{Extra padding above the data points to accommodate the statistical comparisons.}
+\item{padding_top}{Extra padding above the data points to accommodate the
+statistical comparisons. In horizontal plots, the padding is added to the
+right of the data points.}
 
-\item{method}{Method for pairwise comparisons, as implemented in the rstatix
-package. Allowed values include \code{"wilcox_test"}, \code{"t_test"}, \code{"sign_test"},
-\code{"dunn_test"}, \code{"emmeans_test"}, \code{"tukey_hsd"}, and \code{"games_howell_test"}.
-Defaults to \code{"t_test"}, an unpaired Welch's t test (unequal variances).
-For Student's t test, use \code{method.args = list(var.equal = TRUE)}.}
+\item{method}{The test to use:
+\itemize{
+\item \code{"t_test"} (default): Welch's t-test, or Student's t-test with
+\code{method_args = list(var.equal = TRUE)}. With \code{paired_by}, the paired
+t-test. Computed with \code{stats::t.test()}.
+\item \code{"wilcox_test"}: Wilcoxon rank-sum test (Mann-Whitney U test). With
+\code{paired_by}, the Wilcoxon signed-rank test. Computed with
+\code{stats::wilcox.test()}.
+\item \code{"tukey_hsd"}: Tukey's HSD, the usual post-hoc test after a one-way
+ANOVA. Uses the variance pooled over all groups, with the Tukey-Kramer
+correction for unequal group sizes, as \code{stats::TukeyHSD()}.
+\item \code{"games_howell"}: Games-Howell test, like Tukey's HSD but without
+assuming equal variances. The usual post-hoc test after a Welch ANOVA.
+\item \code{"dunn_test"}: Dunn's test, the usual post-hoc test after a
+Kruskal-Wallis test. Uses the ranks over all groups, corrected for ties.
+Its p values are not adjusted, see \code{p_adjust_method}.
+}
 
-\item{p.adjust.method}{Method for adjusting p values for multiple
-comparisons, see \code{stats::p.adjust()}. Allowed values include \code{"holm"},
-\code{"hochberg"}, \code{"hommel"}, \code{"bonferroni"}, \code{"BH"}, \code{"BY"}, \code{"fdr"}, and
-\code{"none"}. Defaults to \code{"none"}.}
+The post-hoc tests \code{"tukey_hsd"}, \code{"games_howell"}, and \code{"dunn_test"} use
+all groups that are compared together, i.e. all groups in a panel, or all
+color groups within a group of the discrete axis, also when only some
+comparisons are shown with \code{ref_group} or \code{comparisons}. They do not
+support \code{paired_by} or \code{method_args}.
 
-\item{ref.group}{a character string or a numeric value specifying the
- reference group. If specified, for a given grouping variable, each of the
- group levels will be compared to the reference group (i.e. control group).
+For other tests, compute the statistics yourself and add them with
+\code{add_test_pvalue_manual()}.}
 
- \code{ref.group} can be also \code{"all"}. In this case, each of the
- grouping variable levels is compared to all (i.e. basemean).
+\item{p_adjust_method}{Method for adjusting p values for multiple
+comparisons, see \code{stats::p.adjust()}. One of \code{"none"} (default), \code{"holm"},
+\code{"hochberg"}, \code{"hommel"}, \code{"bonferroni"}, \code{"BH"}, \code{"BY"}, or \code{"fdr"}.
+The p values of \code{"tukey_hsd"} and \code{"games_howell"} are already adjusted
+for all pairs of groups compared together, so \code{p_adjust_method} must be
+\code{"none"} for them.}
 
- Allowed values can be: \itemize{ \item \strong{numeric value}: specifying
- the rank of the reference group. For example, use \code{ref.group = 1} when
- the first group is the reference; use \code{ref.group = 2} when the second
- group is the reference, and so on. This works for all situations, including
- i) when comparisons are performed between x-axis groups and ii) when
- comparisons are performed between legend groups. \item \strong{character
- value}: For example, you can use \code{ref.group = "ctrl"} instead of using
- the numeric rank value of the "ctrl" group. \item \strong{"all"}: In this
- case, each of the grouping variable levels is compared to all (i.e.
- basemean). }}
+\item{ref_group}{A reference group to compare all other groups against.
+The name of the group as shown in the plot, e.g. \code{ref_group = "A"}.
+If \code{NULL} (default), all pairs of groups are compared.}
 
-\item{comparisons}{A list of length-2 vectors. The entries in the vector are
-2 integers that correspond to the index of the groups of interest, to be compared.}
+\item{comparisons}{A list of length-2 vectors with the names of the groups
+to compare, as shown in the plot, e.g. \code{list(c("A", "B"), c("A", "C"))}.}
 
-\item{paired_by}{Variable to be used for paired analysis.}
+\item{paired_by}{Variable that identifies the pairs for a paired analysis,
+e.g. a subject or batch id. Values are paired by this variable, not by
+their order in the data.}
 
-\item{label}{character string specifying label. Can be: \itemize{ \item the
-column containing the label (e.g.: \code{label = "p"} or \code{label =
-"p.adj"}), where \code{p} is the p-value. Other possible values are
-\code{"p.signif", "p.adj.signif", "p.format", "p.format.signif", "p.adj.format"}.
-\item an
-expression that can be formatted by the \code{\link[glue]{glue}()} package.
-For example, when specifying \code{label = "Wilcoxon, p = \{p\}"}, the
-expression \{p\} will be replaced by its value. \item a combination of
-plotmath expressions and glue expressions. You may want some of the
-statistical parameter in italic; for example:\code{label = "Wilcoxon,
-italic(p)= {p}"}}.}
+\item{accuracy}{Precision of the p values shown, e.g. \code{0.001} for three
+decimal places. Smaller p values are shown as \code{"< 0.001"}. The adjusted p
+value is shown, which equals the p value if \code{p_adjust_method = "none"}.
+For other labels, see the details.}
 
-\item{label.size}{change the size of the label text}
+\item{fontsize}{Font size of the labels in points.}
 
-\item{step.increase}{numeric vector with the increase in fraction of total
-height for every additional comparison to minimize overlap.}
+\item{step_increase}{Distance between stacked brackets, as a fraction of
+the data range.}
 
-\item{vjust}{move the text up or down relative to the bracket.}
+\item{vjust}{Justification of the label towards or away from the bracket.}
 
-\item{bracket.nudge.y}{Vertical adjustment to nudge brackets by (in fraction
-of the total height). Useful to move up or move down the bracket. If
-positive value, brackets will be moved up; if negative value, brackets are
-moved down.}
+\item{bracket_nudge}{Distance between the data and the first bracket, as
+a fraction of the data range.}
 
-\item{hide.ns}{can be logical value (\code{TRUE} or \code{FALSE}) or a character vector (\code{"p.adj"} or \code{"p"}).}
+\item{linewidth}{Line width of the brackets.}
 
-\item{p.adjust.by}{Whether p values are adjusted across all comparisons
-in a panel (\code{"panel"}) or separately within each group level
-(\code{"group"}). Defaults to \code{"panel"}.}
+\item{tip_length}{Length of the bracket tips, as a fraction of the data
+range.}
 
-\item{symnum.args}{a list of arguments to pass to the function
- \code{\link[stats]{symnum}} for symbolic number coding of p-values. For
- example, \code{symnum.args = list(cutpoints = c(0, 0.0001, 0.001, 0.01,
- 0.05, Inf), symbols = c("****", "***", "**", "*",  "ns"))}.
+\item{hide_ns}{Whether to hide non-significant comparisons, i.e. those in
+the last interval of \code{signif_symbols}. \code{TRUE} or \code{"p.adj"} hides them
+based on the adjusted p value, \code{"p"} based on the unadjusted p value. Hidden comparisons are still computed and returned by
+\code{get_stats()}.}
 
- In other words, we use the following convention for symbols indicating
- statistical significance: \itemize{ \item \code{ns}: p > 0.05 \item
- \code{*}: p <= 0.05 \item \code{**}: p <= 0.01 \item \code{***}: p <= 0.001
- \item \code{****}:  p <= 0.0001 }
+\item{p_adjust_by}{For comparisons within color groups, whether p values
+are adjusted across all comparisons in the panel (\code{"panel"}, default) or
+separately within each group of the discrete axis (\code{"group"}). p values
+are never adjusted across panels of \code{split_plot()} or across several
+calls of \code{add_test_pvalue()}.}
 
- Note: If \code{symnum.args} is provided, it takes precedence over
- \code{signif.cutoffs}.}
+\item{signif_symbols}{The significance symbols, as a named vector of the
+upper limits of their p values, e.g.
+\code{c("***" = 0.001, "**" = 0.01, "*" = 0.05, "ns" = 1)}. As in
+\code{stats::symnum()}, the limits are included, e.g. p = 0.05 is shown as
+\code{"*"} with the defaults. The last limit must be 1.}
 
-\item{method.args}{A list of additional arguments passed on to the test
-function, for example \code{list(var.equal = TRUE)}.}
+\item{method_args}{A named list of additional arguments passed on to the
+test function, e.g. \code{list(var.equal = TRUE)} or \code{list(alternative = "less")}.
+Unknown arguments are an error.}
 
-\item{color}{A hex color for the stroke color. For example, \code{"#FFFFFF"} for white.}
+\item{color}{Color of the brackets and labels.}
 
 \item{hide_info}{Whether to hide details about the statistical testing as caption. Defaults to \code{FALSE}.}
 
-\item{...}{Arguments passed on to \code{ggpubr::geom_pwc()}.}
+\item{...}{Other arguments passed on to \code{ggplot2::layer()}, e.g. the
+drawing arguments \code{linetype}, \code{alpha}, \code{family}, and \code{fontface}.}
 }
 \value{
 A \code{tidyplot} object.
 }
 \description{
-Add statistical test
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 }
 \details{
+Add pairwise statistical comparisons with brackets and p values or
+asterisks. The tests are computed with base R when the plot is built,
+separately for each panel, so they always reflect the final plot data.
+Use \code{get_stats()} to get the full results.
 \itemize{
-\item \code{add_test_pvalue()} and \code{add_test_asterisks()} use \code{ggpubr::geom_pwc()}.
-Check there for additional arguments.
-\item Known limitation: \code{add_test_pvalue()} and \code{add_test_asterisks()} expect a
-discrete variable on the x-axis and a continuous variable on the y-axis.
-To produce horizontal plots, use \code{flip_plot()}.
+\item Comparisons are made between the groups on the discrete axis. If a
+different variable is mapped to color, comparisons are made between the
+color groups within each group of the discrete axis.
+\item Works with a discrete x axis and a continuous y axis, or, for horizontal
+plots, with a discrete y axis and a continuous x axis. In horizontal plots,
+the brackets are placed to the right of the data and the labels are
+rotated.
+\item Tests use the values as they are in the data. Axis transformations (e.g.
+\code{log10}) and axis limits change only what is shown, not what is tested.
+\item \code{add_test_pvalue()} shows adjusted p values, see \code{accuracy}.
+\code{add_test_asterisks()} shows the significance symbols of the adjusted p
+values, see \code{signif_symbols}. For other labels, get the results with
+\code{get_stats()}, add a column with the labels, and show them with
+\code{add_test_pvalue_manual()}.
+\item If a comparison cannot be computed, e.g. because a group has too few
+values, or a group given in \code{ref_group} or \code{comparisons} is not present in
+a panel, a warning is shown and no bracket is drawn. The reason is
+reported by \code{get_stats()}.
+\item The argument names of tidyplots 0.4.0 with dots, e.g. \code{p.adjust.method},
+\code{ref.group}, or \code{hide.ns}, are deprecated. Use the names with
+underscores, e.g. \code{p_adjust_method}, \code{ref_group}, or \code{hide_ns}.
 }
 }
 \examples{
@@ -180,7 +210,24 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(method = "wilcoxon")
+  add_test_pvalue(method = "wilcox_test")
+
+# Post-hoc test after an overall test, see add_test_omnibus()
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_omnibus(method = "anova") |>
+  add_test_pvalue(method = "tukey_hsd")
+
+# Dunn's test with Holm adjustment
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_asterisks(method = "dunn_test", p_adjust_method = "holm")
 
 # Change p.adjust method
 study |>
@@ -188,7 +235,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(p.adjust.method = "bonferroni")
+  add_test_pvalue(p_adjust_method = "bonferroni")
 
 # Define reference group to test against
 study |>
@@ -196,7 +243,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_asterisks(ref.group = 1)
+  add_test_asterisks(ref_group = "A")
 
 # Define selected comparisons
 study |>
@@ -204,7 +251,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(comparisons = list(c(1,3),c(2,4)))
+  add_test_pvalue(comparisons = list(c("A", "C"), c("B", "D")))
 
 # Paired analysis
 x <- c(2.3, 4.5, 6.3, 3.4, 7.8, 6.7)
@@ -238,7 +285,7 @@ gene_expression |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(hide.ns = TRUE)
+  add_test_pvalue(hide_ns = TRUE)
 
 # Adjust top padding for statistical comparisons
 study |>
@@ -255,5 +302,13 @@ study |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_pvalue(hide_info = TRUE)
+
+# Horizontal plot
+study |>
+  tidyplot(x = score, y = treatment, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_pvalue(ref_group = "A")
 
 }

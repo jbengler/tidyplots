@@ -120,7 +120,7 @@ climate |>
 study |> 
   tidyplot(x = treatment, y = score, color = treatment) |> 
   add_boxplot() |> 
-  add_test_pvalue(ref.group = 1)
+  add_test_pvalue(ref_group = "A")
 ```
 
 ```{r, fig.height=3.2}
@@ -176,7 +176,6 @@ tidyplots relies on several fantastic packages that handle all the heavy lifting
     forcats,
     ggbeeswarm,
     ggplot2,
-    ggpubr,
     ggrastr,
     ggrepel,
     glue,

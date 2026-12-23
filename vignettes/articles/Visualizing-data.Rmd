@@ -466,7 +466,7 @@ study |>
 
 As you might have noted, when using these functions, a caption is automatically included that provides details about the statistical testing performed. The default is Welch's _t_ test without multiple comparison adjustment.
 
-Both can be changed by providing the `method` and `p.adjust.method` arguments.
+Both can be changed by providing the `method` and `p_adjust_method` arguments.
 
 For example, let's perform a Wilcoxon rank-sum test with Benjamini--Hochberg adjustment.
 
@@ -476,7 +476,7 @@ study |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(method = "wilcoxon", p.adjust.method = "BH")
+  add_test_pvalue(method = "wilcoxon", p_adjust_method = "BH")
 ```
 
 It often makes sense to compare all experimental conditions to a control condition. For example, let's say treatment "A" is our control.
@@ -487,7 +487,7 @@ study |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(ref.group = 1)
+  add_test_pvalue(ref_group = "A")
 ```
 
 In some scenarios you have a mixture of significant and non-significant _p_ values.
@@ -504,7 +504,7 @@ gene_expression |>
   add_test_pvalue()
 ```
 
-Here you can choose to hide the non-significant _p_ value using `hide.ns = TRUE`.
+Here you can choose to hide the non-significant _p_ value using `hide_ns = TRUE`.
 
 ```{r}
 gene_expression |> 
@@ -515,7 +515,7 @@ gene_expression |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(hide.ns = TRUE)
+  add_test_pvalue(hide_ns = TRUE)
 ```
 
 Finally, if you want to hide the caption with statistical information you can do this by providing `hide_info = TRUE`.
@@ -529,10 +529,10 @@ gene_expression |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(hide.ns = TRUE, hide_info = TRUE)
+  add_test_pvalue(hide_ns = TRUE, hide_info = TRUE)
 ```
 
-There are many more things you can do with statistical comparisons. Just check out the documentation of `add_test_pvalue()` and the underlying function `ggpubr::geom_pwc()`.
+There are many more things you can do with statistical comparisons. Just check out the documentation of `add_test_pvalue()`. To get the full results of all comparisons, including group sizes, test statistics, and exact and adjusted p values, use `get_stats()`.
 
 # Annotation
 
