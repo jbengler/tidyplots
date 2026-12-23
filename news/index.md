@@ -171,6 +171,13 @@
   of a column of `data` and has no default, so that the column shown,
   e.g. `"p"` or `"p.adj"`, is a deliberate choice; numeric columns are
   formatted with the argument `accuracy`.
+- tidyplots no longer depends on Hmisc, so that about 30 fewer packages
+  need to be installed. The results of
+  [`add_ci95_errorbar()`](https://jbengler.github.io/tidyplots/reference/add_sem_errorbar.md)
+  and
+  [`add_ci95_ribbon()`](https://jbengler.github.io/tidyplots/reference/add_sem_ribbon.md)
+  do not change ([@lhdjung](https://github.com/lhdjung),
+  [\#173](https://github.com/jbengler/tidyplots/issues/173)).
 - [`add_data_points_jitter()`](https://jbengler.github.io/tidyplots/reference/add_data_points.md),
   [`add_data_labels()`](https://jbengler.github.io/tidyplots/reference/add_data_labels.md)
   and
@@ -179,6 +186,10 @@
 
 ### Bug fixes
 
+- Negative bars and areas no longer touch the edge of the plot
+  ([@M-Colley](https://github.com/M-Colley),
+  [\#178](https://github.com/jbengler/tidyplots/issues/178),
+  [\#180](https://github.com/jbengler/tidyplots/issues/180)).
 - Color saturation now persists across multiple
   [`adjust_colors()`](https://jbengler.github.io/tidyplots/reference/adjust_colors.md)
   calls ([\#171](https://github.com/jbengler/tidyplots/issues/171)).
