@@ -2,19 +2,46 @@
 
 ## tidyplots (development version)
 
+tidyplots now computes statistical tests itself instead of using ggpubr.
+This brings post-hoc tests, overall tests, letters, and access to the
+full results. The new article “Validating statistics” shows how the
+results are verified.
+
 ### Breaking changes
 
-- The arguments of the `add_test_*()` functions use underscores instead
-  of dots, as other tidyplots functions: `p_adjust_method`,
-  `p_adjust_by`, `ref_group`, `hide_ns`, `method_args`, `step_increase`,
-  `bracket_nudge` (was `bracket.nudge.y`), and `tip_length`.
-  `label.size` is now `fontsize`, in points as in
-  [`add_mean_value()`](https://jbengler.github.io/tidyplots/reference/add_mean_bar.md),
-  and `symnum.args` is now `signif_symbols`, a named vector such as
-  `c("***" = 0.001, "**" = 0.01, "*" = 0.05, "ns" = 1)`, so that symbols
-  and limits cannot get out of sync. The names of tidyplots 0.4.0 still
-  work with a deprecation warning. `linewidth` and `tip_length` of the
-  brackets are now explicit arguments.
+#### Statistical tests
+
+These changes affect
+[`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
+and
+[`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md):
+
+- Tests now always use the original values. Before, axis transformations
+  such as `log10` could affect the p values.
+- `method` now supports `"t_test"`, `"wilcox_test"`, `"tukey_hsd"`,
+  `"games_howell"`, and `"dunn_test"`. For other tests, compute the p
+  values yourself and add them with the new
+  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md).
+- `ref_group` and `comparisons` take group names,
+  e.g. `ref_group = "A"`. Positions such as `ref_group = 1` give an
+  error that shows the name to use.
+- `label` was removed. Use `accuracy` to set the precision of p values,
+  or
+  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
+  for custom labels.
+- Wrong settings, such as unknown groups or misspelled arguments in
+  `method_args`, are now errors.
+- Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`.
+  Three have new names: `label.size` is now `fontsize`, `symnum.args` is
+  now `signif_symbols`, and `bracket.nudge.y` is now `bracket_nudge`.
+  The old names still work with a warning.
+
+All `add_test_*()` functions and
+[`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
+are experimental: their arguments and results may still change.
+
+#### Other changes
+
 - The argument `unit` of
   [`tidyplot()`](https://jbengler.github.io/tidyplots/reference/tidyplot.md),
   [`adjust_size()`](https://jbengler.github.io/tidyplots/reference/adjust_size.md),
@@ -22,137 +49,41 @@
   [`tidyplots_options()`](https://jbengler.github.io/tidyplots/reference/tidyplots_options.md)
   is now `units`, as in
   [`save_plot()`](https://jbengler.github.io/tidyplots/reference/save_plot.md).
-  The old name still works with a deprecation warning.
-- [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-  [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md),
-  [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md),
-  [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md),
-  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md),
-  and
-  [`add_test_asterisks_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  are experimental: they use the new statistics engine of tidyplots
-  described below, and their arguments and results may still change.
-- tidyplots no longer depends on ggpubr.
-  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  and
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  now compute the tests themselves with
-  [`stats::t.test()`](https://rdrr.io/r/stats/t.test.html) and
-  [`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html).
-  Supported methods are `"t_test"`, `"wilcox_test"`, and the post-hoc
-  tests `"tukey_hsd"`, `"games_howell"`, and `"dunn_test"`, see below.
-  Other methods, such as `"sign_test"` or `"emmeans_test"`, give an
-  error; compute these statistics yourself and add them with
-  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md).
-- Arguments in `...` of the `add_test_*()` functions are passed on to
-  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html)
-  instead of ggpubr, e.g. the drawing arguments `linetype`, `alpha`,
-  `family`, and `fontface`. Unknown arguments are ignored with a
-  warning. Use `fontsize` for the size of the labels and `linewidth` for
-  the brackets.
-- The settings of
-  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  and
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  are checked when the test is added. Unknown `method_args` (e.g. a
-  misspelled `var.equal`), groups in `ref_group` or `comparisons` that
-  are not in the data, and invalid `hide_ns`, `signif_symbols`, or
-  `label` are errors. `ref_group` and `comparisons` can no longer be
-  combined.
-- `ref_group` and `comparisons` of
-  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  and
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  take group names only, e.g. `ref_group = "A"` or
-  `comparisons = list(c("A", "C"))`. Group positions such as
-  `ref_group = 1` are no longer supported, because they silently
-  referred to other groups after the levels were reordered or sorted.
-  They give an error that shows the names to use instead. Numbers are
-  read as group names, e.g. for a variable with the levels 1, 2, and 5.
-  Names follow later reordering; after renaming levels, use the new
-  names.
-- The `label` argument of
-  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  and
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  with glue templates was removed.
-  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  shows the adjusted p values, with the precision set by the new
-  argument `accuracy`, e.g. `accuracy = 0.001`.
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  shows their significance symbols. For other labels, get the results
-  with
-  [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md),
-  add a column with the labels, and use
-  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md).
-- [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  and
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  test the values as they are in the data. Axis transformations
-  (e.g. `log10`) and axis limits change only what is shown, not what is
-  tested.
-- [`add_ellipse()`](https://jbengler.github.io/tidyplots/reference/add_ellipse.md)
-  with the default `type = "t"` requires the MASS package, which is now
-  listed in Suggests. Previously, it was installed as a dependency of
-  ggpubr.
+  The old name still works with a warning.
 
 ### Improvements
 
+#### Statistical tests
+
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   and
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  support the post-hoc tests `"tukey_hsd"` (Tukey’s HSD),
-  `"games_howell"` (Games-Howell test), and `"dunn_test"` (Dunn’s test).
-  They use all groups compared together, i.e. all groups of a panel, or
-  all color groups within a group of the discrete axis, and are verified
-  against [`stats::TukeyHSD()`](https://rdrr.io/r/stats/TukeyHSD.html)
-  and rstatix. The p values of Tukey’s HSD and Games-Howell are adjusted
-  by the test itself, so `p_adjust_method` must be `"none"` for them.
-- New
-  [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
-  adds a compact letter display above each group: groups that share a
-  letter are not significantly different. The letters summarize all
-  pairwise comparisons of the groups compared together, by default with
-  Tukey’s HSD, and are computed with the insert-absorb algorithm (Piepho
-  2004). They are returned by `get_stats(table = "groups")`. A shared
-  letter means that a difference could not be shown, not that the groups
-  are equal.
+  support three post-hoc tests: Tukey’s HSD (`"tukey_hsd"`),
+  Games-Howell (`"games_howell"`), and Dunn’s test (`"dunn_test"`).
 - New
   [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
-  adds an overall test of all groups compared together: a one-way ANOVA
-  (`"anova"`), Welch ANOVA (`"welch_anova"`), or Kruskal-Wallis test
-  (`"kruskal_wallis"`). Its result is shown at the top of each panel, or
-  above each group of the discrete axis when color groups are compared,
-  and returned by `get_stats(table = "omnibus")`. It can be combined
-  with the pairwise comparisons of
-  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-  or
-  [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md),
-  regardless of the order in which they are added.
+  adds the result of an ANOVA, Welch ANOVA, or Kruskal-Wallis test.
+- New
+  [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
+  adds letters above the groups. Groups that share a letter are not
+  significantly different.
 - New
   [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
-  returns the full results of all statistical comparisons in a plot:
-  groups, n, the test as reported by R, test statistic, degrees of
-  freedom, exact and adjusted p values, and significance, per panel.
-  Comparisons that are hidden by `hide_ns`, failed, or were skipped
-  because a requested group is not present in a panel are included, with
-  the reason. `get_stats(table = "groups")` returns the number of values
-  of each group compared. Without results,
-  [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
-  returns a tibble with all columns and no rows.
-- Statistical comparisons are computed separately for each panel on the
-  final plot data, so they reflect later changes such as renaming or
-  reordering levels. Comparisons that cannot be computed give a warning
-  instead of silently dropping all brackets, and so do plots where no
-  comparison is possible.
-- [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-  and their `_manual()` variants now also work in horizontal plots with
-  a discrete y axis and a continuous x axis,
-  e.g. `tidyplot(x = score, y = treatment)`. The `_manual()` variants
-  gain the argument `orientation`.
+  returns the full results of all tests in a plot.
+- New
+  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
+  and
+  [`add_test_asterisks_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
+  add p values that you computed yourself.
+- Tests now work in horizontal plots, and follow later changes such as
+  reordered groups.
+- Paired tests match values by the ID in `paired_by` and leave out
+  incomplete pairs.
+- Comparisons that cannot be computed now give a warning instead of
+  silently removing all brackets.
+
+#### Other improvements
+
 - New
   [`normalize_x()`](https://jbengler.github.io/tidyplots/reference/normalize_y.md),
   [`normalize_y()`](https://jbengler.github.io/tidyplots/reference/normalize_y.md),
@@ -163,14 +94,6 @@
 - New
   [`remove_clipping()`](https://jbengler.github.io/tidyplots/reference/remove_clipping.md)
   for disabling plot area clipping.
-- New
-  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  and
-  [`add_test_asterisks_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  for adding pre-computed statistical comparisons. `label` is the name
-  of a column of `data` and has no default, so that the column shown,
-  e.g. `"p"` or `"p.adj"`, is a deliberate choice; numeric columns are
-  formatted with the argument `accuracy`.
 - tidyplots no longer depends on Hmisc, so that about 30 fewer packages
   need to be installed. The results of
   [`add_ci95_errorbar()`](https://jbengler.github.io/tidyplots/reference/add_sem_errorbar.md)
@@ -183,6 +106,7 @@
   and
   [`add_data_labels_repel()`](https://jbengler.github.io/tidyplots/reference/add_data_labels.md)
   now expose the `seed` parameter.
+- Loading tidyplots now shows how to cite it in publications.
 
 ### Bug fixes
 
