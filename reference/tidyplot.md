@@ -10,11 +10,12 @@ tidyplot(
   ...,
   width = NULL,
   height = NULL,
-  unit = NULL,
+  units = NULL,
   dodge_width = NULL,
   my_style = NULL,
   paper = NULL,
-  ink = NULL
+  ink = NULL,
+  unit = lifecycle::deprecated()
 )
 ```
 
@@ -38,10 +39,10 @@ tidyplot(
   which defaults to `50`. `NA` results in taking all available space
   (ggplot2 default).
 
-- unit:
+- units:
 
-  Unit of the plot area width and height. The default (`NULL`) retrieves
-  the setting from the [tidyplots
+  Units of the plot area width and height. The default (`NULL`)
+  retrieves the setting from the [tidyplots
   options](https://jbengler.github.io/tidyplots/reference/tidyplots_options.md),
   which defaults to `"mm"`.
 
@@ -73,6 +74,10 @@ tidyplot(
   [tidyplots
   options](https://jbengler.github.io/tidyplots/reference/tidyplots_options.md),
   which defaults to `"#000000"`.
+
+- unit:
+
+  Deprecated. Use `units` instead.
 
 ## Examples
 

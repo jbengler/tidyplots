@@ -15,6 +15,14 @@
   and limits cannot get out of sync. The names of tidyplots 0.4.0 still
   work with a deprecation warning. `linewidth` and `tip_length` of the
   brackets are now explicit arguments.
+- The argument `unit` of
+  [`tidyplot()`](https://jbengler.github.io/tidyplots/reference/tidyplot.md),
+  [`adjust_size()`](https://jbengler.github.io/tidyplots/reference/adjust_size.md),
+  and
+  [`tidyplots_options()`](https://jbengler.github.io/tidyplots/reference/tidyplots_options.md)
+  is now `units`, as in
+  [`save_plot()`](https://jbengler.github.io/tidyplots/reference/save_plot.md).
+  The old name still works with a deprecation warning.
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
   [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md),

@@ -48,11 +48,12 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tidyplots_options</span><span class="op">(</span></span>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  units <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dodge_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  my_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  paper <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ink <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  ink <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  unit <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -65,8 +66,8 @@
 tidyplots options, which defaults to <code>50</code>. <code>NA</code> results in taking all available space (ggplot2 default).</p></dd>
 
 
-<dt id="arg-unit">unit<a class="anchor" aria-label="anchor" href="#arg-unit"></a></dt>
-<dd><p>Unit of the plot area width and height. The default (<code>NULL</code>) retrieves the setting from the
+<dt id="arg-units">units<a class="anchor" aria-label="anchor" href="#arg-units"></a></dt>
+<dd><p>Units of the plot area width and height. The default (<code>NULL</code>) retrieves the setting from the
 tidyplots options, which defaults to <code>"mm"</code>.</p></dd>
 
 
@@ -91,6 +92,10 @@ tidyplots options, which defaults to <code>"#FFFFFF"</code>.</p></dd>
 <dd><p>Foreground color. The default (<code>NULL</code>) retrieves the setting from the
 tidyplots options, which defaults to <code>"#000000"</code>.</p></dd>
 
+
+<dt id="arg-unit">unit<a class="anchor" aria-label="anchor" href="#arg-unit"></a></dt>
+<dd><p>Deprecated. Use <code>units</code> instead.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -109,7 +114,7 @@ tidyplots options, which defaults to <code>"#000000"</code>.</p></dd>
 <span class="r-in"><span><span class="fu">tidyplots_options</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  width <span class="op">=</span> <span class="fl">3</span>,</span></span>
 <span class="r-in"><span>  height <span class="op">=</span> <span class="fl">4</span>,</span></span>
-<span class="r-in"><span>  unit <span class="op">=</span> <span class="st">"cm"</span>,</span></span>
+<span class="r-in"><span>  units <span class="op">=</span> <span class="st">"cm"</span>,</span></span>
 <span class="r-in"><span>  dodge_width <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>  my_style <span class="op">=</span> <span class="va">my_style</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>

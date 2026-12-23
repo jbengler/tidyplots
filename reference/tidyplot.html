@@ -50,11 +50,12 @@
 <span>  <span class="va">...</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  units <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dodge_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  my_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  paper <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ink <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  ink <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  unit <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -76,8 +77,8 @@ Additional argument are passed to <code><a href="https://ggplot2.tidyverse.org/r
 <a href="tidyplots_options.html">tidyplots options</a>, which defaults to <code>50</code>. <code>NA</code> results in taking all available space (ggplot2 default).</p></dd>
 
 
-<dt id="arg-unit">unit<a class="anchor" aria-label="anchor" href="#arg-unit"></a></dt>
-<dd><p>Unit of the plot area width and height. The default (<code>NULL</code>) retrieves the setting from the
+<dt id="arg-units">units<a class="anchor" aria-label="anchor" href="#arg-units"></a></dt>
+<dd><p>Units of the plot area width and height. The default (<code>NULL</code>) retrieves the setting from the
 <a href="tidyplots_options.html">tidyplots options</a>, which defaults to <code>"mm"</code>.</p></dd>
 
 
@@ -101,6 +102,10 @@ at least one discrete axis and to <code>0</code> for plots with two continuous a
 <dt id="arg-ink">ink<a class="anchor" aria-label="anchor" href="#arg-ink"></a></dt>
 <dd><p>Foreground color. The default (<code>NULL</code>) retrieves the setting from the
 <a href="tidyplots_options.html">tidyplots options</a>, which defaults to <code>"#000000"</code>.</p></dd>
+
+
+<dt id="arg-unit">unit<a class="anchor" aria-label="anchor" href="#arg-unit"></a></dt>
+<dd><p>Deprecated. Use <code>units</code> instead.</p></dd>
 
 </dl></div>
 
