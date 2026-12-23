@@ -35,7 +35,7 @@ test_that("tidyplot works", {
       color = group,
       width = 1,
       height = 1,
-      unit = "inch"
+      units = "inch"
     ) |>
     add_boxplot() |>
     vdiffr::expect_doppelganger("tidyplot width and height inch", fig = _)
@@ -47,7 +47,7 @@ test_that("tidyplot works", {
       color = group,
       width = NA,
       height = 1,
-      unit = "inch"
+      units = "inch"
     ) |>
     add_boxplot() |>
     vdiffr::expect_doppelganger("tidyplot width NA and height inch", fig = _)
@@ -62,7 +62,7 @@ test_that("tidyplots options work", {
   tidyplots_options(
     width = 3,
     height = 4,
-    unit = "cm",
+    units = "cm",
     dodge_width = 1,
     my_style = function(x) {
       x |>

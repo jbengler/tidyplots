@@ -12,6 +12,31 @@ test_that("is_hex_vector works", {
   expect_equal(is_hex_vector(c("#889098", "#89f987", "#fff", NA)), TRUE)
 })
 
+test_that("argument `unit` is deprecated but works", {
+  op <- options(lifecycle_verbosity = "warning")
+  on.exit({
+    tidyplots_options()
+    options(op)
+  })
+
+  expect_no_warning(new <- study |> tidyplot(x = dose, y = score, units = "cm"))
+  expect_warning(old <- study |> tidyplot(x = dose, y = score, unit = "cm"), "units")
+  expect_equal(old$tidyplot$unit, "cm")
+  expect_equal(old$tidyplot, new$tidyplot)
+  expect_named(old$mapping, names(new$mapping))
+
+  p <- study |> tidyplot(x = dose, y = score)
+  expect_no_warning(new <- p |> adjust_size(width = 1, units = "inch"))
+  expect_warning(old <- p |> adjust_size(width = 1, unit = "inch"), "units")
+  expect_equal(old$tidyplot$unit, "inch")
+  expect_equal(old$theme$panel.widths, new$theme$panel.widths)
+
+  expect_no_warning(tidyplots_options(units = "cm"))
+  expect_equal(getOption("tidyplots.unit"), "cm")
+  expect_warning(tidyplots_options(unit = "inch"), "units")
+  expect_equal(getOption("tidyplots.unit"), "inch")
+})
+
 test_that("check_input works", {
   p1 <-
     study |>

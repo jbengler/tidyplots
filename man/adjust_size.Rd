@@ -8,9 +8,10 @@ adjust_size(
   plot,
   width = NULL,
   height = NULL,
-  unit = NULL,
+  units = NULL,
   overall_width = NULL,
-  overall_height = NULL
+  overall_height = NULL,
+  unit = lifecycle::deprecated()
 )
 }
 \arguments{
@@ -19,10 +20,12 @@ adjust_size(
 \item{width, height}{Dimensions of the plot area. The default (\code{NULL}) retrieves the setting from the
 \link[=tidyplots_options]{tidyplots options}, which defaults to \code{50}. \code{NA} results in taking all available space (ggplot2 default).}
 
-\item{unit}{Unit of the plot area width and height. The default (\code{NULL}) retrieves the setting from the
+\item{units}{Units of the plot area width and height. The default (\code{NULL}) retrieves the setting from the
 \link[=tidyplots_options]{tidyplots options}, which defaults to \code{"mm"}.}
 
 \item{overall_width, overall_height}{The overall dimensions of a multiplot layout generated with \code{split_plot()}.}
+
+\item{unit}{Deprecated. Use \code{units} instead.}
 }
 \value{
 A \code{tidyplot} object.
@@ -52,7 +55,7 @@ study |>
   add_data_points_beeswarm(shape = 1) |>
   add_mean_bar(alpha = 0.4) |>
   add_sem_errorbar() |>
-  adjust_size(width = 4, height = 4, unit = "cm")
+  adjust_size(width = 4, height = 4, units = "cm")
 
 # Remove absolute dimensions and take all available space.
 # This is the ggplot2 default.

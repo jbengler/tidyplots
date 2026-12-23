@@ -3,7 +3,7 @@
 #' @param data A tidy `data.frame` to use for plotting.
 #' @param width,height Dimensions of the plot area. The default (`NULL`) retrieves the setting from the
 #'   [tidyplots options][tidyplots_options], which defaults to `50`. `NA` results in taking all available space (ggplot2 default).
-#' @param unit Unit of the plot area width and height. The default (`NULL`) retrieves the setting from the
+#' @param units Units of the plot area width and height. The default (`NULL`) retrieves the setting from the
 #'   [tidyplots options][tidyplots_options], which defaults to `"mm"`.
 #' @param dodge_width For adjusting the distance between grouped objects.
 #' The default (`NULL`) retrieves the setting from the
@@ -17,6 +17,7 @@
 #'   [tidyplots options][tidyplots_options], which defaults to `"#000000"`.
 #' @param ... Mappings for the `x` axis, `y` axis and `color`, see examples.
 #' Additional argument are passed to `ggplot2::aes()`.
+#' @param unit Deprecated. Use `units` instead.
 #'
 #' @examples
 #' study |>
@@ -44,12 +45,18 @@ tidyplot <- function(
   ...,
   width = NULL,
   height = NULL,
-  unit = NULL,
+  units = NULL,
   dodge_width = NULL,
   my_style = NULL,
   paper = NULL,
-  ink = NULL
+  ink = NULL,
+  unit = lifecycle::deprecated()
 ) {
+  if (lifecycle::is_present(unit)) {
+    lifecycle::deprecate_warn("0.5.0", "tidyplot(unit)", "tidyplot(units)")
+    units <- unit
+  }
+
   mapping <- ggplot2::aes(...)
 
   # Add .single_color column to data if `colour` and `fill` mappings are missing
@@ -75,7 +82,7 @@ tidyplot <- function(
 
   plot$tidyplot$width <- width %||% getOption("tidyplots.width") %||% 50
   plot$tidyplot$height <- height %||% getOption("tidyplots.height") %||% 50
-  plot$tidyplot$unit <- unit %||% getOption("tidyplots.unit") %||% "mm"
+  plot$tidyplot$unit <- units %||% getOption("tidyplots.unit") %||% "mm"
 
   plot$tidyplot$paper <- paper %||% getOption("tidyplots.paper") %||% "#FFFFFF"
   plot$tidyplot$ink <- ink %||% getOption("tidyplots.ink") %||% "#000000"
@@ -145,7 +152,7 @@ tidyplot <- function(
 #' tidyplots_options(
 #'   width = 3,
 #'   height = 4,
-#'   unit = "cm",
+#'   units = "cm",
 #'   dodge_width = 1,
 #'   my_style = my_style
 #'   )
@@ -167,16 +174,22 @@ tidyplot <- function(
 tidyplots_options <- function(
   width = NULL,
   height = NULL,
-  unit = NULL,
+  units = NULL,
   dodge_width = NULL,
   my_style = NULL,
   paper = NULL,
-  ink = NULL
+  ink = NULL,
+  unit = lifecycle::deprecated()
 ) {
+  if (lifecycle::is_present(unit)) {
+    lifecycle::deprecate_warn("0.5.0", "tidyplots_options(unit)", "tidyplots_options(units)")
+    units <- unit
+  }
+
   opts <- options(
     tidyplots.width = width,
     tidyplots.height = height,
-    tidyplots.unit = unit,
+    tidyplots.unit = units,
     tidyplots.dodge_width = dodge_width,
     tidyplots.my_style = my_style,
     tidyplots.paper = paper,

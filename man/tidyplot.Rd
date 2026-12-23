@@ -9,11 +9,12 @@ tidyplot(
   ...,
   width = NULL,
   height = NULL,
-  unit = NULL,
+  units = NULL,
   dodge_width = NULL,
   my_style = NULL,
   paper = NULL,
-  ink = NULL
+  ink = NULL,
+  unit = lifecycle::deprecated()
 )
 }
 \arguments{
@@ -25,7 +26,7 @@ Additional argument are passed to \code{ggplot2::aes()}.}
 \item{width, height}{Dimensions of the plot area. The default (\code{NULL}) retrieves the setting from the
 \link[=tidyplots_options]{tidyplots options}, which defaults to \code{50}. \code{NA} results in taking all available space (ggplot2 default).}
 
-\item{unit}{Unit of the plot area width and height. The default (\code{NULL}) retrieves the setting from the
+\item{units}{Units of the plot area width and height. The default (\code{NULL}) retrieves the setting from the
 \link[=tidyplots_options]{tidyplots options}, which defaults to \code{"mm"}.}
 
 \item{dodge_width}{For adjusting the distance between grouped objects.
@@ -41,6 +42,8 @@ at least one discrete axis and to \code{0} for plots with two continuous axes.}
 
 \item{ink}{Foreground color. The default (\code{NULL}) retrieves the setting from the
 \link[=tidyplots_options]{tidyplots options}, which defaults to \code{"#000000"}.}
+
+\item{unit}{Deprecated. Use \code{units} instead.}
 }
 \description{
 Create a new tidyplot

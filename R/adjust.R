@@ -372,7 +372,7 @@ adjust_y_axis <- ff_adjust_axis("y")
 #'   add_data_points_beeswarm(shape = 1) |>
 #'   add_mean_bar(alpha = 0.4) |>
 #'   add_sem_errorbar() |>
-#'   adjust_size(width = 4, height = 4, unit = "cm")
+#'   adjust_size(width = 4, height = 4, units = "cm")
 #'
 #' # Remove absolute dimensions and take all available space.
 #' # This is the ggplot2 default.
@@ -388,11 +388,17 @@ adjust_size <- function(
   plot,
   width = NULL,
   height = NULL,
-  unit = NULL,
+  units = NULL,
   overall_width = NULL,
-  overall_height = NULL
+  overall_height = NULL,
+  unit = lifecycle::deprecated()
 ) {
   plot <- check_tidyplot(plot)
+
+  if (lifecycle::is_present(unit)) {
+    lifecycle::deprecate_warn("0.5.0", "adjust_size(unit)", "adjust_size(units)")
+    units <- unit
+  }
 
   if (!is.null(width) && !is.null(overall_width)) {
     cli::cli_alert_warning(
@@ -407,7 +413,7 @@ adjust_size <- function(
 
   plot$tidyplot$width <- width %||% plot$tidyplot$width
   plot$tidyplot$height <- height %||% plot$tidyplot$height
-  plot$tidyplot$unit <- unit %||% plot$tidyplot$unit
+  plot$tidyplot$unit <- units %||% plot$tidyplot$unit
 
   width <- plot$tidyplot$width
   height <- plot$tidyplot$height

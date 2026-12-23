@@ -234,7 +234,7 @@ test_that("adjust plot area size work", {
   study |>
     tidyplot(x = dose, y = score, color = group, height = 1) |>
     add_boxplot() |>
-    adjust_size(width = 1, unit = "inch") |>
+    adjust_size(width = 1, units = "inch") |>
     vdiffr::expect_doppelganger(
       "plot area size tidyplot height adjust width inch",
       fig = _
