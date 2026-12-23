@@ -107,6 +107,25 @@ test_that("the padding of overall tests does not depend on the order of layers",
   expect_equal(g$tidyplot$padding_y[[2]], b$tidyplot$padding_y[[2]] + 0.2)
 })
 
+test_that("bars with negative values keep the padding of tests added before", {
+  d <- study
+  d$score <- -d$score - 50
+  tests <- list(
+    function(p) add_test_omnibus(p),
+    function(p) add_test_letters(p),
+    function(p) add_test_pvalue(p),
+    function(p) p |> add_test_omnibus() |> add_test_pvalue()
+  )
+  for (add in tests) {
+    v <- d |> tidyplot(x = treatment, y = score)
+    after <- (v |> add_mean_bar() |> add())$tidyplot$padding_y
+    expect_equal((v |> add() |> add_mean_bar())$tidyplot$padding_y, after)
+    expect_gt(after[[2]], 0)
+    h <- d |> tidyplot(x = score, y = treatment)
+    expect_equal((h |> add() |> add_mean_bar())$tidyplot$padding_x, after)
+  }
+})
+
 test_that("overall tests add no caption and keep the caption of comparisons", {
   b <- study |> tidyplot(x = treatment, y = score)
   expect_null((b |> add_test_omnibus())$labels$caption)

@@ -425,6 +425,11 @@ remove_baseline_padding <- function(plot) {
     padding <- c(0, NA)
   } else if (all(vals <= 0)) {
     padding <- c(NA, 0)
+    # keep the space for brackets, letters, and labels of tests added before
+    if (!is.null(plot$tidyplot$test_padding)) {
+      plot <- test_set_padding(plot, flipped, "base", 0)
+      padding <- c(NA, NA)
+    }
   } else {
     padding <- c(NA, NA)
   }
