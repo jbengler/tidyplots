@@ -73,13 +73,11 @@ smoke_displays <- list(
 
 for (layout_name in names(smoke_layouts)) {
   for (display_name in names(smoke_displays)) {
+    # Pre-computed statistics in facets need a column for the panel, see the
+    # separate test below
+    if (layout_name == "facets" && display_name == "manual") next
     test_that(paste("smoke:", display_name, "in", layout_name, "plots"), {
       layout <- smoke_layouts[[layout_name]]
-      # The facets layout shows two treatments per panel. Pre-computed
-      # statistics for A and B are shown in the first panel only.
-      if (layout_name == "facets" && display_name == "manual") {
-        skip("pre-computed statistics are tested without facets")
-      }
       expect_no_warning({
         plot <- layout$base() |>
           smoke_displays[[display_name]](groups = layout$groups) |>
