@@ -99,12 +99,18 @@ dispersion and more.
 
 ### Statistical testing
 
+- [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
+  **\[experimental\]** : Add compact letters
+- [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
+  **\[experimental\]** : Add overall test
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  : Add statistical test
+  **\[experimental\]** : Add statistical test
 - [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
   [`add_test_asterisks_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  : Add pre-computed statistics
+  **\[experimental\]** : Add pre-computed statistics
+- [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
+  **\[experimental\]** : Get statistical results
 
 ### Annotation
 

@@ -1,0 +1,120 @@
+# Add overall test
+
+**\[experimental\]**
+
+## Usage
+
+``` r
+add_test_omnibus(
+  plot,
+  method = "anova",
+  fontsize = 7,
+  padding_top = NULL,
+  color = plot$tidyplot$ink,
+  ...
+)
+```
+
+## Arguments
+
+- plot:
+
+  A `tidyplot` generated with the function
+  [`tidyplot()`](https://jbengler.github.io/tidyplots/reference/tidyplot.md).
+
+- method:
+
+  The overall test:
+
+  - `"anova"` (default): one-way ANOVA, assuming equal variances.
+    Computed with `stats::oneway.test(var.equal = TRUE)`.
+
+  - `"welch_anova"`: Welch's ANOVA, not assuming equal variances.
+    Computed with
+    [`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html).
+
+  - `"kruskal_wallis"`: Kruskal-Wallis rank sum test. Computed with
+    [`stats::kruskal.test()`](https://rdrr.io/r/stats/kruskal.test.html).
+
+- fontsize:
+
+  Font size of the label in points.
+
+- padding_top:
+
+  Extra padding added above the data points, in addition to the padding
+  of brackets or letters, to accommodate the label. In horizontal plots,
+  the padding is added to the right of the data points. Defaults to
+  `0.1`, or `0.2` for labels above each group of the discrete axis,
+  which take two lines.
+
+- color:
+
+  Color of the label.
+
+- ...:
+
+  Other arguments passed on to
+  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html),
+  e.g. `family` or `fontface`.
+
+## Value
+
+A `tidyplot` object.
+
+## Details
+
+Add an overall test of all groups compared together, e.g. a one-way
+ANOVA, shown at the top of each panel. The test is computed with base R
+when the plot is built, separately for each panel.
+
+- All groups that are compared together are tested, i.e. all groups in a
+  panel, or all color groups within each group of the discrete axis.
+
+- The overall test is independent of pairwise comparisons added with
+  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
+  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
+  or
+  [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md).
+  Pick a post-hoc test that fits it: `"tukey_hsd"` after `"anova"`,
+  `"games_howell"` after `"welch_anova"`, and `"dunn_test"` after
+  `"kruskal_wallis"`. The pairwise comparisons are shown regardless of
+  the result of the overall test.
+
+- Paired or repeated measures designs are not supported.
+
+- Unlike the other `add_test_*()` functions, no caption is added: the
+  label names the test, and the caption of pairwise comparisons is kept.
+
+- The results are returned by `get_stats(table = "omnibus")`.
+
+## Examples
+
+``` r
+# One-way ANOVA
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_omnibus()
+
+
+# With post-hoc test
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_omnibus(method = "kruskal_wallis") |>
+  add_test_pvalue(method = "dunn_test", p_adjust_method = "holm")
+
+
+# Within color groups
+study |>
+  tidyplot(x = dose, y = score, color = group) |>
+  add_mean_bar(alpha = 0.4) |>
+  add_data_points() |>
+  add_test_omnibus(method = "welch_anova")
+
+```

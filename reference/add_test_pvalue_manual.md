@@ -1,6 +1,6 @@
 # Add pre-computed statistics
 
-Add pre-computed statistics
+**\[experimental\]**
 
 ## Usage
 
@@ -9,18 +9,20 @@ add_test_pvalue_manual(
   plot,
   data,
   padding_top = 0.15,
-  label = "{tidyplots::format_p_value(p, 0.0001)}",
-  label.size = 7/ggplot2::.pt,
-  y.position = "y.position",
-  xmin = "group1",
-  xmax = "group2",
-  step.increase = 0.15,
+  label,
+  accuracy = 1e-04,
+  fontsize = 7,
+  bracket_position = "y.position",
+  bracket_start = "group1",
+  bracket_end = "group2",
+  step_increase = 0.15,
   vjust = -0.25,
-  bracket.nudge.y = 0.1,
-  bracket.size = 0.3,
-  tip.length = 0.03,
-  hide.ns = FALSE,
-  remove.bracket = FALSE,
+  bracket_nudge = 0.1,
+  linewidth = 0.3,
+  tip_length = 0.03,
+  hide_ns = FALSE,
+  hide_brackets = FALSE,
+  orientation = NA,
   color = plot$tidyplot$ink,
   ...
 )
@@ -29,18 +31,19 @@ add_test_asterisks_manual(
   plot,
   data,
   padding_top = 0.1,
-  label = "p.signif",
-  label.size = 10/ggplot2::.pt,
-  y.position = "y.position",
-  xmin = "group1",
-  xmax = "group2",
-  step.increase = 0.2,
+  label,
+  fontsize = 10,
+  bracket_position = "y.position",
+  bracket_start = "group1",
+  bracket_end = "group2",
+  step_increase = 0.2,
   vjust = 0.3,
-  bracket.nudge.y = 0.15,
-  bracket.size = 0.3,
-  tip.length = 0.03,
-  hide.ns = TRUE,
-  remove.bracket = FALSE,
+  bracket_nudge = 0.15,
+  linewidth = 0.3,
+  tip_length = 0.03,
+  hide_ns = TRUE,
+  hide_brackets = FALSE,
+  orientation = NA,
   color = plot$tidyplot$ink,
   ...
 )
@@ -55,11 +58,10 @@ add_test_asterisks_manual(
 
 - data:
 
-  a data frame containing statistical test results. The expected default
-  format should contain the following columns:
-  `group1 | group2 | p | y.position | etc`. `group1` and `group2` are
-  the groups that have been compared. `p` is the resulting p-value.
-  `y.position` is the y coordinates of the p-values in the plot.
+  A data frame with the pre-computed statistics, one row per comparison.
+  It needs columns with the two groups (see `bracket_start` and
+  `bracket_end`), the position of the bracket (see `bracket_position`),
+  and the label (see `label`), e.g. `p` or `p.signif`.
 
 - padding_top:
 
@@ -68,90 +70,80 @@ add_test_asterisks_manual(
 
 - label:
 
-  the column containing the label (e.g.: label = "p" or label =
-  "p.adj"), where `p` is the p-value. Can be also an expression that can
-  be formatted by the
-  [`glue()`](https://glue.tidyverse.org/reference/glue.html) package.
-  For example, when specifying label = "t-test, p = {p}", the expression
-  {p} will be replaced by its value. Values inserted through a glue
-  expression are taken from the raw data column and are **not** rounded
-  by `p.digits`; to round within a glue expression, wrap the value, e.g.
-  `label = "p = \{signif(p, 3)\}"` (or `{format_p_value(p)}` for the
-  p-value house style).
+  Name of the column in `data` with the labels, e.g. `"p"`, `"p.adj"`,
+  or `"p.signif"`. Required, so that it is a deliberate choice which
+  column is shown, e.g. adjusted or unadjusted p values. Numeric columns
+  are formatted with `accuracy`, other columns are shown as they are.
+  For custom labels, add a column with the labels to `data`.
 
-- label.size:
+- accuracy:
 
-  Font size of label text.
+  Precision of numeric labels, e.g. `0.001` for three decimal places.
+  Smaller values are shown as `"< 0.001"`.
 
-- y.position:
+- fontsize:
 
-  column containing the coordinates (in data units) to be used for
-  absolute positioning of the label. Default value is "y.position". Can
-  be also a numeric vector.
+  Font size of the labels in points.
 
-- xmin:
+- bracket_position:
 
-  column containing the position of the left sides of the brackets.
-  Default value is "group1".
+  Name of the column in `data` with the positions of the brackets on the
+  continuous axis, i.e. the y axis, or the x axis in horizontal plots.
 
-- xmax:
+- bracket_start, bracket_end:
 
-  (optional) column containing the position of the right sides of the
-  brackets. Default value is "group2". If NULL, the p-values are plotted
-  as a simple text.
+  Names of the columns in `data` with the two groups to compare.
 
-- step.increase:
+- step_increase:
 
-  numeric vector with the increase in fraction of total height for every
-  additional comparison to minimize overlap.
+  Distance between stacked brackets, as a fraction of the axis range.
 
 - vjust:
 
-  move the text up or down relative to the bracket. Can be also a column
-  name available in the data.
+  Justification of the label towards or away from the bracket.
 
-- bracket.nudge.y:
+- bracket_nudge:
 
-  Vertical adjustment to nudge brackets by. Useful to move up or move
-  down the bracket. If positive value, brackets will be moved up; if
-  negative value, brackets are moved down.
+  Shift of all brackets, as a fraction of the axis range.
 
-- bracket.size:
+- linewidth:
 
-  Width of the lines of the bracket.
+  Line width of the brackets.
 
-- tip.length:
+- tip_length:
 
-  numeric vector with the fraction that the bracket tips go down to
-  indicate the precise column. Interpreted relative to the reference set
-  by `tip.length.ref`. Default is 0.03.
+  Length of the bracket tips, as a fraction of the axis range.
 
-- hide.ns:
+- hide_ns:
 
-  can be logical value or a character vector.
+  Whether to hide non-significant comparisons, i.e. rows that are `"ns"`
+  in the label. If the label has no `"ns"`, e.g. for p values, the
+  column `p.signif` is used for `label = "p"`, and `p.adj.signif` for
+  `"p.adj"` and other labels. If only one of these columns is present,
+  it is used for all labels.
 
-  - Case when logical value. If TRUE, hide ns symbol when displaying
-    significance levels. Filter is done by checking the column
-    `p.adj.signif`, `p.signif`, `p.adj` and `p`.
+- hide_brackets:
 
-  - Case when character value. Possible values are "p" or "p.adj", for
-    filtering out non significant.
+  Whether to show only the labels without brackets.
 
-- remove.bracket:
+- orientation:
 
-  logical, if `TRUE`, brackets are removed from the plot. Considered
-  only in the situation, where comparisons are performed against
-  reference group or against "all".
+  `NA` (default) detects the orientation from the plot: horizontal
+  brackets for a discrete y axis and a continuous x axis, vertical
+  brackets otherwise. Use `"x"` for vertical brackets that compare
+  groups on the x axis, or `"y"` for horizontal brackets that compare
+  groups on the y axis.
 
 - color:
 
-  text and line color. Can be variable name in the data for coloring by
-  groups.
+  Color of the brackets and labels.
 
 - ...:
 
-  Arguments passed on to
-  [`ggpubr::stat_pvalue_manual()`](https://rpkgs.datanovia.com/ggpubr/reference/stat_pvalue_manual.html).
+  Other arguments passed on to
+  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html),
+  e.g. the drawing arguments `linetype`, `alpha`, `family`, and
+  `fontface`.
 
 ## Value
 
@@ -159,16 +151,55 @@ A `tidyplot` object.
 
 ## Details
 
-- `add_test_pvalue_manual()` and `add_test_asterisks_manual()` use
-  [`ggpubr::stat_pvalue_manual()`](https://rpkgs.datanovia.com/ggpubr/reference/stat_pvalue_manual.html).
-  Check there for additional arguments. These functions take
-  pre-computed statistics as input via the `data` parameter.
+Add brackets with p values or asterisks from statistics computed
+elsewhere.
 
-- Known limitation: `add_test_pvalue_manual()` and
-  `add_test_asterisks_manual()` expect a discrete variable on the x-axis
-  and a continuous variable on the y-axis. To produce horizontal plots,
-  use
-  [`flip_plot()`](https://jbengler.github.io/tidyplots/reference/flip_plot.md).
+- These functions take pre-computed statistics as input via the `data`
+  parameter. tidyplots does not verify these statistics.
+
+- Facets: if `data` contains a column with the same name as the variable
+  used in
+  [`split_plot()`](https://jbengler.github.io/tidyplots/reference/split_plot.md),
+  each row is shown in the matching panel only.
+
+- In horizontal plots, the brackets are placed to the right of the data
+  and the labels are rotated, see `orientation`.
+
+## Statistics from rstatix
+
+Results of the rstatix package can be used directly, after adding the
+bracket positions with
+[`rstatix::add_xy_position()`](https://rpkgs.datanovia.com/rstatix/reference/get_pvalue_position.html).
+These positions are already stacked, so a small `step_increase` is
+enough.
+
+    stat_df <- study |>
+      rstatix::tukey_hsd(score ~ treatment) |>
+      rstatix::add_xy_position(x = "treatment")
+
+    study |>
+      tidyplot(x = treatment, y = score, color = treatment) |>
+      add_mean_dash() |>
+      add_data_points() |>
+      add_test_pvalue_manual(data = stat_df, label = "p.adj", step_increase = 0.05)
+
+To compare color groups within each group of the x axis, the positions
+of the brackets are in the columns `xmin` and `xmax`. With one bracket
+per group, no stacking is needed.
+
+    stat_df <- study |>
+      dplyr::group_by(dose) |>
+      rstatix::t_test(score ~ group) |>
+      rstatix::add_xy_position(x = "dose")
+
+    study |>
+      tidyplot(x = dose, y = score, color = group) |>
+      add_mean_dash() |>
+      add_data_points() |>
+      add_test_pvalue_manual(
+        data = stat_df, label = "p", step_increase = 0,
+        bracket_start = "xmin", bracket_end = "xmax"
+      )
 
 ## Examples
 
@@ -184,7 +215,17 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue_manual(data = stat_df)
+  add_test_pvalue_manual(data = stat_df, label = "p")
+
+
+# Custom labels from a column
+stat_df$my_label <- "p = 0.025"
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_pvalue_manual(data = stat_df, label = "my_label")
 
 
 # Add manual asterisks
@@ -193,6 +234,15 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_asterisks_manual(data = stat_df)
+  add_test_asterisks_manual(data = stat_df, label = "p.signif")
+
+
+# Horizontal plot
+study |>
+  tidyplot(x = score, y = treatment, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_pvalue_manual(data = stat_df, label = "p")
 
 ```

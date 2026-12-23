@@ -135,7 +135,7 @@ climate |>
 study |> 
   tidyplot(x = treatment, y = score, color = treatment) |> 
   add_boxplot() |> 
-  add_test_pvalue(ref.group = 1)
+  add_test_pvalue(ref_group = "A")
 ```
 
 ![](reference/figures/README-unnamed-chunk-10-1.png)
@@ -203,7 +203,7 @@ without their contributions.
 
 tidyplots relies on several fantastic packages that handle all the heavy
 lifting behind the scenes. These include cli, dplyr, forcats,
-ggbeeswarm, ggplot2, ggpubr, ggrastr, ggrepel, glue, Hmisc, htmltools,
+ggbeeswarm, ggplot2, ggrastr, ggrepel, glue, Hmisc, htmltools,
 lifecycle, purrr, rlang, scales, stringr, tidyr, and tidyselect.
 
 # Package index
@@ -307,12 +307,18 @@ dispersion and more.
 
 ### Statistical testing
 
+- [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
+  **\[experimental\]** : Add compact letters
+- [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
+  **\[experimental\]** : Add overall test
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  : Add statistical test
+  **\[experimental\]** : Add statistical test
 - [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
   [`add_test_asterisks_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  : Add pre-computed statistics
+  **\[experimental\]** : Add pre-computed statistics
+- [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
+  **\[experimental\]** : Get statistical results
 
 ### Annotation
 

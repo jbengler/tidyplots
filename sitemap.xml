@@ -30,6 +30,8 @@
 <url><loc>https://jbengler.github.io/tidyplots/reference/add_sem_errorbar.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/add_sem_ribbon.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/add_sum_bar.html</loc></url>
+<url><loc>https://jbengler.github.io/tidyplots/reference/add_test_letters.html</loc></url>
+<url><loc>https://jbengler.github.io/tidyplots/reference/add_test_omnibus.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/add_test_pvalue.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/add_title.html</loc></url>
@@ -57,6 +59,7 @@
 <url><loc>https://jbengler.github.io/tidyplots/reference/flip_plot.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/format_p_value.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/gene_expression.html</loc></url>
+<url><loc>https://jbengler.github.io/tidyplots/reference/get_stats.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/grapes-greater-than-grapes.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/index.html</loc></url>
 <url><loc>https://jbengler.github.io/tidyplots/reference/new_color_scheme.html</loc></url>

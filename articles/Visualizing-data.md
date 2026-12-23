@@ -725,7 +725,7 @@ automatically included that provides details about the statistical
 testing performed. The default is Welch’s *t* test without multiple
 comparison adjustment.
 
-Both can be changed by providing the `method` and `p.adjust.method`
+Both can be changed by providing the `method` and `p_adjust_method`
 arguments.
 
 For example, let’s perform a Wilcoxon rank-sum test with
@@ -738,7 +738,7 @@ study |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(method = "wilcoxon", p.adjust.method = "BH")
+  add_test_pvalue(method = "wilcoxon", p_adjust_method = "BH")
 ```
 
 ![](Visualizing-data_files/figure-html/unnamed-chunk-47-1.png)
@@ -753,7 +753,7 @@ study |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(ref.group = 1)
+  add_test_pvalue(ref_group = "A")
 ```
 
 ![](Visualizing-data_files/figure-html/unnamed-chunk-48-1.png)
@@ -777,7 +777,7 @@ gene_expression |>
 ![](Visualizing-data_files/figure-html/unnamed-chunk-49-1.png)
 
 Here you can choose to hide the non-significant *p* value using
-`hide.ns = TRUE`.
+`hide_ns = TRUE`.
 
 ``` r
 
@@ -789,7 +789,7 @@ gene_expression |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(hide.ns = TRUE)
+  add_test_pvalue(hide_ns = TRUE)
 ```
 
 ![](Visualizing-data_files/figure-html/unnamed-chunk-50-1.png)
@@ -807,16 +807,17 @@ gene_expression |>
   add_mean_dash() |> 
   add_sem_errorbar() |> 
   add_data_points() |> 
-  add_test_pvalue(hide.ns = TRUE, hide_info = TRUE)
+  add_test_pvalue(hide_ns = TRUE, hide_info = TRUE)
 ```
 
 ![](Visualizing-data_files/figure-html/unnamed-chunk-51-1.png)
 
 There are many more things you can do with statistical comparisons. Just
 check out the documentation of
-[`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-and the underlying function
-[`ggpubr::geom_pwc()`](https://rpkgs.datanovia.com/ggpubr/reference/geom_pwc.html).
+[`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md).
+To get the full results of all comparisons, including group sizes, test
+statistics, and exact and adjusted p values, use
+[`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md).
 
 ## Annotation
 
