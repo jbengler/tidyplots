@@ -24,6 +24,7 @@
 * New `normalize_x()`, `normalize_y()`, and `normalize_color()` for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.
 * New `remove_clipping()` for disabling plot area clipping.
 * New `add_test_pvalue_manual()` and `add_test_asterisks_manual()` for adding pre-computed statistical comparisons. `label` is the name of a column of `data` and has no default, so that the column shown, e.g. `"p"` or `"p.adj"`, is a deliberate choice; numeric columns are formatted with the argument `accuracy`.
+* tidyplots no longer depends on Hmisc, so that about 30 fewer packages need to be installed. The results of `add_ci95_errorbar()` and `add_ci95_ribbon()` do not change (@lhdjung, #173).
 * `add_data_points_jitter()`, `add_data_labels()` and `add_data_labels_repel()` now expose the `seed` parameter.
 
 ## Bug fixes

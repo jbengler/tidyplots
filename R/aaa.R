@@ -7,9 +7,6 @@ NULL
 utils::globalVariables(c(
   ".",
   ".single_color",
-  "Lower",
-  "Mean",
-  "Upper",
   "aesthetic",
   "col_zscore",
   "count",

@@ -253,13 +253,21 @@ mean_sd <- function(x) {
   data.frame(y = mean_x, ymin = mean_x - sd_x, ymax = mean_x + sd_x)
 }
 
+# Mean with its 95% confidence interval, from the means of 1000 bootstrap
+# samples. Same results as `Hmisc::smean.cl.boot()` with the same seed.
 mean_cl_boot <- function(x) {
-  dplyr::rename(
-    data.frame(as.list(Hmisc::smean.cl.boot(x))),
-    y = Mean,
-    ymin = Lower,
-    ymax = Upper
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(data.frame(y = mean(x), ymin = NA_real_, ymax = NA_real_))
+  }
+  means <- vapply(
+    seq_len(1000),
+    function(i) mean(x[sample.int(n, replace = TRUE)]),
+    numeric(1)
   )
+  ci <- stats::quantile(means, c(0.025, 0.975), names = FALSE)
+  data.frame(y = mean(x), ymin = ci[1], ymax = ci[2])
 }
 
 tidyplot_parser <- function(text) {

@@ -1,3 +1,12 @@
+test_that("bootstrap confidence intervals match Hmisc", {
+  # set.seed(42); Hmisc::smean.cl.boot(x)
+  x <- c(2, 4, 5, 4, 6, 9, 8, 12, 15, NA, 1.5)
+  set.seed(42)
+  expect_equal(mean_cl_boot(x), data.frame(y = 6.65, ymin = 4.2, ymax = 9.2))
+  # no interval for a single value
+  expect_equal(mean_cl_boot(c(3, NA)), data.frame(y = 3, ymin = NA_real_, ymax = NA_real_))
+})
+
 test_that("is_hex_vector works", {
   expect_equal(is_hex_vector(c(2, 3, 3)), FALSE)
   expect_equal(is_hex_vector(c("jdj", "koi", "klk")), FALSE)

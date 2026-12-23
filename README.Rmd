@@ -179,7 +179,6 @@ tidyplots relies on several fantastic packages that handle all the heavy lifting
     ggrastr,
     ggrepel,
     glue,
-    Hmisc,
     htmltools,
     lifecycle,
     purrr,
