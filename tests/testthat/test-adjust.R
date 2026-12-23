@@ -1,3 +1,21 @@
+test_that("limits remove the padding only on their side", {
+  p <- study |> tidyplot(x = treatment, y = score) |> add_data_points()
+  y_range <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range
+  top <- max(study$score)
+  expect_equal(y_range(p |> adjust_y_axis(limits = c(0, NA))), c(0, top * 1.05))
+  expect_equal(y_range(p |> adjust_y_axis(limits = c(NA, 60)))[2], 60)
+  expect_lt(y_range(p |> adjust_y_axis(limits = c(NA, 60)))[1], min(study$score))
+  expect_equal(y_range(p |> adjust_y_axis(limits = c(0, 60))), c(0, 60))
+  # also after further changes, and in horizontal plots
+  q <- p |> adjust_y_axis(limits = c(0, NA)) |> adjust_x_axis(title = "x") |> add_mean_bar()
+  expect_equal(q$tidyplot$padding_y, c(0, 0.05))
+  h <- study |> tidyplot(x = score, y = treatment) |> adjust_x_axis(limits = c(0, NA))
+  expect_equal(h$tidyplot$padding_x, c(0, 0.05))
+  # the padding for brackets is kept
+  r <- p |> adjust_y_axis(limits = c(0, NA)) |> add_test_pvalue(hide_info = TRUE)
+  expect_equal((r |> adjust_y_axis(title = "y"))$tidyplot$padding_y, r$tidyplot$padding_y)
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }

@@ -29,6 +29,7 @@
 
 ## Bug fixes
 
+* Setting only one axis limit, e.g. `limits = c(0, NA)`, no longer removes the padding on the other side (#19).
 * Negative bars and areas no longer touch the edge of the plot (@M-Colley, #178, #180).
 * Color saturation now persists across multiple `adjust_colors()` calls (#171).
 * `adjust_legend_title()` now works across all mapped aesthetics (#163).

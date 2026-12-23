@@ -73,12 +73,12 @@ ff_adjust_axis <- function(axis) {
     if (axis == "y") {
       plot$tidyplot$limits_y <- limits %||% plot$tidyplot$limits_y
     }
-    # Remove padding when limits are present
+    # Remove padding on the sides with a limit
     if (!is.null(plot$tidyplot$limits_x)) {
-      plot$tidyplot$padding_x <- c(0, 0)
+      plot$tidyplot$padding_x[!is.na(plot$tidyplot$limits_x)] <- 0
     }
     if (!is.null(plot$tidyplot$limits_y)) {
-      plot$tidyplot$padding_y <- c(0, 0)
+      plot$tidyplot$padding_y[!is.na(plot$tidyplot$limits_y)] <- 0
     }
 
     # Set limits via coord_cartesian
