@@ -535,3 +535,5 @@ Output the final plot or intermediate stages to the screen or to a file.
   plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.md):
 - [Color
   schemes](https://jbengler.github.io/tidyplots/articles/Color-schemes.md):
+- [Validating
+  statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.md):
