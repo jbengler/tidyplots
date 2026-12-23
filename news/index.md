@@ -186,6 +186,9 @@
 
 ### Bug fixes
 
+- Setting only one axis limit, e.g. `limits = c(0, NA)`, no longer
+  removes the padding on the other side
+  ([\#19](https://github.com/jbengler/tidyplots/issues/19)).
 - Negative bars and areas no longer touch the edge of the plot
   ([@M-Colley](https://github.com/M-Colley),
   [\#178](https://github.com/jbengler/tidyplots/issues/178),
