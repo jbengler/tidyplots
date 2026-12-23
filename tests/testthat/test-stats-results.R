@@ -187,11 +187,19 @@ test_that("a failed computation gives no misleading second warning", {
   expect_match(w, "Computation failed")
 })
 
-test_that("Wilcoxon warnings are recorded in the notes", {
-  r <- test_results(
-    study |>
-      tidyplot(x = treatment, y = score) |>
-      add_test_pvalue(method = "wilcox_test", comparisons = list(c("A", "C")), hide_info = TRUE)
-  )
-  expect_match(r$notes, "exact")
+test_that("warnings of a test are recorded in the notes, not raised", {
+  # a test that always warns: which tests of base R warn depends on the R
+  # version, e.g. `wilcox.test()` with ties only before R 4.6.0
+  local_mocked_bindings(test_function = function(method) {
+    function(x, y, paired, ...) {
+      warning("p value is approximate")
+      stats::t.test(x, y)
+    }
+  })
+  p <- study |>
+    tidyplot(x = treatment, y = score) |>
+    add_test_pvalue(comparisons = list(c("A", "C")), hide_info = TRUE)
+  expect_no_warning(s <- get_stats(p))
+  expect_equal(s$status, "computed")
+  expect_equal(s$notes, "p value is approximate")
 })

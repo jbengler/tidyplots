@@ -66,7 +66,9 @@ right of the data points.}
 t-test. Computed with \code{stats::t.test()}.
 \item \code{"wilcox_test"}: Wilcoxon rank-sum test (Mann-Whitney U test). With
 \code{paired_by}, the Wilcoxon signed-rank test. Computed with
-\code{stats::wilcox.test()}.
+\code{stats::wilcox.test()}. For small samples with tied values, the p value
+depends on the R version: it is exact since R 4.6.0, and approximate
+before.
 \item \code{"tukey_hsd"}: Tukey's HSD, the usual post-hoc test after a one-way
 ANOVA. Uses the variance pooled over all groups, with the Tukey-Kramer
 correction for unequal group sizes, as \code{stats::TukeyHSD()}.
