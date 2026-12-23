@@ -1,3 +1,69 @@
+test_that("bar and area baseline padding handles negative values", {
+  df_pos <- tibble::tibble(x = c("A", "B"), y = c(10, 5))
+  p_pos <- df_pos |> tidyplot(x = x, y = y) |> add_mean_bar()
+  expect_equal(p_pos$tidyplot$padding_y, c(0, 0.05))
+  expect_equal(
+    ggplot2::ggplot_build(p_pos)$layout$panel_params[[1]]$y.range,
+    c(0, 10.5)
+  )
+
+  df_mix <- tibble::tibble(x = c("A", "B", "C"), y = c(10, -5, 2))
+  p_mix <- df_mix |> tidyplot(x = x, y = y) |> add_mean_bar()
+  expect_equal(p_mix$tidyplot$padding_y, c(0.05, 0.05))
+  expect_equal(
+    ggplot2::ggplot_build(p_mix)$layout$panel_params[[1]]$y.range,
+    c(-5.75, 10.75)
+  )
+
+  p_mix_flipped <- df_mix |> tidyplot(x = y, y = x) |> add_mean_bar()
+  expect_equal(p_mix_flipped$tidyplot$padding_x, c(0.05, 0.05))
+  expect_equal(
+    ggplot2::ggplot_build(p_mix_flipped)$layout$panel_params[[1]]$x.range,
+    c(-5.75, 10.75)
+  )
+
+  df_neg <- tibble::tibble(x = c("A", "B"), y = c(-10, -5))
+  p_neg <- df_neg |> tidyplot(x = x, y = y) |> add_mean_bar()
+  expect_equal(p_neg$tidyplot$padding_y, c(0.05, 0))
+  expect_equal(
+    ggplot2::ggplot_build(p_neg)$layout$panel_params[[1]]$y.range,
+    c(-10.5, 0)
+  )
+
+  p_neg_flipped <- df_neg |> tidyplot(x = y, y = x) |> add_mean_bar()
+  expect_equal(p_neg_flipped$tidyplot$padding_x, c(0.05, 0))
+  expect_equal(
+    ggplot2::ggplot_build(p_neg_flipped)$layout$panel_params[[1]]$x.range,
+    c(-10.5, 0)
+  )
+
+  df_stack <- tibble::tibble(
+    x = c("A", "A", "B", "B"),
+    y = c(10, -5, 2, 4),
+    g = c("g1", "g2", "g1", "g2")
+  )
+  p_stack <- df_stack |>
+    tidyplot(x = x, y = y, color = g) |>
+    add_barstack_absolute()
+  expect_equal(p_stack$tidyplot$padding_y, c(0.05, 0.05))
+
+  df_area <- tibble::tibble(x = 1:3, y = c(10, -5, 2))
+  p_area <- df_area |> tidyplot(x = x, y = y) |> add_mean_area()
+  expect_equal(p_area$tidyplot$padding_y, c(0.05, 0.05))
+  p_area_raw <- df_area |> tidyplot(x = x, y = y) |> add_area()
+  expect_equal(p_area_raw$tidyplot$padding_y, c(0.05, 0.05))
+
+  df_pts <- tibble::tibble(
+    x = c("A", "A", "B", "B"),
+    y = c(-2, 4, 5, 7)
+  )
+  p_pts <- df_pts |>
+    tidyplot(x = x, y = y) |>
+    add_data_points() |>
+    add_mean_bar()
+  expect_equal(p_pts$tidyplot$padding_y, c(0.05, 0.05))
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }

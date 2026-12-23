@@ -230,12 +230,7 @@ add_area <- function(
     ))
 
   # remove padding between area and axis
-  if (is_flipped(plot)) {
-    plot <- plot |> adjust_x_axis(padding = c(0, NA), force_continuous = TRUE)
-  } else {
-    plot <- plot |> adjust_y_axis(padding = c(0, NA), force_continuous = TRUE)
-  }
-  plot
+  remove_baseline_padding(plot)
 }
 
 
@@ -316,12 +311,7 @@ add_histogram <- function(plot, binwidth = NULL, bins = NULL, ...) {
     plot +
     do.call(ggplot2::geom_histogram, args)
   # remove padding between bar and axis
-  if (is_flipped(plot)) {
-    plot <- plot |> adjust_x_axis(padding = c(0, NA), force_continuous = TRUE)
-  } else {
-    plot <- plot |> adjust_y_axis(padding = c(0, NA), force_continuous = TRUE)
-  }
-  plot
+  remove_baseline_padding(plot)
 }
 
 

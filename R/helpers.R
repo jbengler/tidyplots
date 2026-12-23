@@ -405,6 +405,37 @@ is_flipped <- function(plot) {
   tail(ggplot2::ggplot_build(plot)$data, n = 1)[[1]]$flipped_aes[1]
 }
 
+# Remove padding only on the side anchored at 0; preserve padding when data spans both signs
+remove_baseline_padding <- function(plot) {
+  built <- ggplot2::ggplot_build(plot)
+  flipped <- isTRUE(tail(built$data, n = 1)[[1]]$flipped_aes[1])
+  cols <- if (flipped) c("x", "xmin", "xmax") else c("y", "ymin", "ymax")
+
+  vals <- unlist(
+    lapply(built$data, function(d) {
+      cols_present <- d[intersect(cols, names(d))]
+      cols_present <- cols_present[vapply(cols_present, is.numeric, logical(1))]
+      unlist(cols_present, use.names = FALSE)
+    }),
+    use.names = FALSE
+  )
+  vals <- vals[is.finite(vals)]
+
+  if (length(vals) == 0 || all(vals >= 0)) {
+    padding <- c(0, NA)
+  } else if (all(vals <= 0)) {
+    padding <- c(NA, 0)
+  } else {
+    padding <- c(NA, NA)
+  }
+
+  if (flipped) {
+    plot |> adjust_x_axis(padding = padding, force_continuous = TRUE)
+  } else {
+    plot |> adjust_y_axis(padding = padding, force_continuous = TRUE)
+  }
+}
+
 # Calling this function assumes that the scale type is not "!!MISSING"
 get_scale_acronym <- function(scale_type) {
   switch(
