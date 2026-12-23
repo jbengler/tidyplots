@@ -1,0 +1,425 @@
+---
+title: "Validating statistics"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center",
+  fig.width = 3.6,
+  fig.asp = 0.75,
+  dpi = 300
+)
+library(tidyplots)
+
+# Stops the build of this page if tidyplots and the reference disagree
+check_equal <- function(ours, reference, what) {
+  same <- length(ours) == length(reference) && !anyNA(c(ours, reference)) &&
+    all(abs(ours - reference) <= 1e-7 * pmax(abs(reference), 1e-7))
+  if (!same) {
+    stop("tidyplots and the reference disagree: ", what, call. = FALSE)
+  }
+}
+
+# p values as shown in this article
+show_p <- function(p) formatC(p, digits = 4, format = "g")
+```
+
+::: {.lead}
+tidyplots computes statistical tests itself and draws the results into the plot. This article lets you check both: first, that the p values are correct, and second, that they appear at the right place in the plot. All results are computed when this page is built. If a p value differed from its reference, the page could not be published.
+:::
+
+# Are the p values correct?
+
+Every test is compared with an independent reference: the corresponding function in base R, or the rstatix package for tests that base R does not offer.
+
+To make it a realistic challenge, we use the `study` dataset with one missing value, so that the groups differ in size, and with tied values.
+
+```{r}
+library(tidyplots)
+
+messy_study <- study
+messy_study$score[3] <- NA
+messy_study$score[7] <- messy_study$score[8]
+```
+
+```{r, include = FALSE}
+d <- as.data.frame(messy_study)
+values <- function(group) d$score[d$treatment == group & !is.na(d$score)]
+p <- messy_study |> tidyplot(x = treatment, y = score)
+
+# p values of a function of two groups, for each row of `s`
+by_pair <- function(s, test) {
+  unname(mapply(function(a, b) test(a, b)$p.value, s$group1, s$group2))
+}
+# p values of a result of rstatix, for each row of `s`
+from_rstatix <- function(s, result, column) {
+  pair <- function(a, b) paste(pmin(a, b), pmax(a, b))
+  result[[column]][match(pair(s$group1, s$group2), pair(result$group1, result$group2))]
+}
+# complete pairs of two groups, matched by participant
+paired <- function(a, b, test) {
+  m <- merge(d[d$treatment == a, ], d[d$treatment == b, ], by = "participant")
+  m <- m[stats::complete.cases(m[c("score.x", "score.y")]), ]
+  suppressWarnings(test(m$score.x, m$score.y, paired = TRUE))
+}
+pairs <- list(c("A", "C"), c("B", "D"))
+
+checks <- list()
+add_check <- function(method, s, reference, source, column = "p") {
+  check_equal(s[[column]], reference, method)
+  checks[[length(checks) + 1]] <<- data.frame(
+    method = method,
+    compared = if (is.null(s$group1)) "all groups" else paste(s$group1[1], "vs.", s$group2[1]),
+    ours = show_p(s[[column]][1]),
+    reference = show_p(reference[1]),
+    source = source,
+    n = length(reference)
+  )
+}
+
+s <- p |> add_test_pvalue() |> get_stats()
+welch <- by_pair(s, function(a, b) t.test(values(a), values(b)))
+add_check("Welch's t test", s, welch, "`t.test()`")
+
+s <- p |> add_test_pvalue(method_args = list(var.equal = TRUE)) |> get_stats()
+add_check(
+  "Student's t test", s,
+  by_pair(s, function(a, b) t.test(values(a), values(b), var.equal = TRUE)), "`t.test()`"
+)
+
+s <- p |> add_test_pvalue(comparisons = pairs, paired_by = participant) |> get_stats()
+add_check("Paired t test", s, by_pair(s, function(a, b) paired(a, b, t.test)), "`t.test()`")
+
+s <- p |> add_test_pvalue(method = "wilcox_test") |> get_stats()
+add_check(
+  "Wilcoxon rank-sum test", s,
+  by_pair(s, function(a, b) suppressWarnings(wilcox.test(values(a), values(b)))), "`wilcox.test()`"
+)
+
+s <- p |>
+  add_test_pvalue(method = "wilcox_test", comparisons = pairs, paired_by = participant) |>
+  get_stats()
+add_check(
+  "Wilcoxon signed-rank test", s,
+  by_pair(s, function(a, b) paired(a, b, wilcox.test)), "`wilcox.test()`"
+)
+
+s <- p |> add_test_pvalue(p_adjust_method = "holm") |> get_stats()
+add_check("Welch's t test, Holm-adjusted", s, p.adjust(welch, "holm"), "`p.adjust()`", "p.adj")
+
+s <- p |> add_test_pvalue(p_adjust_method = "BH") |> get_stats()
+add_check(
+  "Welch's t test, Benjamini-Hochberg-adjusted", s, p.adjust(welch, "BH"), "`p.adjust()`", "p.adj"
+)
+
+s <- p |> add_test_pvalue(method = "tukey_hsd") |> get_stats()
+tukey <- TukeyHSD(aov(score ~ treatment, data = d))$treatment
+add_check(
+  "Tukey's HSD", s, unname(tukey[paste(s$group2, s$group1, sep = "-"), "p adj"]), "`TukeyHSD()`"
+)
+
+s <- p |> add_test_pvalue(method = "games_howell") |> get_stats()
+add_check(
+  "Games-Howell test", s,
+  from_rstatix(
+    s, rstatix::games_howell_test(d, score ~ treatment, detailed = TRUE), "p.adj"
+  ),
+  "`rstatix::games_howell_test()`"
+)
+
+s <- p |> add_test_pvalue(method = "dunn_test") |> get_stats()
+add_check(
+  "Dunn's test", s,
+  from_rstatix(
+    s, rstatix::dunn_test(d, score ~ treatment, p.adjust.method = "none", detailed = TRUE), "p"
+  ),
+  "`rstatix::dunn_test()`"
+)
+
+omnibus <- function(method) {
+  p |> add_test_omnibus(method = method) |> get_stats(table = "omnibus")
+}
+add_check(
+  "One-way ANOVA", omnibus("anova"),
+  anova(lm(score ~ treatment, data = d))[1, "Pr(>F)"], "`anova()`"
+)
+add_check(
+  "Welch ANOVA", omnibus("welch_anova"),
+  oneway.test(score ~ treatment, data = d)$p.value, "`oneway.test()`"
+)
+add_check(
+  "Kruskal-Wallis test", omnibus("kruskal_wallis"),
+  kruskal.test(score ~ treatment, data = d)$p.value, "`kruskal.test()`"
+)
+checks <- do.call(rbind, checks)
+```
+
+The table shows the first p value of each test, side by side with its reference. The last column gives the number of p values that were compared, all of which agree.
+
+```{r, echo = FALSE}
+knitr::kable(
+  checks,
+  col.names = c("Test", "Groups", "tidyplots", "Reference", "Computed with", "p values compared"),
+  align = "llrrlr"
+)
+```
+
+# Are they shown at the right place?
+
+A correct p value above the wrong groups would be misleading. Each plot below comes with a table that was computed **without tidyplots**, directly from the data. The column _Expected_ says what you should find in the plot.
+
+```{r, include = FALSE}
+# Expected comparisons, computed with base R only. `data` has the columns
+# `group` and `value`, and optionally `within`: only groups with the same
+# `within` are compared. p values are adjusted for all comparisons, or with
+# `panels` for those with the same `within`. `plot` is only used to stop if its
+# results differ.
+expect_in_plot <- function(plot, data, adjust = "none", ref = NULL, tukey = FALSE,
+                           stars = FALSE, hide_ns = FALSE, panels = FALSE) {
+  has_within <- !is.null(data$within)
+  data$within <- if (has_within) as.character(data$within) else ""
+  out <- do.call(rbind, lapply(unique(data$within), function(w) {
+    v <- data[data$within == w & !is.na(data$value), ]
+    pairs <- utils::combn(sort(unique(as.character(v$group))), 2, simplify = FALSE)
+    if (!is.null(ref)) pairs <- Filter(function(x) ref %in% x, pairs)
+    hsd <- if (tukey) TukeyHSD(aov(value ~ group, data = v))$group
+    do.call(rbind, lapply(pairs, function(x) {
+      data.frame(within = w, a = x[1], b = x[2], p = if (tukey) {
+        hsd[paste(x[2], x[1], sep = "-"), "p adj"]
+      } else {
+        t.test(v$value[v$group == x[1]], v$value[v$group == x[2]])$p.value
+      })
+    }))
+  }))
+  together <- if (panels) out$within else rep("", nrow(out))
+  out$p.adj <- stats::ave(out$p, together, FUN = function(p) p.adjust(p, adjust))
+
+  s <- get_stats(plot)
+  check_equal(sort(s$p.adj), sort(out$p.adj), "plot")
+
+  symbol <- as.character(cut(
+    out$p.adj, c(0, 0.001, 0.01, 0.05, 1), c("***", "**", "*", "ns"), include.lowest = TRUE
+  ))
+  label <- if (stars) symbol else ifelse(out$p.adj < 0.0001, "< 0.0001", sprintf("%.4f", out$p.adj))
+  if (hide_ns) label[out$p.adj > 0.05] <- "not shown"
+  # asterisks are escaped, because they are formatting in Markdown
+  label <- gsub("*", "\\*", label, fixed = TRUE)
+  table <- data.frame(out$within, paste(out$a, "vs.", out$b), show_p(out$p.adj), label)
+  names(table) <- c("Within", "Groups", "p value", "Expected")
+  rownames(table) <- NULL
+  knitr::kable(if (has_within) table else table[-1])
+}
+score <- data.frame(group = study$treatment, value = study$score)
+```
+
+## Comparisons with a control group
+
+```{r}
+control <-
+  study |>
+  tidyplot(x = treatment, y = score) |>
+  add_mean_dash() |>
+  add_data_points() |>
+  add_test_pvalue(ref_group = "A", hide_info = TRUE)
+```
+
+::: {.row}
+::: {.col-md-6}
+```{r, echo = FALSE}
+control
+```
+:::
+::: {.col-md-6}
+```{r, echo = FALSE}
+expect_in_plot(control, score, ref = "A")
+```
+:::
+:::
+
+## Horizontal plots
+
+The same comparisons, with the groups on the y axis.
+
+```{r}
+horizontal <-
+  study |>
+  tidyplot(x = score, y = treatment) |>
+  add_mean_dash() |>
+  add_data_points() |>
+  add_test_pvalue(ref_group = "A", hide_info = TRUE)
+```
+
+::: {.row}
+::: {.col-md-6}
+```{r, echo = FALSE}
+horizontal
+```
+:::
+::: {.col-md-6}
+```{r, echo = FALSE}
+expect_in_plot(horizontal, score, ref = "A")
+```
+:::
+:::
+
+## Hiding non-significant comparisons
+
+Here, we use Tukey's HSD, and hide what is not significant.
+
+```{r}
+hidden <-
+  study |>
+  tidyplot(x = treatment, y = score) |>
+  add_mean_dash() |>
+  add_data_points() |>
+  add_test_pvalue(method = "tukey_hsd", hide_ns = TRUE, hide_info = TRUE)
+```
+
+::: {.row}
+::: {.col-md-6}
+```{r, echo = FALSE}
+hidden
+```
+:::
+::: {.col-md-6}
+```{r, echo = FALSE}
+expect_in_plot(hidden, score, tukey = TRUE, hide_ns = TRUE)
+```
+:::
+:::
+
+## Color groups with a missing group
+
+Missing groups are where brackets could most easily end up in the wrong place. In this dataset, the _low_ dose was not measured on _day 1_.
+
+```{r}
+set.seed(1)
+response <- expand.grid(
+  replicate = 1:5,
+  day = c("day 1", "day 2"),
+  dose = c("high", "low", "none"),
+  sex = c("female", "male")
+)
+response$value <- 10 +
+  c(high = 3, low = 1.5, none = 0)[as.character(response$dose)] +
+  rnorm(nrow(response))
+response <- subset(response, !(day == "day 1" & dose == "low"))
+```
+
+```{r}
+females <- subset(response, sex == "female")
+color_groups <-
+  females |>
+  tidyplot(x = day, y = value, color = dose) |>
+  add_mean_dash() |>
+  add_data_points() |>
+  add_test_asterisks(p_adjust_method = "holm", hide_ns = FALSE, hide_info = TRUE)
+```
+
+::: {.row}
+::: {.col-md-6}
+```{r, echo = FALSE}
+color_groups
+```
+:::
+::: {.col-md-6}
+```{r, echo = FALSE}
+expect_in_plot(
+  color_groups,
+  data.frame(group = females$dose, value = females$value, within = females$day),
+  adjust = "holm", stars = TRUE
+)
+```
+:::
+:::
+
+## Multiple panels
+
+In plots with multiple panels, each panel is tested and adjusted on its own.
+
+```{r}
+panels <-
+  response |>
+  tidyplot(x = dose, y = value) |>
+  add_mean_dash() |>
+  add_data_points() |>
+  add_test_pvalue(p_adjust_method = "holm", step_increase = 0.2, hide_info = TRUE) |>
+  adjust_size(width = 35, height = 40) |>
+  split_plot(rows = sex, cols = day)
+```
+
+```{r, echo = FALSE, fig.width = 4.6, fig.asp = 1.05}
+panels
+expect_in_plot(
+  panels,
+  data.frame(
+    group = response$dose, value = response$value,
+    within = paste(response$sex, response$day, sep = ", ")
+  ),
+  adjust = "holm", panels = TRUE
+)
+```
+
+## Compact letters
+
+Groups that share a letter are not significantly different. The table lists all comparisons with Tukey's HSD. The label at the top is a one-way ANOVA.
+
+```{r, include = FALSE}
+expected_letters <- function(plot, data) {
+  hsd <- TukeyHSD(aov(value ~ group, data = data))$group[, "p adj"]
+  groups <- do.call(rbind, strsplit(names(hsd), "-"))
+  drawn <- get_stats(plot, table = "groups")
+  drawn <- drawn[!is.na(drawn$letters), ]
+  letters_of <- function(g) strsplit(drawn$letters[drawn$group == g], "")[[1]]
+  shared <- mapply(
+    function(a, b) length(intersect(letters_of(a), letters_of(b))) > 0,
+    groups[, 1], groups[, 2]
+  )
+  if (!identical(unname(shared), unname(hsd > 0.05))) {
+    stop("The letters do not match the p values.", call. = FALSE)
+  }
+  knitr::kable(data.frame(
+    Groups = paste(groups[, 2], "vs.", groups[, 1]),
+    `p value` = show_p(unname(hsd)),
+    Expected = ifelse(hsd > 0.05, "share a letter", "no shared letter"),
+    check.names = FALSE
+  ), row.names = FALSE)
+}
+```
+
+```{r}
+letters_plot <-
+  study |>
+  tidyplot(x = treatment, y = score) |>
+  add_mean_dash() |>
+  add_data_points() |>
+  add_test_letters(hide_info = TRUE) |>
+  add_test_omnibus()
+```
+
+::: {.row}
+::: {.col-md-6}
+```{r, echo = FALSE}
+letters_plot
+```
+:::
+::: {.col-md-6}
+```{r, echo = FALSE}
+expected_letters(letters_plot, score)
+```
+
+Expected ANOVA: p `r if (anova(lm(value ~ group, score))[1, "Pr(>F)"] < 0.0001) "< 0.0001" else sprintf("= %.4f", anova(lm(value ~ group, score))[1, "Pr(>F)"])`
+:::
+:::
+
+# Good to know
+
+- **Wilcoxon test with ties:** For small samples with tied values, R computes exact p values since version 4.6.0, and approximate ones before. The results of tidyplots therefore depend on your version of R.
+- **Automatic tests:** Beyond this page, the tests of the tidyplots package check these and many more combinations of plots and tests whenever the code changes.
+- **Your own data:** Use `get_stats()` to get the full results behind the statistics in any tidyplot, including group sizes, test statistics, and the exact p values.
+
+This page was built with `r R.version.string`, tidyplots `r packageVersion("tidyplots")`, and rstatix `r packageVersion("rstatix")`.

@@ -41,4 +41,5 @@ Suggests:
     testthat (>= 3.0.0),
     vdiffr
 VignetteBuilder: knitr
+Config/Needs/website: rstatix
 Config/testthat/edition: 3
