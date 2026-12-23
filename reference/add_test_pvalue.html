@@ -113,7 +113,9 @@ right of the data points.</p></dd>
 t-test. Computed with <code><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">stats::t.test()</a></code>.</p></li>
 <li><p><code>"wilcox_test"</code>: Wilcoxon rank-sum test (Mann-Whitney U test). With
 <code>paired_by</code>, the Wilcoxon signed-rank test. Computed with
-<code><a href="https://rdrr.io/r/stats/wilcox.test.html" class="external-link">stats::wilcox.test()</a></code>.</p></li>
+<code><a href="https://rdrr.io/r/stats/wilcox.test.html" class="external-link">stats::wilcox.test()</a></code>. For small samples with tied values, the p value
+depends on the R version: it is exact since R 4.6.0, and approximate
+before.</p></li>
 <li><p><code>"tukey_hsd"</code>: Tukey's HSD, the usual post-hoc test after a one-way
 ANOVA. Uses the variance pooled over all groups, with the Tukey-Kramer
 correction for unequal group sizes, as <code><a href="https://rdrr.io/r/stats/TukeyHSD.html" class="external-link">stats::TukeyHSD()</a></code>.</p></li>
