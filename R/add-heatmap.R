@@ -46,13 +46,13 @@ add_heatmap <- function(
     out <-
       plot$data |>
       dplyr::mutate(
-        row_zscore = (.data[[color]] - mean(.data[[color]])) /
-          sd(.data[[color]]),
+        row_zscore = (.data[[color]] - mean(.data[[color]], na.rm = TRUE)) /
+          sd(.data[[color]], na.rm = TRUE),
         .by = tidyselect::all_of(y)
       ) |>
       dplyr::mutate(
-        col_zscore = (.data[[color]] - mean(.data[[color]])) /
-          sd(.data[[color]]),
+        col_zscore = (.data[[color]] - mean(.data[[color]], na.rm = TRUE)) /
+          sd(.data[[color]], na.rm = TRUE),
         .by = tidyselect::all_of(x)
       )
     plot <- update_data(plot, out)
