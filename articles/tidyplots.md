@@ -22,7 +22,7 @@ bunch of additional features.
 1.  Download and install [R](https://cran.r-project.org) for your
     operating system. On Windows, choose the *base* version.
 2.  Download and install [RStudio
-    Desktop](https://posit.co/download/rstudio-desktop/)
+    Desktop](https://docs.posit.co/ide/user/download.html)
 
 For more information about R programming have a look at the free online
 book [Hands-On Programming with
