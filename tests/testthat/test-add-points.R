@@ -1,3 +1,22 @@
+test_that("points are jittered without dodging", {
+  built <- function(p) ggplot2::ggplot_build(p)$data[[1]]
+  d <- data.frame(x = rep(1:3, each = 4), y = 1:12)
+  p <- d |> tidyplot(x = x, y = y)
+  expect_equal(built(p |> add_data_points())$x, d$x)
+  jittered <- built(p |> add_data_points_jitter())
+  expect_false(any(jittered$x == d$x))
+  expect_equal(jittered$y, d$y)
+  # same as with a very small dodge_width
+  reference <- built(p |> add_data_points_jitter(dodge_width = 1e-9))
+  expect_equal(jittered$x, reference$x)
+  # horizontal plots: jitter along the discrete axis, the values do not move
+  h <- study |>
+    tidyplot(x = score, y = treatment) |>
+    add_data_points_jitter(dodge_width = 0)
+  expect_equal(built(h)$x, study$score)
+  expect_false(any(built(h)$y %in% 1:4))
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }

@@ -246,7 +246,7 @@ compute_position <- function(
   preserve,
   seed
 ) {
-  if (dodge_width == 0) {
+  if (dodge_width == 0 && jitter_width == 0 && jitter_height == 0) {
     position <- ggplot2::position_identity()
   } else {
     if (jitter_width == 0 && jitter_height == 0) {
