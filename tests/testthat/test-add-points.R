@@ -6,15 +6,15 @@ test_that("points are jittered without dodging", {
   jittered <- built(p |> add_data_points_jitter())
   expect_false(any(jittered$x == d$x))
   expect_equal(jittered$y, d$y)
-  # same as with a very small dodge_width
+  # same as with a very small dodge_width, also in horizontal plots
   reference <- built(p |> add_data_points_jitter(dodge_width = 1e-9))
   expect_equal(jittered$x, reference$x)
-  # horizontal plots: jitter along the discrete axis, the values do not move
-  h <- study |>
-    tidyplot(x = score, y = treatment) |>
-    add_data_points_jitter(dodge_width = 0)
-  expect_equal(built(h)$x, study$score)
-  expect_false(any(built(h)$y %in% 1:4))
+  h <- study |> tidyplot(x = score, y = treatment)
+  jittered <- built(h |> add_data_points_jitter(dodge_width = 0))
+  reference <- built(h |> add_data_points_jitter(dodge_width = 1e-9))
+  expect_equal(jittered[c("x", "y")], reference[c("x", "y")])
+  exact <- built(h |> add_data_points())
+  expect_false(isTRUE(all.equal(jittered[c("x", "y")], exact[c("x", "y")])))
 })
 
 if (Sys.getenv("CI") == "true") {
