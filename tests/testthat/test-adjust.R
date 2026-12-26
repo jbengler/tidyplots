@@ -16,6 +16,45 @@ test_that("limits remove the padding only on their side", {
   expect_equal((r |> adjust_y_axis(title = "y"))$tidyplot$padding_y, r$tidyplot$padding_y)
 })
 
+test_that("axis breaks and number format persist like labels", {
+  y_scale <- function(p) p$scales$get_scales("y")
+  y_ticks <- function(p) {
+    y <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y
+    stats::setNames(y$get_breaks(), y$get_labels())
+  }
+  ticks <- c("0" = 0, "5" = 5, "10" = 10, "20" = 20, "30" = 30)
+  p <- study |> tidyplot(x = treatment, y = score)
+  b <- p |> adjust_y_axis(breaks = unname(ticks), labels = names(ticks))
+  expect_equal(y_ticks(b |> add_mean_bar()), ticks)
+  expect_equal(y_ticks(b |> adjust_y_axis(limits = c(0, 40))), ticks)
+  n <- p |> adjust_y_axis(breaks = NULL) |> add_mean_bar()
+  expect_null(y_scale(n)$breaks)
+  k <- p |> adjust_y_axis(cut_short_scale = TRUE)
+  expect_equal(y_scale(k |> add_mean_bar())$get_labels(2000), "2K")
+  # explicitly resetting works
+  b <- b |> adjust_y_axis(breaks = ggplot2::waiver())
+  expect_true(is_waiver(y_scale(b)$breaks))
+  k <- k |> adjust_y_axis(cut_short_scale = FALSE)
+  expect_equal(y_scale(k)$get_labels(2000), "2000")
+})
+
+test_that("axis titles persist, and the last title is shown", {
+  y_title <- function(p) ggplot2::get_labs(p)$y
+  p <- study |>
+    tidyplot(x = treatment, y = score) |>
+    adjust_y_axis(title = "Points")
+  expect_equal(y_title(p |> add_mean_bar()), "Points")
+  expect_equal(y_title(p |> adjust_y_axis_title("Score")), "Score")
+  # also on count axes
+  p <- study |> tidyplot(x = treatment, color = dose)
+  bars <- p |> add_count_bar() |> adjust_y_axis(title = "Number")
+  expect_equal(y_title(bars), "Number")
+  area <- p |>
+    adjust_y_axis_title("Number") |>
+    add_areastack_absolute(replace_na = TRUE)
+  expect_equal(y_title(area), "Number")
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
