@@ -68,6 +68,13 @@ adjust_colors(
 
 A `tidyplot` object.
 
+## Details
+
+- After `add_heatmap(scale = "row")` or `add_heatmap(scale = "column")`,
+  the middle of the color scheme stays at a z score of 0. To spread the
+  colors evenly over the range of the data instead, use
+  `rescaler = scales::rescale`.
+
 ## See also
 
 [`colors_discrete_friendly()`](https://jbengler.github.io/tidyplots/reference/colors_discrete_friendly.md),

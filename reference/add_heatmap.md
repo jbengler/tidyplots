@@ -53,6 +53,10 @@ A `tidyplot` object.
 
 ## Details
 
+- With `scale = "row"` or `scale = "column"`, the middle of the color
+  scheme is at a z score of 0. This also applies to colors set later by
+  [`adjust_colors()`](https://jbengler.github.io/tidyplots/reference/adjust_colors.md).
+
 - `add_heatmap()` supports rasterization. See examples and [Advanced
   plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#rasterization).
 

@@ -60,7 +60,9 @@
 </div>
 <div class="section level4">
 <h4 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h4>
-<ul><li>The argument <code>unit</code> of <code><a href="../reference/tidyplot.html">tidyplot()</a></code>, <code><a href="../reference/adjust_size.html">adjust_size()</a></code>, and <code><a href="../reference/tidyplots_options.html">tidyplots_options()</a></code> is now <code>units</code>, as in <code><a href="../reference/save_plot.html">save_plot()</a></code>. The old name still works with a warning.</li>
+<ul><li>
+<code><a href="../reference/add_heatmap.html">add_heatmap()</a></code> with <code>scale = "row"</code> or <code>scale = "column"</code> now centers the colors at a z score of 0, also after <code><a href="../reference/adjust_colors.html">adjust_colors()</a></code>. Before, the middle color was at the middle of the data range. To restore this, add <code>adjust_colors(c("blue", "white", "red"), rescaler = scales::rescale)</code>.</li>
+<li>The argument <code>unit</code> of <code><a href="../reference/tidyplot.html">tidyplot()</a></code>, <code><a href="../reference/adjust_size.html">adjust_size()</a></code>, and <code><a href="../reference/tidyplots_options.html">tidyplots_options()</a></code> is now <code>units</code>, as in <code><a href="../reference/save_plot.html">save_plot()</a></code>. The old name still works with a warning.</li>
 </ul></div>
 </div>
 <div class="section level3">

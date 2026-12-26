@@ -42,6 +42,13 @@ are experimental: their arguments and results may still change.
 
 #### Other changes
 
+- [`add_heatmap()`](https://jbengler.github.io/tidyplots/reference/add_heatmap.md)
+  with `scale = "row"` or `scale = "column"` now centers the colors at a
+  z score of 0, also after
+  [`adjust_colors()`](https://jbengler.github.io/tidyplots/reference/adjust_colors.md).
+  Before, the middle color was at the middle of the data range. To
+  restore this, add
+  `adjust_colors(c("blue", "white", "red"), rescaler = scales::rescale)`.
 - The argument `unit` of
   [`tidyplot()`](https://jbengler.github.io/tidyplots/reference/tidyplot.md),
   [`adjust_size()`](https://jbengler.github.io/tidyplots/reference/adjust_size.md),

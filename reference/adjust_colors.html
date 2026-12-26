@@ -99,6 +99,13 @@ notation.</p></li>
     <p>A <code>tidyplot</code> object.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+
+<ul><li><p>After <code>add_heatmap(scale = "row")</code> or <code>add_heatmap(scale = "column")</code>, the
+middle of the color scheme stays at a z score of 0. To spread the colors
+evenly over the range of the data instead, use <code>rescaler = scales::rescale</code>.</p></li>
+</ul></div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="colors_discrete_friendly.html">colors_discrete_friendly()</a></code>, <code><a href="colors_continuous_viridis.html">colors_continuous_viridis()</a></code>, <code><a href="colors_diverging_blue2red.html">colors_diverging_blue2brown()</a></code>, and <code><a href="new_color_scheme.html">new_color_scheme()</a></code></p></div>
     </div>
