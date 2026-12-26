@@ -39,7 +39,8 @@ normalize_color(plot, one = NULL, zero = NULL, by = NULL, fun = mean)
 - fun:
 
   A function used to combine the values of several matching reference
-  rows into one reference value. Defaults to `mean`.
+  rows into one reference value. It must return one value. Defaults to
+  `mean`.
 
 ## Value
 
@@ -78,6 +79,13 @@ A `tidyplot` object.
   combined with `fun`. Missing values in reference rows are ignored.
 
 - Groups without matching reference rows result in `NA` values.
+
+- Layers with their own data frame, e.g.
+  `add_data_points(data = my_data)`, are not normalized.
+
+- Normalize the color before using
+  [`add_heatmap()`](https://jbengler.github.io/tidyplots/reference/add_heatmap.md)
+  with `scale = "row"` or `scale = "column"`.
 
 ## Examples
 

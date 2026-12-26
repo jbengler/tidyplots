@@ -2,6 +2,19 @@
 
 **\[experimental\]**
 
+Add pairwise statistical comparisons with brackets and p values or
+asterisks. The tests are computed with base R when the plot is built,
+separately for each panel, so they always reflect the final plot data.
+Use
+[`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
+to get the full results.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see [Validating
+statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+Please [report](https://github.com/jbengler/tidyplots/issues) anything
+unexpected.
+
 ## Usage
 
 ``` r
@@ -215,13 +228,6 @@ add_test_asterisks(
 A `tidyplot` object.
 
 ## Details
-
-Add pairwise statistical comparisons with brackets and p values or
-asterisks. The tests are computed with base R when the plot is built,
-separately for each panel, so they always reflect the final plot data.
-Use
-[`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
-to get the full results.
 
 - Comparisons are made between the groups on the discrete axis. If a
   different variable is mapped to color, comparisons are made between

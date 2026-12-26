@@ -32,13 +32,15 @@ and
 - Wrong settings, such as unknown groups or misspelled arguments in
   `method_args`, are now errors.
 - Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`.
-  Three have new names: `label.size` is now `fontsize`, `symnum.args` is
-  now `signif_symbols`, and `bracket.nudge.y` is now `bracket_nudge`.
-  The old names still work with a warning.
+  Three have new names: `label.size` (in mm) is now `fontsize` (in
+  points), `symnum.args` is now `signif_symbols`, a named vector such as
+  `c("*" = 0.05, "ns" = 1)`, and `bracket.nudge.y` is now
+  `bracket_nudge`. The old names still work with a warning.
 
 All `add_test_*()` functions and
 [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
-are experimental: their arguments and results may still change.
+are marked as experimental in this release, as the code behind them is
+new. Their arguments may still change.
 
 #### Other changes
 
@@ -70,11 +72,13 @@ are experimental: their arguments and results may still change.
 - New
   [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
   adds the result of a Welch ANOVA (default), classic ANOVA, or
-  Kruskal-Wallis test.
+  Kruskal-Wallis test
+  ([\#53](https://github.com/jbengler/tidyplots/issues/53)).
 - New
   [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
   adds letters above the groups. Groups that share a letter are not
-  significantly different. The default is the Games-Howell test.
+  significantly different. The default is the Games-Howell test
+  ([\#76](https://github.com/jbengler/tidyplots/issues/76)).
 - New
   [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
   returns the full results of all tests in a plot.
@@ -165,6 +169,11 @@ are experimental: their arguments and results may still change.
   guessed from function names and often fell back to the median.
 - tidyplots functions can now be called via
   [`do.call()`](https://rdrr.io/r/base/do.call.html).
+- [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
+  now also works without
+  [`library(tidyplots)`](https://github.com/jbengler/tidyplots), e.g. as
+  [`tidyplots::add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
+  ([\#160](https://github.com/jbengler/tidyplots/issues/160)).
 
 ## tidyplots 0.4.0
 

@@ -2,6 +2,13 @@
 
 **\[experimental\]**
 
+Add brackets with p values or asterisks from statistics computed
+elsewhere.
+
+These functions are new in tidyplots 0.5.0. Please
+[report](https://github.com/jbengler/tidyplots/issues) anything
+unexpected.
+
 ## Usage
 
 ``` r
@@ -150,9 +157,6 @@ add_test_asterisks_manual(
 A `tidyplot` object.
 
 ## Details
-
-Add brackets with p values or asterisks from statistics computed
-elsewhere.
 
 - These functions take pre-computed statistics as input via the `data`
   parameter. tidyplots does not verify these statistics.

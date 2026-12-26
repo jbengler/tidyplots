@@ -2,6 +2,20 @@
 
 **\[experimental\]**
 
+Get the results of all statistical tests added with
+[`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
+[`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
+[`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md),
+or
+[`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md),
+as computed for the plot.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see [Validating
+statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+Please [report](https://github.com/jbengler/tidyplots/issues) anything
+unexpected.
+
 ## Usage
 
 ``` r
@@ -89,14 +103,6 @@ A tibble. All tables start with the columns:
 If there are no results, the tibble has these columns and no rows.
 
 ## Details
-
-Get the results of all statistical tests added with
-[`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-[`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
-[`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md),
-or
-[`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md),
-as computed for the plot.
 
 After
 [`split_plot()`](https://jbengler.github.io/tidyplots/reference/split_plot.md)

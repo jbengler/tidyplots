@@ -2,6 +2,17 @@
 
 **\[experimental\]**
 
+Add an omnibus test, i.e. an overall test of all groups compared
+together, e.g. Welch's ANOVA, shown at the top of each panel. The test
+is computed with base R when the plot is built, separately for each
+panel.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see [Validating
+statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+Please [report](https://github.com/jbengler/tidyplots/issues) anything
+unexpected.
+
 ## Usage
 
 ``` r
@@ -65,11 +76,6 @@ add_test_omnibus(
 A `tidyplot` object.
 
 ## Details
-
-Add an omnibus test, i.e. an overall test of all groups compared
-together, e.g. Welch's ANOVA, shown at the top of each panel. The test
-is computed with base R when the plot is built, separately for each
-panel.
 
 - All groups that are compared together are tested, i.e. all groups in a
   panel, or all color groups within each group of the discrete axis.

@@ -55,8 +55,8 @@
 <li>
 <code>label</code> was removed. Use <code>accuracy</code> to set the precision of p values, or <code><a href="../reference/add_test_pvalue_manual.html">add_test_pvalue_manual()</a></code> for custom labels.</li>
 <li>Wrong settings, such as unknown groups or misspelled arguments in <code>method_args</code>, are now errors.</li>
-<li>Argument names use underscores, e.g. <code>p_adjust_method</code> and <code>hide_ns</code>. Three have new names: <code>label.size</code> is now <code>fontsize</code>, <code>symnum.args</code> is now <code>signif_symbols</code>, and <code>bracket.nudge.y</code> is now <code>bracket_nudge</code>. The old names still work with a warning.</li>
-</ul><p>All <code>add_test_*()</code> functions and <code><a href="../reference/get_stats.html">get_stats()</a></code> are experimental: their arguments and results may still change.</p>
+<li>Argument names use underscores, e.g. <code>p_adjust_method</code> and <code>hide_ns</code>. Three have new names: <code>label.size</code> (in mm) is now <code>fontsize</code> (in points), <code>symnum.args</code> is now <code>signif_symbols</code>, a named vector such as <code>c("*" = 0.05, "ns" = 1)</code>, and <code>bracket.nudge.y</code> is now <code>bracket_nudge</code>. The old names still work with a warning.</li>
+</ul><p>All <code>add_test_*()</code> functions and <code><a href="../reference/get_stats.html">get_stats()</a></code> are marked as experimental in this release, as the code behind them is new. Their arguments may still change.</p>
 </div>
 <div class="section level4">
 <h4 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h4>
@@ -71,8 +71,8 @@
 <h4 id="statistical-tests-development-version-1">Statistical tests<a class="anchor" aria-label="anchor" href="#statistical-tests-development-version-1"></a></h4>
 <ul><li>
 <code><a href="../reference/add_test_pvalue.html">add_test_pvalue()</a></code> and <code><a href="../reference/add_test_pvalue.html">add_test_asterisks()</a></code> support three post-hoc tests: Tukey’s HSD (<code>"tukey_hsd"</code>), Games-Howell (<code>"games_howell"</code>), and Dunn’s test (<code>"dunn_test"</code>).</li>
-<li>New <code><a href="../reference/add_test_omnibus.html">add_test_omnibus()</a></code> adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test.</li>
-<li>New <code><a href="../reference/add_test_letters.html">add_test_letters()</a></code> adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test.</li>
+<li>New <code><a href="../reference/add_test_omnibus.html">add_test_omnibus()</a></code> adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test (<a href="https://github.com/jbengler/tidyplots/issues/53" class="external-link">#53</a>).</li>
+<li>New <code><a href="../reference/add_test_letters.html">add_test_letters()</a></code> adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test (<a href="https://github.com/jbengler/tidyplots/issues/76" class="external-link">#76</a>).</li>
 <li>New <code><a href="../reference/get_stats.html">get_stats()</a></code> returns the full results of all tests in a plot.</li>
 <li>New <code><a href="../reference/add_test_pvalue_manual.html">add_test_pvalue_manual()</a></code> and <code><a href="../reference/add_test_pvalue_manual.html">add_test_asterisks_manual()</a></code> add p values that you computed yourself.</li>
 <li>Tests now work in horizontal plots, and follow later changes such as reordered groups.</li>
@@ -108,6 +108,8 @@
 <li>
 <code><a href="../reference/sort_x_axis_levels.html">sort_x_axis_levels()</a></code> and friends now sort by the statistic of the most recent summary layer, e.g. by mean after <code><a href="../reference/add_sem_errorbar.html">add_sem_errorbar()</a></code> and by sum for stacked bars and areas. Before, the statistic was guessed from function names and often fell back to the median.</li>
 <li>tidyplots functions can now be called via <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code>.</li>
+<li>
+<code><a href="../reference/add_test_pvalue.html">add_test_pvalue()</a></code> now also works without <code><a href="https://github.com/jbengler/tidyplots" class="external-link">library(tidyplots)</a></code>, e.g. as <code><a href="../reference/add_test_pvalue.html">tidyplots::add_test_pvalue()</a></code> (<a href="https://github.com/jbengler/tidyplots/issues/160" class="external-link">#160</a>).</li>
 </ul></div>
 </div>
     <div class="section level2">

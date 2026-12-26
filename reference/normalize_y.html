@@ -84,7 +84,8 @@ within each group. For example, <code>by = subject</code> or <code>by = c(gene, 
 
 <dt id="arg-fun">fun<a class="anchor" aria-label="anchor" href="#arg-fun"></a></dt>
 <dd><p>A function used to combine the values of several matching
-reference rows into one reference value. Defaults to <code>mean</code>.</p></dd>
+reference rows into one reference value. It must return one value. Defaults
+to <code>mean</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -109,6 +110,10 @@ normalizing one of them changes all of them.</p></li>
 <li><p>When a condition matches several rows within a group, their values are
 combined with <code>fun</code>. Missing values in reference rows are ignored.</p></li>
 <li><p>Groups without matching reference rows result in <code>NA</code> values.</p></li>
+<li><p>Layers with their own data frame, e.g. <code>add_data_points(data = my_data)</code>,
+are not normalized.</p></li>
+<li><p>Normalize the color before using <code><a href="add_heatmap.html">add_heatmap()</a></code> with <code>scale = "row"</code> or
+<code>scale = "column"</code>.</p></li>
 </ul></div>
 
     <div class="section level2">

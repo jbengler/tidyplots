@@ -2,6 +2,17 @@
 
 **\[experimental\]**
 
+Add a compact letter display above each group: groups that share a
+letter are not significantly different. The letters summarize all
+pairwise comparisons of the groups, computed with base R when the plot
+is built, separately for each panel.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see [Validating
+statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+Please [report](https://github.com/jbengler/tidyplots/issues) anything
+unexpected.
+
 ## Usage
 
 ``` r
@@ -117,11 +128,6 @@ add_test_letters(
 A `tidyplot` object.
 
 ## Details
-
-Add a compact letter display above each group: groups that share a
-letter are not significantly different. The letters summarize all
-pairwise comparisons of the groups, computed with base R when the plot
-is built, separately for each panel.
 
 - Groups that share a letter are not significantly different at `alpha`.
   This does not mean that they are equal: a shared letter only shows
