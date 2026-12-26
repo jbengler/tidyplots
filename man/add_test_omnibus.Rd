@@ -30,10 +30,11 @@ with \code{stats::oneway.test(var.equal = TRUE)}.
 \item{fontsize}{Font size of the label in points.}
 
 \item{padding_top}{Extra padding added above the data points, in addition
-to the padding of brackets or letters, to accommodate the label. In
-horizontal plots, the padding is added to the right of the data points.
-Defaults to \code{0.1}, or \code{0.2} for labels above each group of the discrete
-axis, which take two lines.}
+to the padding of brackets or letters, to accommodate the label. Defaults
+to \code{0.1}, or \code{0.2} for labels above each group of the discrete axis, which
+take two lines. In horizontal plots, the padding is added above the top
+group, or to the right of the data points for labels of each group, where
+it defaults to \code{0.6}.}
 
 \item{color}{Color of the label.}
 
@@ -53,6 +54,8 @@ plot is built, separately for each panel.
 \itemize{
 \item All groups that are compared together are tested, i.e. all groups in a
 panel, or all color groups within each group of the discrete axis.
+\item Omnibus tests are meant for three or more groups. To compare two groups,
+use \code{add_test_pvalue()} or \code{add_test_asterisks()}.
 \item The omnibus test is independent of pairwise comparisons added with
 \code{add_test_pvalue()}, \code{add_test_asterisks()}, or \code{add_test_letters()}.
 Pick a post-hoc test that fits it: \code{"games_howell"} after
@@ -92,9 +95,11 @@ study |>
   add_test_pvalue(method = "dunn_test", p_adjust_method = "holm")
 
 # Within color groups
-study |>
-  tidyplot(x = dose, y = score, color = group) |>
-  add_mean_bar(alpha = 0.4) |>
+gene_expression |>
+  dplyr::filter(external_gene_name \%in\% c("Apol6", "Bsn")) |>
+  tidyplot(x = external_gene_name, y = expression, color = group) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
   add_data_points() |>
   add_test_omnibus()
 

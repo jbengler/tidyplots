@@ -1070,14 +1070,21 @@ test_cld_absorb <- function(cols) {
 
 # Labels of the omnibus tests, at the top of the panel, in the space added
 # by `add_test_omnibus()`. For a panel, at the start of the discrete axis
-# (left, or top in horizontal plots); for a group of the discrete axis,
-# centered above it.
+# (left); for a group of the discrete axis, centered above it.
+#
+# In horizontal plots, the label of a panel is above the top group. The space
+# for it comes from its position beyond the discrete axis, which extends the
+# axis by `padding_top`: discrete axes have no padding that could be set
+# without replacing other settings of the axis. Labels of groups are to the
+# right of them. `test_draw_labels()` moves the labels to the edges.
 test_finish_omnibus <- function(omnibus, spec, x_levels, flipped) {
   omnibus$y <- Inf
   omnibus$xmin <- if (spec$within_colour) {
     match(omnibus$axis_group, x_levels)
   } else if (flipped) {
-    rep(length(x_levels) + 0.5, nrow(omnibus))
+    # discrete axes are expanded by 0.6 on both sides
+    n <- length(x_levels)
+    rep(n + 0.6 + spec$padding_top * (n + 0.2), nrow(omnibus))
   } else {
     rep(0.5, nrow(omnibus))
   }
@@ -1265,8 +1272,9 @@ GeomTidyplotsBracket <- ggplot2::ggproto(
 # Text without brackets: compact letters above their group, and labels of
 # the omnibus tests, which hang from the top of the panel. Labels of a panel
 # start at the anchor, labels of a group are centered on it. In horizontal
-# plots, labels of the omnibus tests are rotated like the bracket labels,
-# while letters stay upright and start to the right of the data.
+# plots, all of them stay upright: letters start to the right of the data,
+# labels of a panel are at the top left, and labels of a group at the right
+# edge.
 test_draw_labels <- function(data, panel_params, coord, flipped_aes) {
   if (nrow(data) == 0) {
     return(grid::nullGrob())
@@ -1278,9 +1286,15 @@ test_draw_labels <- function(data, panel_params, coord, flipped_aes) {
   # a small gap to the top of the panel
   data$vjust[omnibus] <- 1.3
   if (flipped_aes) {
-    data$angle[omnibus] <- data$angle[omnibus] - 90
+    of_panel <- omnibus & is.na(data$axis_group)
+    of_group <- omnibus & !of_panel
+    edges <- panel_params$x.range + c(1, -1) * 0.02 * diff(panel_params$x.range)
+    data$x[of_panel] <- Inf
+    data$y[of_panel] <- edges[1]
+    data$y[of_group] <- edges[2]
+    data$hjust[of_group] <- 1
     data$hjust[!omnibus] <- 0
-    data$vjust[!omnibus] <- 0.5
+    data$vjust[!of_panel] <- 0.5
   }
   data <- ggplot2::flip_data(data, flipped_aes)
   ggplot2::GeomText$draw_panel(data, panel_params, coord)

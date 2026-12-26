@@ -197,6 +197,13 @@ test_that("post-hoc and omnibus tests work", {
     add_test_omnibus(method = "kruskal_wallis") |>
     add_test_pvalue(method = "dunn_test", p_adjust_method = "holm", ref_group = "A") |>
     vdiffr::expect_doppelganger("add stats dunn omnibus horizontal", fig = _)
+  study |>
+    tidyplot(x = score, y = dose, color = group) |>
+    add_mean_bar(alpha = 0.4) |>
+    add_data_points() |>
+    add_test_omnibus() |>
+    add_test_letters() |>
+    vdiffr::expect_doppelganger("add grouped omnibus letters horizontal", fig = _)
 })
 
 test_that("compact letters work", {

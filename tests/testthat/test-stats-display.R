@@ -99,11 +99,44 @@ test_that("the padding of omnibus tests does not depend on the order of layers",
   # adding the omnibus test twice does not add its padding twice
   twice <- b |> add_test_omnibus() |> add_test_omnibus(method = "kruskal_wallis")
   expect_equal(twice$tidyplot$padding_y, (b |> add_test_omnibus())$tidyplot$padding_y)
-  # horizontal plots and labels above groups
-  h <- study |> tidyplot(x = score, y = treatment) |> add_test_omnibus()
-  expect_equal(h$tidyplot$padding_x[[2]], b$tidyplot$padding_y[[2]] + 0.1)
+  # labels of groups, above them or to the right of them
+  h <- study |> tidyplot(x = score, y = dose, color = group) |> add_test_omnibus()
+  expect_equal(h$tidyplot$padding_x[[2]], b$tidyplot$padding_y[[2]] + 0.6)
   g <- study |> tidyplot(x = dose, y = score, color = group) |> add_test_omnibus()
   expect_equal(g$tidyplot$padding_y[[2]], b$tidyplot$padding_y[[2]] + 0.2)
+})
+
+test_that("labels of omnibus tests are upright in horizontal plots", {
+  drawn <- function(p) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off(), add = TRUE)
+    ggplot2::layer_grob(p, length(p$layers))[[1]]
+  }
+  y_range <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range
+  # one label per panel: at the top left, in one line
+  b <- study |> tidyplot(x = score, y = treatment) |> add_data_points()
+  p <- b |> add_test_omnibus()
+  text <- drawn(p)
+  expect_match(text$label, "^Welch ANOVA, p")
+  expect_equal(c(text$rot, text$hjust), c(0, 0))
+  expect_equal(as.numeric(text$x), 0.02)
+  expect_equal(as.numeric(text$y), 1)
+  # above the top group, without space to the right of the data
+  expect_equal(p$tidyplot$padding_x, b$tidyplot$padding_x)
+  expect_equal(y_range(p), c(0.4, 4.6 + 0.1 * 4.2))
+  expect_equal(y_range(b |> add_test_omnibus(padding_top = 0.5)), c(0.4, 4.6 + 0.5 * 4.2))
+  # later changes of the axis keep the space
+  expect_equal(y_range(p |> adjust_y_axis(title = "new") |> reverse_y_axis_levels()), y_range(p))
+  # one label per group: at the right, next to the group, in two lines
+  p <- study |>
+    tidyplot(x = score, y = dose, color = group) |>
+    add_data_points() |>
+    add_test_omnibus()
+  text <- drawn(p)
+  expect_match(text$label, "^Welch ANOVA\np")
+  expect_true(all(text$rot == 0) && all(text$hjust == 1) && all(text$vjust == 0.5))
+  expect_equal(as.numeric(text$x), c(0.98, 0.98))
+  expect_equal(as.numeric(text$y), (c(1, 2) - 0.4) / 2.2)
 })
 
 test_that("bars with negative values keep the padding of tests added before", {
@@ -121,7 +154,10 @@ test_that("bars with negative values keep the padding of tests added before", {
     expect_equal((v |> add() |> add_mean_bar())$tidyplot$padding_y, after)
     expect_gt(after[[2]], 0)
     h <- d |> tidyplot(x = score, y = treatment)
-    expect_equal((h |> add() |> add_mean_bar())$tidyplot$padding_x, after)
+    expect_equal(
+      (h |> add() |> add_mean_bar())$tidyplot$padding_x,
+      (h |> add_mean_bar() |> add())$tidyplot$padding_x
+    )
   }
 })
 

@@ -630,10 +630,11 @@ add_test_letters <- function(
 #'    `stats::kruskal.test()`.
 #' @param fontsize Font size of the label in points.
 #' @param padding_top Extra padding added above the data points, in addition
-#'  to the padding of brackets or letters, to accommodate the label. In
-#'  horizontal plots, the padding is added to the right of the data points.
-#'  Defaults to `0.1`, or `0.2` for labels above each group of the discrete
-#'  axis, which take two lines.
+#'  to the padding of brackets or letters, to accommodate the label. Defaults
+#'  to `0.1`, or `0.2` for labels above each group of the discrete axis, which
+#'  take two lines. In horizontal plots, the padding is added above the top
+#'  group, or to the right of the data points for labels of each group, where
+#'  it defaults to `0.6`.
 #' @param color Color of the label.
 #' @param ... Other arguments passed on to `ggplot2::layer()`, e.g. `family`
 #'  or `fontface`.
@@ -643,6 +644,8 @@ add_test_letters <- function(
 #' @details
 #' * All groups that are compared together are tested, i.e. all groups in a
 #'  panel, or all color groups within each group of the discrete axis.
+#' * Omnibus tests are meant for three or more groups. To compare two groups,
+#'  use `add_test_pvalue()` or `add_test_asterisks()`.
 #' * The omnibus test is independent of pairwise comparisons added with
 #'  `add_test_pvalue()`, `add_test_asterisks()`, or `add_test_letters()`.
 #'  Pick a post-hoc test that fits it: `"games_howell"` after
@@ -681,9 +684,11 @@ add_test_letters <- function(
 #'   add_test_pvalue(method = "dunn_test", p_adjust_method = "holm")
 #'
 #' # Within color groups
-#' study |>
-#'   tidyplot(x = dose, y = score, color = group) |>
-#'   add_mean_bar(alpha = 0.4) |>
+#' gene_expression |>
+#'   dplyr::filter(external_gene_name %in% c("Apol6", "Bsn")) |>
+#'   tidyplot(x = external_gene_name, y = expression, color = group) |>
+#'   add_mean_dash() |>
+#'   add_sem_errorbar() |>
 #'   add_data_points() |>
 #'   add_test_omnibus()
 #'
@@ -702,17 +707,25 @@ add_test_omnibus <- function(
   method <- rlang::arg_match(method, names(test_omnibus_methods))
   grouping <- test_grouping(plot, flipped)
 
+  # Labels of each group of the discrete axis take two lines above the group,
+  # or the width of the label to the right of it
+  padding_top <- padding_top %||%
+    if (!grouping$within_colour) 0.1 else if (flipped) 0.6 else 0.2
+
   spec <- list(
     display = "omnibus",
     omnibus = method,
     paired = FALSE,
     x_var = grouping$x_var,
-    within_colour = grouping$within_colour
+    within_colour = grouping$within_colour,
+    padding_top = padding_top
   )
 
-  # Labels above each group of the discrete axis take two lines
-  padding_top <- padding_top %||% if (grouping$within_colour) 0.2 else 0.1
-  plot <- test_set_padding(plot, flipped, "omnibus", padding_top)
+  # In horizontal plots, the label of a panel is above the top group and makes
+  # its own space, see `test_finish_omnibus()`
+  if (!flipped || grouping$within_colour) {
+    plot <- test_set_padding(plot, flipped, "omnibus", padding_top)
+  }
 
   test_layer(
     plot,
