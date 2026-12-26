@@ -69,11 +69,12 @@ are experimental: their arguments and results may still change.
   Games-Howell (`"games_howell"`), and Dunn’s test (`"dunn_test"`).
 - New
   [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
-  adds the result of an ANOVA, Welch ANOVA, or Kruskal-Wallis test.
+  adds the result of a Welch ANOVA (default), classic ANOVA, or
+  Kruskal-Wallis test.
 - New
   [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
   adds letters above the groups. Groups that share a letter are not
-  significantly different.
+  significantly different. The default is the Games-Howell test.
 - New
   [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
   returns the full results of all tests in a plot.

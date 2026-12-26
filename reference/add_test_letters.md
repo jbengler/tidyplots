@@ -7,7 +7,7 @@
 ``` r
 add_test_letters(
   plot,
-  method = "tukey_hsd",
+  method = "games_howell",
   p_adjust_method = "none",
   alpha = 0.05,
   p_adjust_by = "panel",
@@ -33,7 +33,9 @@ add_test_letters(
 
   The pairwise test, see
   [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md).
-  Defaults to `"tukey_hsd"`, Tukey's HSD.
+  Defaults to `"games_howell"`, the Games-Howell test, which does not
+  assume equal variances. It needs at least two values per group. Use
+  `"tukey_hsd"` for Tukey's HSD, which assumes equal variances.
 
 - p_adjust_method:
 
@@ -146,13 +148,22 @@ Statistics, 13(2), 456-466.
 ## Examples
 
 ``` r
-# Tukey's HSD
+# Games-Howell test
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_bar(alpha = 0.4) |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_letters()
+
+
+# Tukey's HSD, assuming equal variances
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_bar(alpha = 0.4) |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_letters(method = "tukey_hsd")
 
 
 # Dunn's test with Holm adjustment

@@ -191,8 +191,8 @@ panels <-
 ### Compact letters
 
 Groups that share a letter are not significantly different. The table
-lists all comparisons with Tukey’s HSD. The label at the top is a
-one-way ANOVA.
+lists all comparisons with the Games-Howell test. The label at the top
+is a Welch ANOVA.
 
 ``` r
 
@@ -209,14 +209,14 @@ letters_plot <-
 
 | Groups  | p value   | Expected         |
 |:--------|:----------|:-----------------|
-| A vs. B | 0.2706    | share a letter   |
-| A vs. C | 1.917e-06 | no shared letter |
-| A vs. D | 0.001824  | no shared letter |
-| B vs. C | 4.745e-05 | no shared letter |
-| B vs. D | 0.07905   | share a letter   |
-| C vs. D | 0.007996  | no shared letter |
+| A vs. B | 0.01934   | no shared letter |
+| A vs. C | 0.01131   | no shared letter |
+| A vs. D | 1.755e-07 | no shared letter |
+| B vs. C | 0.02516   | no shared letter |
+| B vs. D | 0.004449  | no shared letter |
+| C vs. D | 0.1468    | share a letter   |
 
-Expected ANOVA: p \< 0.0001
+Expected Welch ANOVA: p \< 0.0001
 
 ## Good to know
 

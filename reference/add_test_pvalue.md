@@ -290,8 +290,8 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_omnibus(method = "anova") |>
-  add_test_pvalue(method = "tukey_hsd")
+  add_test_omnibus() |>
+  add_test_pvalue(method = "games_howell")
 
 
 # Dunn's test with Holm adjustment

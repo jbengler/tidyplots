@@ -7,7 +7,7 @@
 ``` r
 add_test_omnibus(
   plot,
-  method = "anova",
+  method = "welch_anova",
   fontsize = 7,
   padding_top = NULL,
   color = plot$tidyplot$ink,
@@ -26,12 +26,13 @@ add_test_omnibus(
 
   The overall test:
 
-  - `"anova"` (default): one-way ANOVA, assuming equal variances.
-    Computed with `stats::oneway.test(var.equal = TRUE)`.
-
-  - `"welch_anova"`: Welch's ANOVA, not assuming equal variances.
-    Computed with
+  - `"welch_anova"` (default): Welch's ANOVA, not assuming equal
+    variances. Computed with
     [`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html).
+    Every group needs at least two values that are not all the same.
+
+  - `"anova"`: classic one-way ANOVA, assuming equal variances. Computed
+    with `stats::oneway.test(var.equal = TRUE)`.
 
   - `"kruskal_wallis"`: Kruskal-Wallis rank sum test. Computed with
     [`stats::kruskal.test()`](https://rdrr.io/r/stats/kruskal.test.html).
@@ -76,10 +77,10 @@ when the plot is built, separately for each panel.
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
   or
   [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md).
-  Pick a post-hoc test that fits it: `"tukey_hsd"` after `"anova"`,
-  `"games_howell"` after `"welch_anova"`, and `"dunn_test"` after
-  `"kruskal_wallis"`. The pairwise comparisons are shown regardless of
-  the result of the overall test.
+  Pick a post-hoc test that fits it: `"games_howell"` after
+  `"welch_anova"`, `"tukey_hsd"` after `"anova"`, and `"dunn_test"`
+  after `"kruskal_wallis"`. The pairwise comparisons are shown
+  regardless of the result of the overall test.
 
 - Paired or repeated measures designs are not supported.
 
@@ -91,13 +92,22 @@ when the plot is built, separately for each panel.
 ## Examples
 
 ``` r
-# One-way ANOVA
+# Welch's ANOVA
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_omnibus()
+
+
+# Classic one-way ANOVA, assuming equal variances
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_omnibus(method = "anova")
 
 
 # With post-hoc test
@@ -115,6 +125,6 @@ study |>
   tidyplot(x = dose, y = score, color = group) |>
   add_mean_bar(alpha = 0.4) |>
   add_data_points() |>
-  add_test_omnibus(method = "welch_anova")
+  add_test_omnibus()
 
 ```

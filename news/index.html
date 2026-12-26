@@ -71,8 +71,8 @@
 <h4 id="statistical-tests-development-version-1">Statistical tests<a class="anchor" aria-label="anchor" href="#statistical-tests-development-version-1"></a></h4>
 <ul><li>
 <code><a href="../reference/add_test_pvalue.html">add_test_pvalue()</a></code> and <code><a href="../reference/add_test_pvalue.html">add_test_asterisks()</a></code> support three post-hoc tests: Tukey’s HSD (<code>"tukey_hsd"</code>), Games-Howell (<code>"games_howell"</code>), and Dunn’s test (<code>"dunn_test"</code>).</li>
-<li>New <code><a href="../reference/add_test_omnibus.html">add_test_omnibus()</a></code> adds the result of an ANOVA, Welch ANOVA, or Kruskal-Wallis test.</li>
-<li>New <code><a href="../reference/add_test_letters.html">add_test_letters()</a></code> adds letters above the groups. Groups that share a letter are not significantly different.</li>
+<li>New <code><a href="../reference/add_test_omnibus.html">add_test_omnibus()</a></code> adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test.</li>
+<li>New <code><a href="../reference/add_test_letters.html">add_test_letters()</a></code> adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test.</li>
 <li>New <code><a href="../reference/get_stats.html">get_stats()</a></code> returns the full results of all tests in a plot.</li>
 <li>New <code><a href="../reference/add_test_pvalue_manual.html">add_test_pvalue_manual()</a></code> and <code><a href="../reference/add_test_pvalue_manual.html">add_test_asterisks_manual()</a></code> add p values that you computed yourself.</li>
 <li>Tests now work in horizontal plots, and follow later changes such as reordered groups.</li>

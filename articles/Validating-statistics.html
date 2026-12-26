@@ -519,8 +519,8 @@ its own.</p>
 <h3 id="compact-letters">Compact letters<a class="anchor" aria-label="anchor" href="#compact-letters"></a>
 </h3>
 <p>Groups that share a letter are not significantly different. The table
-lists all comparisons with Tukey’s HSD. The label at the top is a
-one-way ANOVA.</p>
+lists all comparisons with the Games-Howell test. The label at the top
+is a Welch ANOVA.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">letters_plot</span> <span class="op">&lt;-</span></span>
 <span>  <span class="va">study</span> <span class="op">|&gt;</span></span>
@@ -543,37 +543,37 @@ one-way ANOVA.</p>
 <tbody>
 <tr class="odd">
 <td align="left">A vs. B</td>
-<td align="left">0.2706</td>
-<td align="left">share a letter</td>
+<td align="left">0.01934</td>
+<td align="left">no shared letter</td>
 </tr>
 <tr class="even">
 <td align="left">A vs. C</td>
-<td align="left">1.917e-06</td>
+<td align="left">0.01131</td>
 <td align="left">no shared letter</td>
 </tr>
 <tr class="odd">
 <td align="left">A vs. D</td>
-<td align="left">0.001824</td>
+<td align="left">1.755e-07</td>
 <td align="left">no shared letter</td>
 </tr>
 <tr class="even">
 <td align="left">B vs. C</td>
-<td align="left">4.745e-05</td>
+<td align="left">0.02516</td>
 <td align="left">no shared letter</td>
 </tr>
 <tr class="odd">
 <td align="left">B vs. D</td>
-<td align="left">0.07905</td>
-<td align="left">share a letter</td>
+<td align="left">0.004449</td>
+<td align="left">no shared letter</td>
 </tr>
 <tr class="even">
 <td align="left">C vs. D</td>
-<td align="left">0.007996</td>
-<td align="left">no shared letter</td>
+<td align="left">0.1468</td>
+<td align="left">share a letter</td>
 </tr>
 </tbody>
 </table>
-<p>Expected ANOVA: p &lt; 0.0001</p>
+<p>Expected Welch ANOVA: p &lt; 0.0001</p>
 </div>
 </div>
 </div>
