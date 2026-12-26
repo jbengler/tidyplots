@@ -44,10 +44,11 @@ add_test_omnibus(
 - padding_top:
 
   Extra padding added above the data points, in addition to the padding
-  of brackets or letters, to accommodate the label. In horizontal plots,
-  the padding is added to the right of the data points. Defaults to
-  `0.1`, or `0.2` for labels above each group of the discrete axis,
-  which take two lines.
+  of brackets or letters, to accommodate the label. Defaults to `0.1`,
+  or `0.2` for labels above each group of the discrete axis, which take
+  two lines. In horizontal plots, the padding is added above the top
+  group, or to the right of the data points for labels of each group,
+  where it defaults to `0.6`.
 
 - color:
 
@@ -72,6 +73,12 @@ panel.
 
 - All groups that are compared together are tested, i.e. all groups in a
   panel, or all color groups within each group of the discrete axis.
+
+- Omnibus tests are meant for three or more groups. To compare two
+  groups, use
+  [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
+  or
+  [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md).
 
 - The omnibus test is independent of pairwise comparisons added with
   [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md),
@@ -122,9 +129,11 @@ study |>
 
 
 # Within color groups
-study |>
-  tidyplot(x = dose, y = score, color = group) |>
-  add_mean_bar(alpha = 0.4) |>
+gene_expression |>
+  dplyr::filter(external_gene_name %in% c("Apol6", "Bsn")) |>
+  tidyplot(x = external_gene_name, y = expression, color = group) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
   add_data_points() |>
   add_test_omnibus()
 

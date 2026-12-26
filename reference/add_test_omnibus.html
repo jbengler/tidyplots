@@ -81,10 +81,11 @@ with <code>stats::oneway.test(var.equal = TRUE)</code>.</p></li>
 
 <dt id="arg-padding-top">padding_top<a class="anchor" aria-label="anchor" href="#arg-padding-top"></a></dt>
 <dd><p>Extra padding added above the data points, in addition
-to the padding of brackets or letters, to accommodate the label. In
-horizontal plots, the padding is added to the right of the data points.
-Defaults to <code>0.1</code>, or <code>0.2</code> for labels above each group of the discrete
-axis, which take two lines.</p></dd>
+to the padding of brackets or letters, to accommodate the label. Defaults
+to <code>0.1</code>, or <code>0.2</code> for labels above each group of the discrete axis, which
+take two lines. In horizontal plots, the padding is added above the top
+group, or to the right of the data points for labels of each group, where
+it defaults to <code>0.6</code>.</p></dd>
 
 
 <dt id="arg-color">color<a class="anchor" aria-label="anchor" href="#arg-color"></a></dt>
@@ -106,6 +107,8 @@ or <code>fontface</code>.</p></dd>
 Welch's ANOVA, shown at the top of each panel. The test is computed with base R when the
 plot is built, separately for each panel.</p><ul><li><p>All groups that are compared together are tested, i.e. all groups in a
 panel, or all color groups within each group of the discrete axis.</p></li>
+<li><p>Omnibus tests are meant for three or more groups. To compare two groups,
+use <code><a href="add_test_pvalue.html">add_test_pvalue()</a></code> or <code><a href="add_test_pvalue.html">add_test_asterisks()</a></code>.</p></li>
 <li><p>The omnibus test is independent of pairwise comparisons added with
 <code><a href="add_test_pvalue.html">add_test_pvalue()</a></code>, <code><a href="add_test_pvalue.html">add_test_asterisks()</a></code>, or <code><a href="add_test_letters.html">add_test_letters()</a></code>.
 Pick a post-hoc test that fits it: <code>"games_howell"</code> after
@@ -149,9 +152,11 @@ label names the test, and the caption of pairwise comparisons is kept.</p></li>
 <span class="r-plt img"><img src="add_test_omnibus-3.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Within color groups</span></span></span>
-<span class="r-in"><span><span class="va">study</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">dose</span>, y <span class="op">=</span> <span class="va">score</span>, color <span class="op">=</span> <span class="va">group</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_mean_bar.html">add_mean_bar</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">gene_expression</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">external_gene_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Apol6"</span>, <span class="st">"Bsn"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">external_gene_name</span>, y <span class="op">=</span> <span class="va">expression</span>, color <span class="op">=</span> <span class="va">group</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_mean_bar.html">add_mean_dash</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_sem_errorbar.html">add_sem_errorbar</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_data_points.html">add_data_points</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_test_omnibus</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="add_test_omnibus-4.png" alt="" width="800" height="600"></span>
