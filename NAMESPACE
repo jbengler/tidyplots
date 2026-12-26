@@ -3,6 +3,7 @@
 S3method("[",tidycolor)
 S3method("[[",tidycolor)
 S3method(c,tidycolor)
+S3method(knitr::knit_print,tidycolor_html)
 S3method(print,tidycolor)
 export("%>%")
 export(add)

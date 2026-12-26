@@ -155,8 +155,12 @@ test_that("tidyplots functions can be called via do.call()", {
 
 test_that("color schemes can be returned as HTML", {
   html <- print(colors_diverging_blue2red, return_html = TRUE)
-  # marked as HTML in the same way as by htmltools::HTML()
-  expect_s3_class(html, c("html", "character"), exact = TRUE)
+  expect_s3_class(html, "html")
   expect_true(attr(html, "html"))
   expect_match(html, "^<div .*colors_diverging_blue2red.*</div>$")
+  # shown as HTML by knitr, also when htmltools is not loaded
+  skip_if_not_installed("knitr")
+  shown <- knitr::knit_print(html)
+  expect_s3_class(shown, "knit_asis")
+  expect_match(shown, "^<!--html_preserve--><div ")
 })
