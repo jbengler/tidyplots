@@ -134,7 +134,7 @@ test_that("smoke: the drawn labels are the computed ones", {
     add_test_letters(hide_info = TRUE)
   omnibus <- smoke_text(ggplot2::layer_grob(plot, 1)[[1]])
   letters <- smoke_text(ggplot2::layer_grob(plot, 2)[[1]])
-  expect_match(omnibus, "^ANOVA, p")
+  expect_match(omnibus, "^Welch ANOVA, p")
   groups <- get_stats(plot, table = "groups")
   expect_equal(letters, groups$letters[groups$test == 2])
 })

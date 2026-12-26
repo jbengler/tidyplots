@@ -253,7 +253,7 @@ test_that("groups without variation fail instead of giving p = 0", {
     ignore_attr = TRUE
   )
   expect_equal(
-    get_stats(p |> add_test_omnibus(), "omnibus")$p,
+    get_stats(p |> add_test_omnibus(method = "anova"), "omnibus")$p,
     stats::oneway.test(y ~ x, d, var.equal = TRUE)$p.value
   )
 })

@@ -271,14 +271,14 @@ for (name in names(layouts)) {
     o <- rule_rows(p, "omnibus")
     for (i in seq_len(nrow(o))) {
       v <- rule_values(layout_i, o[i, ])
-      expected <- stats::oneway.test(values ~ ind, utils::stack(v), var.equal = TRUE)$p.value
+      expected <- stats::oneway.test(values ~ ind, utils::stack(v))$p.value
       expect_equal(o$p[i], expected)
       # above the group of the discrete axis when color groups are compared
       if (layout_i$color) {
         expect_equal(as.numeric(o$x[i]), round(rule_position(p, o$panel[i], v[[1]])))
       }
     }
-    expect_match(o$label, "^ANOVA")
+    expect_match(o$label, "^Welch ANOVA")
     drawn <- unlist(unname(lapply(rule_drawn(p), `[[`, "label")))
     expect_equal(drawn, o$label)
   })

@@ -6,7 +6,7 @@
 \usage{
 add_test_omnibus(
   plot,
-  method = "anova",
+  method = "welch_anova",
   fontsize = 7,
   padding_top = NULL,
   color = plot$tidyplot$ink,
@@ -18,10 +18,11 @@ add_test_omnibus(
 
 \item{method}{The overall test:
 \itemize{
-\item \code{"anova"} (default): one-way ANOVA, assuming equal variances. Computed
+\item \code{"welch_anova"} (default): Welch's ANOVA, not assuming equal variances.
+Computed with \code{stats::oneway.test()}. Every group needs at least two
+values that are not all the same.
+\item \code{"anova"}: classic one-way ANOVA, assuming equal variances. Computed
 with \code{stats::oneway.test(var.equal = TRUE)}.
-\item \code{"welch_anova"}: Welch's ANOVA, not assuming equal variances. Computed
-with \code{stats::oneway.test()}.
 \item \code{"kruskal_wallis"}: Kruskal-Wallis rank sum test. Computed with
 \code{stats::kruskal.test()}.
 }}
@@ -54,8 +55,8 @@ plot is built, separately for each panel.
 panel, or all color groups within each group of the discrete axis.
 \item The overall test is independent of pairwise comparisons added with
 \code{add_test_pvalue()}, \code{add_test_asterisks()}, or \code{add_test_letters()}.
-Pick a post-hoc test that fits it: \code{"tukey_hsd"} after \code{"anova"},
-\code{"games_howell"} after \code{"welch_anova"}, and \code{"dunn_test"} after
+Pick a post-hoc test that fits it: \code{"games_howell"} after
+\code{"welch_anova"}, \code{"tukey_hsd"} after \code{"anova"}, and \code{"dunn_test"} after
 \code{"kruskal_wallis"}. The pairwise comparisons are shown regardless of the
 result of the overall test.
 \item Paired or repeated measures designs are not supported.
@@ -65,13 +66,21 @@ label names the test, and the caption of pairwise comparisons is kept.
 }
 }
 \examples{
-# One-way ANOVA
+# Welch's ANOVA
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_omnibus()
+
+# Classic one-way ANOVA, assuming equal variances
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_omnibus(method = "anova")
 
 # With post-hoc test
 study |>
@@ -87,6 +96,6 @@ study |>
   tidyplot(x = dose, y = score, color = group) |>
   add_mean_bar(alpha = 0.4) |>
   add_data_points() |>
-  add_test_omnibus(method = "welch_anova")
+  add_test_omnibus()
 
 }

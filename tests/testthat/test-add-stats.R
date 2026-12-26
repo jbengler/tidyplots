@@ -180,7 +180,7 @@ test_that("post-hoc and overall tests work", {
     tidyplot(x = treatment, y = score, color = treatment) |>
     add_mean_dash() |>
     add_data_points() |>
-    add_test_omnibus() |>
+    add_test_omnibus(method = "anova") |>
     add_test_pvalue(method = "tukey_hsd") |>
     vdiffr::expect_doppelganger("add stats tukey omnibus", fig = _)
   study |>

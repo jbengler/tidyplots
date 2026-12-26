@@ -50,10 +50,10 @@ test_that("add_test_letters() shows letters from all pairwise comparisons", {
     add_test_letters(hide_info = TRUE)
   s <- get_stats(p)
   expect_equal(nrow(s), 6)
-  expect_equal(s$method[1], "Tukey's HSD (Tukey-Kramer)")
+  expect_equal(s$method[1], "Games-Howell test")
   g <- get_stats(p, table = "groups")
-  # A-B and B-D are not significant
-  expect_equal(g$letters, c("a", "ab", "c", "b"))
+  # only C-D is not significant
+  expect_equal(g$letters, c("a", "b", "c", "c"))
   built <- ggplot2::ggplot_build(p)$data[[1]]
   expect_false(any(built$shown[built$row_type == "comparison"]))
   labels <- built[built$row_type == "group", ]
@@ -71,13 +71,12 @@ test_that("overall tests are made per block and labeled at the top", {
   expect_equal(o$axis_group, c("high", "low"))
   expected <- stats::oneway.test(
     score ~ group,
-    data = study[study$dose == "high", ],
-    var.equal = TRUE
+    data = study[study$dose == "high", ]
   )$p.value
   expect_equal(o$p[1], expected)
   built <- ggplot2::ggplot_build(p)$data[[1]]
   omnibus <- built[built$row_type == "omnibus", ]
-  expect_equal(omnibus$label[1], paste0("ANOVA\np = ", format_p_value(expected, 0.0001)))
+  expect_equal(omnibus$label[1], paste0("Welch ANOVA\np = ", format_p_value(expected, 0.0001)))
   expect_equal(omnibus$x, c(1, 2))
   expect_equal(omnibus$y, c(Inf, Inf))
   # one label per panel, at the start of the discrete axis
@@ -87,7 +86,7 @@ test_that("overall tests are made per block and labeled at the top", {
     split_plot(by = group)
   built <- ggplot2::ggplot_build(q)$data[[1]]
   omnibus <- built[built$row_type == "omnibus", ]
-  expect_equal(omnibus$label, rep("ANOVA, p = ", 2) |> paste0(format_p_value(get_stats(q, table = "omnibus")$p, 0.0001)))
+  expect_equal(omnibus$label, rep("Welch ANOVA, p = ", 2) |> paste0(format_p_value(get_stats(q, table = "omnibus")$p, 0.0001)))
   expect_equal(omnibus$x, c(0.5, 0.5))
 })
 

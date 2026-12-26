@@ -140,8 +140,8 @@
 #'   add_mean_dash() |>
 #'   add_sem_errorbar() |>
 #'   add_data_points() |>
-#'   add_test_omnibus(method = "anova") |>
-#'   add_test_pvalue(method = "tukey_hsd")
+#'   add_test_omnibus() |>
+#'   add_test_pvalue(method = "games_howell")
 #'
 #' # Dunn's test with Holm adjustment
 #' study |>
@@ -456,7 +456,9 @@ add_test_brackets <- function(
 #' separately for each panel.
 #'
 #' @param method The pairwise test, see `add_test_pvalue()`. Defaults to
-#'  `"tukey_hsd"`, Tukey's HSD.
+#'  `"games_howell"`, the Games-Howell test, which does not assume equal
+#'  variances. It needs at least two values per group. Use `"tukey_hsd"` for
+#'  Tukey's HSD, which assumes equal variances.
 #' @param alpha Significance level. Two groups are significantly different if
 #'  their adjusted p value is at most `alpha`, as for the significance
 #'  symbols of `add_test_asterisks()`. Defaults to `0.05`.
@@ -496,13 +498,21 @@ add_test_brackets <- function(
 #'  Graphical Statistics, 13(2), 456-466.
 #'
 #' @examples
-#' # Tukey's HSD
+#' # Games-Howell test
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_bar(alpha = 0.4) |>
 #'   add_sem_errorbar() |>
 #'   add_data_points() |>
 #'   add_test_letters()
+#'
+#' # Tukey's HSD, assuming equal variances
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_mean_bar(alpha = 0.4) |>
+#'   add_sem_errorbar() |>
+#'   add_data_points() |>
+#'   add_test_letters(method = "tukey_hsd")
 #'
 #' # Dunn's test with Holm adjustment
 #' study |>
@@ -520,7 +530,7 @@ add_test_brackets <- function(
 #' @export
 add_test_letters <- function(
   plot,
-  method = "tukey_hsd",
+  method = "games_howell",
   p_adjust_method = "none",
   alpha = 0.05,
   p_adjust_by = "panel",
@@ -596,10 +606,11 @@ add_test_letters <- function(
 #' plot is built, separately for each panel.
 #'
 #' @param method The overall test:
-#'  * `"anova"` (default): one-way ANOVA, assuming equal variances. Computed
+#'  * `"welch_anova"` (default): Welch's ANOVA, not assuming equal variances.
+#'    Computed with `stats::oneway.test()`. Every group needs at least two
+#'    values that are not all the same.
+#'  * `"anova"`: classic one-way ANOVA, assuming equal variances. Computed
 #'    with `stats::oneway.test(var.equal = TRUE)`.
-#'  * `"welch_anova"`: Welch's ANOVA, not assuming equal variances. Computed
-#'    with `stats::oneway.test()`.
 #'  * `"kruskal_wallis"`: Kruskal-Wallis rank sum test. Computed with
 #'    `stats::kruskal.test()`.
 #' @param fontsize Font size of the label in points.
@@ -619,8 +630,8 @@ add_test_letters <- function(
 #'  panel, or all color groups within each group of the discrete axis.
 #' * The overall test is independent of pairwise comparisons added with
 #'  `add_test_pvalue()`, `add_test_asterisks()`, or `add_test_letters()`.
-#'  Pick a post-hoc test that fits it: `"tukey_hsd"` after `"anova"`,
-#'  `"games_howell"` after `"welch_anova"`, and `"dunn_test"` after
+#'  Pick a post-hoc test that fits it: `"games_howell"` after
+#'  `"welch_anova"`, `"tukey_hsd"` after `"anova"`, and `"dunn_test"` after
 #'  `"kruskal_wallis"`. The pairwise comparisons are shown regardless of the
 #'  result of the overall test.
 #' * Paired or repeated measures designs are not supported.
@@ -629,13 +640,21 @@ add_test_letters <- function(
 #' * The results are returned by `get_stats(table = "omnibus")`.
 #'
 #' @examples
-#' # One-way ANOVA
+#' # Welch's ANOVA
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_dash() |>
 #'   add_sem_errorbar() |>
 #'   add_data_points() |>
 #'   add_test_omnibus()
+#'
+#' # Classic one-way ANOVA, assuming equal variances
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_mean_dash() |>
+#'   add_sem_errorbar() |>
+#'   add_data_points() |>
+#'   add_test_omnibus(method = "anova")
 #'
 #' # With post-hoc test
 #' study |>
@@ -651,12 +670,12 @@ add_test_letters <- function(
 #'   tidyplot(x = dose, y = score, color = group) |>
 #'   add_mean_bar(alpha = 0.4) |>
 #'   add_data_points() |>
-#'   add_test_omnibus(method = "welch_anova")
+#'   add_test_omnibus()
 #'
 #' @export
 add_test_omnibus <- function(
   plot,
-  method = "anova",
+  method = "welch_anova",
   fontsize = 7,
   padding_top = NULL,
   color = plot$tidyplot$ink,

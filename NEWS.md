@@ -27,8 +27,8 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 ### Statistical tests
 
 * `add_test_pvalue()` and `add_test_asterisks()` support three post-hoc tests: Tukey's HSD (`"tukey_hsd"`), Games-Howell (`"games_howell"`), and Dunn's test (`"dunn_test"`).
-* New `add_test_omnibus()` adds the result of an ANOVA, Welch ANOVA, or Kruskal-Wallis test.
-* New `add_test_letters()` adds letters above the groups. Groups that share a letter are not significantly different.
+* New `add_test_omnibus()` adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test.
+* New `add_test_letters()` adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test.
 * New `get_stats()` returns the full results of all tests in a plot.
 * New `add_test_pvalue_manual()` and `add_test_asterisks_manual()` add p values that you computed yourself.
 * Tests now work in horizontal plots, and follow later changes such as reordered groups.

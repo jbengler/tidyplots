@@ -68,7 +68,7 @@
 <circle cx='395.74' cy='307.17' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <circle cx='395.74' cy='304.98' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <circle cx='395.74' cy='302.80' r='1.42' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<text x='277.63' y='219.17' style='font-size: 7.00px; font-family: sans;' textLength='61.69px' lengthAdjust='spacingAndGlyphs'>ANOVA, p &lt; 0.0001</text>
+<text x='277.63' y='219.17' style='font-size: 7.00px; font-family: sans;' textLength='83.08px' lengthAdjust='spacingAndGlyphs'>Welch ANOVA, p &lt; 0.0001</text>
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='274.25,354.63 274.25,212.90 ' style='stroke-width: 0.53; stroke-linecap: square;' />
