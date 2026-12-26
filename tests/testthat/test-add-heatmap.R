@@ -1,3 +1,14 @@
+test_that("z scores ignore missing values", {
+  m <- matrix(c(1, 4, 2, 5, NA, 9, 3, 6, 8), nrow = 3)
+  d <- data.frame(row = c(row(m)), col = c(col(m)), value = c(m))
+  p <- d |> tidyplot(x = col, y = row, color = value)
+  # base::scale() omits missing values and scales columns
+  by_row <- p |> add_heatmap(scale = "row")
+  by_column <- p |> add_heatmap(scale = "column")
+  expect_equal(by_row$data$row_zscore, c(t(scale(t(m)))))
+  expect_equal(by_column$data$col_zscore, c(scale(m)))
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
