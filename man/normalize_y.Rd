@@ -25,7 +25,8 @@ mapped to \code{0}.}
 within each group. For example, \code{by = subject} or \code{by = c(gene, batch)}.}
 
 \item{fun}{A function used to combine the values of several matching
-reference rows into one reference value. Defaults to \code{mean}.}
+reference rows into one reference value. It must return one value. Defaults
+to \code{mean}.}
 }
 \value{
 A \code{tidyplot} object.
@@ -52,6 +53,10 @@ normalizing one of them changes all of them.
 \item When a condition matches several rows within a group, their values are
 combined with \code{fun}. Missing values in reference rows are ignored.
 \item Groups without matching reference rows result in \code{NA} values.
+\item Layers with their own data frame, e.g. \code{add_data_points(data = my_data)},
+are not normalized.
+\item Normalize the color before using \code{add_heatmap()} with \code{scale = "row"} or
+\code{scale = "column"}.
 }
 }
 \examples{

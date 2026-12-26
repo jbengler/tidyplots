@@ -266,19 +266,29 @@ for (name in names(layouts)) {
     }
   })
 
-  test_that(paste("rule: overall tests are of the groups below them -", name), {
+  test_that(paste("rule: aligned letters are above all values of the panel -", name), {
+    p <- rule_plot(layout_i, function(p) add_test_letters(p, align_top = TRUE))
+    g <- rule_rows(p, "group")
+    each <- rule_rows(rule_plot(layout_i, add_test_letters), "group")
+    # at the height of the topmost letter, otherwise nothing changes
+    expect_equal(g$y, stats::ave(each$y, each$panel, FUN = max))
+    expect_equal(g[c("x", "label", "panel")], each[c("x", "label", "panel")])
+    expect_gt(length(unique(each$y)), length(unique(g$y)))
+  })
+
+  test_that(paste("rule: omnibus tests are of the groups below them -", name), {
     p <- rule_plot(layout_i, add_test_omnibus)
     o <- rule_rows(p, "omnibus")
     for (i in seq_len(nrow(o))) {
       v <- rule_values(layout_i, o[i, ])
-      expected <- stats::oneway.test(values ~ ind, utils::stack(v), var.equal = TRUE)$p.value
+      expected <- stats::oneway.test(values ~ ind, utils::stack(v))$p.value
       expect_equal(o$p[i], expected)
       # above the group of the discrete axis when color groups are compared
       if (layout_i$color) {
         expect_equal(as.numeric(o$x[i]), round(rule_position(p, o$panel[i], v[[1]])))
       }
     }
-    expect_match(o$label, "^ANOVA")
+    expect_match(o$label, "^Welch ANOVA")
     drawn <- unlist(unname(lapply(rule_drawn(p), `[[`, "label")))
     expect_equal(drawn, o$label)
   })

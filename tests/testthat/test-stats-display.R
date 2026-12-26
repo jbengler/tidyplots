@@ -42,7 +42,7 @@ test_that("hide_ns hides the last interval, whatever its symbol", {
   expect_false(all(default))
 })
 
-# Letters and overall tests -----------------------------------------------------
+# Letters and omnibus tests -----------------------------------------------------
 
 test_that("add_test_letters() shows letters from all pairwise comparisons", {
   p <- study |>
@@ -50,10 +50,10 @@ test_that("add_test_letters() shows letters from all pairwise comparisons", {
     add_test_letters(hide_info = TRUE)
   s <- get_stats(p)
   expect_equal(nrow(s), 6)
-  expect_equal(s$method[1], "Tukey's HSD (Tukey-Kramer)")
+  expect_equal(s$method[1], "Games-Howell test")
   g <- get_stats(p, table = "groups")
-  # A-B and B-D are not significant
-  expect_equal(g$letters, c("a", "ab", "c", "b"))
+  # only C-D is not significant
+  expect_equal(g$letters, c("a", "b", "c", "c"))
   built <- ggplot2::ggplot_build(p)$data[[1]]
   expect_false(any(built$shown[built$row_type == "comparison"]))
   labels <- built[built$row_type == "group", ]
@@ -63,7 +63,7 @@ test_that("add_test_letters() shows letters from all pairwise comparisons", {
   expect_lt(max(built$y, na.rm = TRUE), max(study$score) * 1.2)
 })
 
-test_that("overall tests are made per block and labeled at the top", {
+test_that("omnibus tests are made per block and labeled at the top", {
   p <- study |>
     tidyplot(x = dose, y = score, color = group) |>
     add_test_omnibus()
@@ -71,13 +71,12 @@ test_that("overall tests are made per block and labeled at the top", {
   expect_equal(o$axis_group, c("high", "low"))
   expected <- stats::oneway.test(
     score ~ group,
-    data = study[study$dose == "high", ],
-    var.equal = TRUE
+    data = study[study$dose == "high", ]
   )$p.value
   expect_equal(o$p[1], expected)
   built <- ggplot2::ggplot_build(p)$data[[1]]
   omnibus <- built[built$row_type == "omnibus", ]
-  expect_equal(omnibus$label[1], paste0("ANOVA\np = ", format_p_value(expected, 0.0001)))
+  expect_equal(omnibus$label[1], paste0("Welch ANOVA\np = ", format_p_value(expected, 0.0001)))
   expect_equal(omnibus$x, c(1, 2))
   expect_equal(omnibus$y, c(Inf, Inf))
   # one label per panel, at the start of the discrete axis
@@ -87,24 +86,57 @@ test_that("overall tests are made per block and labeled at the top", {
     split_plot(by = group)
   built <- ggplot2::ggplot_build(q)$data[[1]]
   omnibus <- built[built$row_type == "omnibus", ]
-  expect_equal(omnibus$label, rep("ANOVA, p = ", 2) |> paste0(format_p_value(get_stats(q, table = "omnibus")$p, 0.0001)))
+  expect_equal(omnibus$label, rep("Welch ANOVA, p = ", 2) |> paste0(format_p_value(get_stats(q, table = "omnibus")$p, 0.0001)))
   expect_equal(omnibus$x, c(0.5, 0.5))
 })
 
-test_that("the padding of overall tests does not depend on the order of layers", {
+test_that("the padding of omnibus tests does not depend on the order of layers", {
   b <- study |> tidyplot(x = treatment, y = score)
   first <- b |> add_test_omnibus() |> add_test_pvalue()
   second <- b |> add_test_pvalue() |> add_test_omnibus()
   expect_equal(first$tidyplot$padding_y, second$tidyplot$padding_y)
   expect_equal(second$tidyplot$padding_y[[2]], 0.15 + 0.1)
-  # adding the overall test twice does not add its padding twice
+  # adding the omnibus test twice does not add its padding twice
   twice <- b |> add_test_omnibus() |> add_test_omnibus(method = "kruskal_wallis")
   expect_equal(twice$tidyplot$padding_y, (b |> add_test_omnibus())$tidyplot$padding_y)
-  # horizontal plots and labels above groups
-  h <- study |> tidyplot(x = score, y = treatment) |> add_test_omnibus()
-  expect_equal(h$tidyplot$padding_x[[2]], b$tidyplot$padding_y[[2]] + 0.1)
+  # labels of groups, above them or to the right of them
+  h <- study |> tidyplot(x = score, y = dose, color = group) |> add_test_omnibus()
+  expect_equal(h$tidyplot$padding_x[[2]], b$tidyplot$padding_y[[2]] + 0.6)
   g <- study |> tidyplot(x = dose, y = score, color = group) |> add_test_omnibus()
   expect_equal(g$tidyplot$padding_y[[2]], b$tidyplot$padding_y[[2]] + 0.2)
+})
+
+test_that("labels of omnibus tests are upright in horizontal plots", {
+  drawn <- function(p) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off(), add = TRUE)
+    ggplot2::layer_grob(p, length(p$layers))[[1]]
+  }
+  y_range <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range
+  # one label per panel: at the top left, in one line
+  b <- study |> tidyplot(x = score, y = treatment) |> add_data_points()
+  p <- b |> add_test_omnibus()
+  text <- drawn(p)
+  expect_match(text$label, "^Welch ANOVA, p")
+  expect_equal(c(text$rot, text$hjust), c(0, 0))
+  expect_equal(as.numeric(text$x), 0.02)
+  expect_equal(as.numeric(text$y), 1)
+  # above the top group, without space to the right of the data
+  expect_equal(p$tidyplot$padding_x, b$tidyplot$padding_x)
+  expect_equal(y_range(p), c(0.4, 4.6 + 0.1 * 4.2))
+  expect_equal(y_range(b |> add_test_omnibus(padding_top = 0.5)), c(0.4, 4.6 + 0.5 * 4.2))
+  # later changes of the axis keep the space
+  expect_equal(y_range(p |> adjust_y_axis(title = "new") |> reverse_y_axis_levels()), y_range(p))
+  # one label per group: at the right, next to the group, in two lines
+  p <- study |>
+    tidyplot(x = score, y = dose, color = group) |>
+    add_data_points() |>
+    add_test_omnibus()
+  text <- drawn(p)
+  expect_match(text$label, "^Welch ANOVA\np")
+  expect_true(all(text$rot == 0) && all(text$hjust == 1) && all(text$vjust == 0.5))
+  expect_equal(as.numeric(text$x), c(0.98, 0.98))
+  expect_equal(as.numeric(text$y), (c(1, 2) - 0.4) / 2.2)
 })
 
 test_that("bars with negative values keep the padding of tests added before", {
@@ -122,11 +154,14 @@ test_that("bars with negative values keep the padding of tests added before", {
     expect_equal((v |> add() |> add_mean_bar())$tidyplot$padding_y, after)
     expect_gt(after[[2]], 0)
     h <- d |> tidyplot(x = score, y = treatment)
-    expect_equal((h |> add() |> add_mean_bar())$tidyplot$padding_x, after)
+    expect_equal(
+      (h |> add() |> add_mean_bar())$tidyplot$padding_x,
+      (h |> add_mean_bar() |> add())$tidyplot$padding_x
+    )
   }
 })
 
-test_that("overall tests add no caption and keep the caption of comparisons", {
+test_that("omnibus tests add no caption and keep the caption of comparisons", {
   b <- study |> tidyplot(x = treatment, y = score)
   expect_null((b |> add_test_omnibus())$labels$caption)
   pairwise <- (b |> add_test_pvalue(method = "tukey_hsd"))$labels$caption

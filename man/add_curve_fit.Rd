@@ -38,7 +38,8 @@ If you have fewer than 1,000 observations but want to use the same \code{gam()}
 model that \code{method = NULL} would use, then set
 \verb{method = "gam", formula = y ~ s(x, bs = "cs")}.}
 
-\item{linewidth}{Thickness of the line in points (pt). Typical values range between \code{0.25} and \code{1}.}
+\item{linewidth}{Thickness of the line. A value of \code{1} is about 2.1 points (pt),
+\code{0.25} is about 0.5 pt. Typical values range between \code{0.25} and \code{1}.}
 
 \item{alpha}{A \code{number} between \code{0} and \code{1} for the opacity of an object. A value of \code{0} is completely transparent, \code{1} is completely opaque.}
 

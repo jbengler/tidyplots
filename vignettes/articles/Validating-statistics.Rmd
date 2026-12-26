@@ -366,12 +366,20 @@ expect_in_plot(
 
 ## Compact letters
 
-Groups that share a letter are not significantly different. The table lists all comparisons with Tukey's HSD. The label at the top is a one-way ANOVA.
+Groups that share a letter are not significantly different. The table lists all comparisons with the Games-Howell test. The label at the top is a Welch ANOVA.
 
 ```{r, include = FALSE}
 expected_letters <- function(plot, data) {
-  hsd <- TukeyHSD(aov(value ~ group, data = data))$group[, "p adj"]
-  groups <- do.call(rbind, strsplit(names(hsd), "-"))
+  # Games-Howell: Welch's t statistic with the studentized range distribution
+  values <- split(data$value, data$group, drop = TRUE)
+  groups <- t(combn(names(values), 2))
+  p <- apply(groups, 1, function(g) {
+    welch <- t.test(values[[g[1]]], values[[g[2]]])
+    ptukey(
+      abs(welch$statistic) * sqrt(2),
+      nmeans = length(values), df = welch$parameter, lower.tail = FALSE
+    )
+  })
   drawn <- get_stats(plot, table = "groups")
   drawn <- drawn[!is.na(drawn$letters), ]
   letters_of <- function(g) strsplit(drawn$letters[drawn$group == g], "")[[1]]
@@ -379,13 +387,13 @@ expected_letters <- function(plot, data) {
     function(a, b) length(intersect(letters_of(a), letters_of(b))) > 0,
     groups[, 1], groups[, 2]
   )
-  if (!identical(unname(shared), unname(hsd > 0.05))) {
+  if (!identical(unname(shared), unname(p > 0.05))) {
     stop("The letters do not match the p values.", call. = FALSE)
   }
   knitr::kable(data.frame(
-    Groups = paste(groups[, 2], "vs.", groups[, 1]),
-    `p value` = show_p(unname(hsd)),
-    Expected = ifelse(hsd > 0.05, "share a letter", "no shared letter"),
+    Groups = paste(groups[, 1], "vs.", groups[, 2]),
+    `p value` = show_p(unname(p)),
+    Expected = ifelse(p > 0.05, "share a letter", "no shared letter"),
     check.names = FALSE
   ), row.names = FALSE)
 }
@@ -412,7 +420,7 @@ letters_plot
 expected_letters(letters_plot, score)
 ```
 
-Expected ANOVA: p `r if (anova(lm(value ~ group, score))[1, "Pr(>F)"] < 0.0001) "< 0.0001" else sprintf("= %.4f", anova(lm(value ~ group, score))[1, "Pr(>F)"])`
+Expected Welch ANOVA: p `r if (oneway.test(value ~ group, score)$p.value < 0.0001) "< 0.0001" else sprintf("= %.4f", oneway.test(value ~ group, score)$p.value)`
 :::
 :::
 

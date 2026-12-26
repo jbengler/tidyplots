@@ -6,13 +6,14 @@
 \usage{
 add_test_letters(
   plot,
-  method = "tukey_hsd",
+  method = "games_howell",
   p_adjust_method = "none",
   alpha = 0.05,
   p_adjust_by = "panel",
   method_args = list(),
   fontsize = 7,
   nudge = 0.05,
+  align_top = FALSE,
   vjust = 0,
   padding_top = 0.1,
   color = plot$tidyplot$ink,
@@ -24,7 +25,9 @@ add_test_letters(
 \item{plot}{A \code{tidyplot} generated with the function \code{tidyplot()}.}
 
 \item{method}{The pairwise test, see \code{add_test_pvalue()}. Defaults to
-\code{"tukey_hsd"}, Tukey's HSD.}
+\code{"games_howell"}, the Games-Howell test, which does not assume equal
+variances. It needs at least two values per group. Use \code{"tukey_hsd"} for
+Tukey's HSD, which assumes equal variances.}
 
 \item{p_adjust_method}{Method for adjusting p values for multiple
 comparisons, see \code{stats::p.adjust()}. One of \code{"none"} (default), \code{"holm"},
@@ -52,6 +55,11 @@ Unknown arguments are an error.}
 \item{nudge}{Distance between the highest value of a group and its
 letters, as a fraction of the data range.}
 
+\item{align_top}{Whether to align all letters of a panel at the height of
+the topmost one, instead of placing them right above each group. In
+horizontal plots, the letters are aligned on the right. Defaults to
+\code{FALSE}.}
+
 \item{vjust}{Vertical justification of the letters.}
 
 \item{padding_top}{Extra padding above the data points to accommodate the
@@ -70,12 +78,18 @@ A \code{tidyplot} object.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-}
-\details{
+
 Add a compact letter display above each group: groups that share a letter
 are not significantly different. The letters summarize all pairwise
 comparisons of the groups, computed with base R when the plot is built,
 separately for each panel.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see
+\href{https://jbengler.github.io/tidyplots/articles/Validating-statistics.html}{Validating statistics}.
+Please \href{https://github.com/jbengler/tidyplots/issues}{report} anything unexpected.
+}
+\details{
 \itemize{
 \item Groups that share a letter are not significantly different at \code{alpha}.
 This does not mean that they are equal: a shared letter only shows that a
@@ -96,13 +110,27 @@ not placed to avoid each other.
 }
 }
 \examples{
-# Tukey's HSD
+# Games-Howell test
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_bar(alpha = 0.4) |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_letters()
+
+# Tukey's HSD, assuming equal variances
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_bar(alpha = 0.4) |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_letters(method = "tukey_hsd")
+
+# Align letters at the top
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_boxplot() |>
+  add_test_letters(align_top = TRUE)
 
 # Dunn's test with Holm adjustment
 study |>

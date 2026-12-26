@@ -38,6 +38,8 @@ Add heatmap
 }
 \details{
 \itemize{
+\item With \code{scale = "row"} or \code{scale = "column"}, the middle of the color scheme
+is at a z score of 0. This also applies to colors set later by \code{\link[=adjust_colors]{adjust_colors()}}.
 \item \code{add_heatmap()} supports rasterization. See examples and \href{https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#rasterization}{Advanced plotting}.
 }
 }

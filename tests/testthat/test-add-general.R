@@ -374,3 +374,154 @@ test_that("dodge_width heuristic works", {
 #     add_curve_fit() |>
 #     vdiffr::expect_doppelganger("curve fit grouped", fig = _)
 # })
+
+# Rounded bars -----------------------------------------------------------------
+
+test_that("rounded bars work", {
+  study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_mean_bar(radius = 1) |>
+    vdiffr::expect_doppelganger("rounded mean bar", fig = _)
+  study |>
+    tidyplot(x = score, y = group, color = dose) |>
+    add_median_bar(radius = 1, alpha = 0.4) |>
+    add_data_points() |>
+    vdiffr::expect_doppelganger("rounded median bar horizontal", fig = _)
+  data.frame(x = rep(c("a", "b", "c"), each = 2), y = c(4, 6, -3, -5, 0.1, 0.2)) |>
+    tidyplot(x = x, y = y, color = x) |>
+    add_sum_bar(radius = 2) |>
+    vdiffr::expect_doppelganger("rounded sum bar negative and short", fig = _)
+  energy |>
+    tidyplot(x = energy_type, color = energy_type) |>
+    add_count_bar(radius = 1) |>
+    vdiffr::expect_doppelganger("rounded count bar", fig = _)
+})
+
+test_that("rounded bars have the same data as other bars", {
+  p <- study |> tidyplot(x = treatment, y = score, color = group)
+  plain <- p |> add_mean_bar()
+  rounded <- p |> add_mean_bar(radius = 1)
+  expect_equal(ggplot2::layer_data(rounded), ggplot2::layer_data(plain))
+  expect_equal(rounded$tidyplot$padding_y, plain$tidyplot$padding_y)
+  # without rounding, bars are drawn by ggplot2
+  expect_false(inherits(plain$layers[[1]]$geom, "GeomBarRounded"))
+  expect_error(p |> add_mean_bar(radius = -1), "radius")
+  expect_error(p |> add_mean_bar(radius = "1"), "radius")
+  expect_error(p |> add_mean_bar(radius = c(1, 2)), "radius")
+  expect_error(p |> add_count_bar(radius = NA), "radius")
+})
+
+test_that("outlines of rounded bars are flat at the base and limited in radius", {
+  outline <- function(...) rounded_bar_outline(xmin = 0, xmax = 6, ...)
+  up <- outline(base = 0, end = 10, radius = 1)
+  expect_equal(range(up$x), c(0, 6))
+  expect_equal(range(up$y), c(0, 10))
+  expect_equal(up$x[up$y == 0], c(0, 6))
+  # flat between the corners, which are circles with the radius
+  expect_equal(range(up$x[up$y == 10]), c(1, 5))
+  corner <- up[up$x < 1 & up$y > 9, ]
+  expect_equal((corner$x - 1)^2 + (corner$y - 9)^2, rep(1, nrow(corner)))
+  # below the baseline
+  down <- outline(base = 0, end = -10, radius = 1)
+  expect_equal(down$y, -up$y)
+  # limited to half of the width, and to the length
+  expect_equal(outline(base = 0, end = 10, radius = 100), outline(base = 0, end = 10, radius = 3))
+  short <- outline(base = 0, end = 0.5, radius = 1)
+  expect_equal(range(short$y), c(0, 0.5))
+  expect_equal(outline(base = 0, end = 0, radius = 1)$y, rep(0, nrow(up)))
+})
+
+# Areas with a gradient --------------------------------------------------------
+
+scores <- time_course[!is.na(time_course$score), ]
+
+test_that("areas with a gradient have the same data as other areas", {
+  p <- scores |> tidyplot(x = day, y = score, color = treatment)
+  plain <- p |> add_mean_area()
+  gradient <- p |> add_mean_area(gradient_alpha = 0.5)
+  columns <- c("x", "y", "ymin", "ymax", "group", "fill", "colour")
+  expect_equal(
+    ggplot2::layer_data(gradient)[columns],
+    ggplot2::layer_data(plain)[columns]
+  )
+  expect_equal(gradient$tidyplot$padding_y, plain$tidyplot$padding_y)
+  # areas have no line by default, unless they have a gradient
+  linewidth <- function(p) unique(ggplot2::layer_data(p)$linewidth)
+  expect_equal(linewidth(plain), 0)
+  expect_equal(linewidth(gradient), 0.25)
+  expect_equal(linewidth(p |> add_mean_area(linewidth = 1)), 1)
+  expect_equal(linewidth(p |> add_mean_area(gradient_alpha = 0.5, linewidth = 0)), 0)
+  # without a gradient, areas are drawn by ggplot2
+  expect_false(inherits(plain$layers[[1]]$geom, "GeomAreaGradient"))
+})
+
+test_that("gradient_alpha is checked", {
+  p <- scores |> tidyplot(x = day, y = score)
+  for (wrong in list(2, -0.5, "0.5", TRUE, NA_real_, c(0.5, 0.1, 0), c(0.5, -2), numeric())) {
+    expect_error(p |> add_mean_area(gradient_alpha = wrong), "gradient_alpha")
+  }
+  expect_error(p |> add_mean_area(gradient_alpha = 0.5, alpha = 0.5), "not both")
+})
+
+test_that("gradients fade towards the baseline", {
+  # fades out at the axis
+  expect_equal(
+    area_gradient_stops(c(0, 0), c(5, 10), 0.5, 0),
+    data.frame(stop = c(0, 1), alpha = c(0, 0.5))
+  )
+  # tint at the axis
+  expect_equal(area_gradient_stops(0, 10, 0.5, 0.1)$alpha, c(0.1, 0.5))
+  # negative values lift the gradient off the axis (not documented for users)
+  expect_equal(
+    area_gradient_stops(0, 10, 0.5, -0.125),
+    data.frame(stop = c(0, 0.2, 1), alpha = c(0, 0, 0.5))
+  )
+  # negative data
+  expect_equal(
+    area_gradient_stops(0, -10, 0.5, 0),
+    data.frame(stop = c(0, 1), alpha = c(0.5, 0))
+  )
+  # above and below the baseline, relative to the value furthest away
+  expect_equal(
+    area_gradient_stops(0, c(-5, 10), 0.5, 0),
+    data.frame(stop = c(0, 1 / 3, 1), alpha = c(0.25, 0, 0.5))
+  )
+  expect_equal(area_gradient_stops(0, c(-5, NA, 10), 1, -1)$alpha, c(0, 0, 0, 1))
+  # no height
+  expect_null(area_gradient_stops(0, c(0, 0), 0.5, 0))
+  expect_null(area_gradient_stops(0, NA_real_, 0.5, 0))
+})
+
+test_that("areas with a gradient are drawn on devices with and without gradients", {
+  p <- scores |>
+    tidyplot(x = day, y = score, color = treatment) |>
+    add_mean_area(gradient_alpha = 0.5)
+  # the device of vdiffr does not support gradients
+  p |> vdiffr::expect_doppelganger("gradient area without gradient support", fig = _)
+  scores |>
+    tidyplot(x = day, y = score, color = treatment) |>
+    add_mean_area(linewidth = 0.5, alpha = 0.3) |>
+    vdiffr::expect_doppelganger("area with line", fig = _)
+
+  draw <- function(plot, device, ...) {
+    file <- tempfile()
+    on.exit(unlink(file))
+    device(file, ...)
+    print(plot)
+    grDevices::dev.off()
+    # PDF files contain bytes that are not valid text
+    iconv(rawToChar(readBin(file, "raw", file.size(file))), "latin1", "ASCII", sub = "?")
+  }
+  # EPS supports neither gradients nor transparency
+  expect_no_warning(eps <- draw(p, grDevices::postscript))
+  expect_match(eps, "%!PS", fixed = TRUE)
+
+  skip_if(getRversion() < "4.2.0")
+  # pdf() fades everything after a gradient, until its state is reset by `Q q`
+  for (plot in list(p, p |> remove_clipping(), p |> split_plot(by = treatment))) {
+    expect_no_warning(pdf <- draw(plot, grDevices::pdf, compress = FALSE))
+    after <- regmatches(pdf, gregexpr(" gs /Pattern cs[^S]*?f\n.{0,4}", pdf, perl = TRUE, useBytes = TRUE))[[1]]
+    expect_length(after, 2)
+    expect_match(after, "Q q", fixed = TRUE)
+  }
+})

@@ -640,8 +640,18 @@ adjust_legend_title <- function(
   color = NULL,
   ...
 ) {
+  plot <- check_tidyplot(plot)
+  # Keep the legend position. The theme hides the legend of plots without a
+  # color. There, adjusting the title shows it on the right.
+  position <- plot$theme$legend.position
+  if (
+    identical(position, "none") &&
+      get_variable(plot, "colour") == ".single_color"
+  ) {
+    position <- "right"
+  }
   plot |>
-    adjust_legend(title = title) +
+    adjust_legend(title = title, position = position) +
     ggplot2::theme(
       legend.title = ggplot2::element_text(
         size = fontsize,

@@ -159,12 +159,18 @@ A \code{tidyplot} object.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-}
-\details{
+
 Add pairwise statistical comparisons with brackets and p values or
 asterisks. The tests are computed with base R when the plot is built,
 separately for each panel, so they always reflect the final plot data.
 Use \code{get_stats()} to get the full results.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see
+\href{https://jbengler.github.io/tidyplots/articles/Validating-statistics.html}{Validating statistics}.
+Please \href{https://github.com/jbengler/tidyplots/issues}{report} anything unexpected.
+}
+\details{
 \itemize{
 \item Comparisons are made between the groups on the discrete axis. If a
 different variable is mapped to color, comparisons are made between the
@@ -214,14 +220,14 @@ study |>
   add_data_points() |>
   add_test_pvalue(method = "wilcox_test")
 
-# Post-hoc test after an overall test, see add_test_omnibus()
+# Post-hoc test after an omnibus test, see add_test_omnibus()
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_omnibus(method = "anova") |>
-  add_test_pvalue(method = "tukey_hsd")
+  add_test_omnibus() |>
+  add_test_pvalue(method = "games_howell")
 
 # Dunn's test with Holm adjustment
 study |>

@@ -1,6 +1,6 @@
 # tidyplots (development version)
 
-tidyplots now computes statistical tests itself instead of using ggpubr. This brings post-hoc tests, overall tests, letters, and access to the full results. The new article "Validating statistics" shows how the results are verified.
+tidyplots now computes statistical tests itself instead of using ggpubr. This brings post-hoc tests, omnibus tests, letters, and access to the full results. The new article "Validating statistics" shows how the results are verified.
 
 ## Breaking changes
 
@@ -13,12 +13,13 @@ These changes affect `add_test_pvalue()` and `add_test_asterisks()`:
 * `ref_group` and `comparisons` take group names, e.g. `ref_group = "A"`. Positions such as `ref_group = 1` give an error that shows the name to use.
 * `label` was removed. Use `accuracy` to set the precision of p values, or `add_test_pvalue_manual()` for custom labels.
 * Wrong settings, such as unknown groups or misspelled arguments in `method_args`, are now errors.
-* Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`. Three have new names: `label.size` is now `fontsize`, `symnum.args` is now `signif_symbols`, and `bracket.nudge.y` is now `bracket_nudge`. The old names still work with a warning.
+* Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`. Three have new names: `label.size` (in mm) is now `fontsize` (in points), `symnum.args` is now `signif_symbols`, a named vector such as `c("*" = 0.05, "ns" = 1)`, and `bracket.nudge.y` is now `bracket_nudge`. The old names still work with a warning.
 
-All `add_test_*()` functions and `get_stats()` are experimental: their arguments and results may still change.
+All `add_test_*()` functions and `get_stats()` are marked as experimental in this release, as the code behind them is new. Their arguments may still change.
 
 ### Other changes
 
+* `add_heatmap()` with `scale = "row"` or `scale = "column"` now centers the colors at a z score of 0, also after `adjust_colors()`. Before, the middle color was at the middle of the data range. To restore this, add `adjust_colors(c("blue", "white", "red"), rescaler = scales::rescale)`.
 * The argument `unit` of `tidyplot()`, `adjust_size()`, and `tidyplots_options()` is now `units`, as in `save_plot()`. The old name still works with a warning.
 
 ## Improvements
@@ -26,8 +27,8 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 ### Statistical tests
 
 * `add_test_pvalue()` and `add_test_asterisks()` support three post-hoc tests: Tukey's HSD (`"tukey_hsd"`), Games-Howell (`"games_howell"`), and Dunn's test (`"dunn_test"`).
-* New `add_test_omnibus()` adds the result of an ANOVA, Welch ANOVA, or Kruskal-Wallis test.
-* New `add_test_letters()` adds letters above the groups. Groups that share a letter are not significantly different.
+* New `add_test_omnibus()` adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test (#53).
+* New `add_test_letters()` adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test (#76).
 * New `get_stats()` returns the full results of all tests in a plot.
 * New `add_test_pvalue_manual()` and `add_test_asterisks_manual()` add p values that you computed yourself.
 * Tests now work in horizontal plots, and follow later changes such as reordered groups.
@@ -37,8 +38,12 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 ### Other improvements
 
 * New `normalize_x()`, `normalize_y()`, and `normalize_color()` for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.
+* New `add_x_axis_row()` adds rows with additional information below the x axis, such as `+` and `-` for a treatment, or its dose.
 * New `remove_clipping()` for disabling plot area clipping.
+* `add_mean_bar()`, `add_median_bar()`, `add_sum_bar()`, and `add_count_bar()` gain a `radius` argument for rounded corners, in mm.
+* `add_mean_area()`, `add_median_area()`, `add_sum_area()`, and `add_count_area()` gain a `gradient_alpha` argument for a color gradient that fades towards the axis. Areas with a gradient get a `linewidth` of `0.25`.
 * tidyplots no longer depends on Hmisc, so that about 30 fewer packages need to be installed. The results of `add_ci95_errorbar()` and `add_ci95_ribbon()` do not change (@lhdjung, #173).
+* tidyplots no longer depends on htmltools.
 * `add_data_points_jitter()`, `add_data_labels()` and `add_data_labels_repel()` now expose the `seed` parameter.
 * Loading tidyplots now shows how to cite it in publications.
 
@@ -53,6 +58,7 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 * `sort_x_axis_levels()` and friends now sort by the statistic of the most recent summary layer, e.g. by mean after `add_sem_errorbar()` and by sum for stacked bars and areas. Before, the statistic was guessed from function names and often fell back to the median.
 * tidyplots functions can now be called via `do.call()`.
 * `add_line()` now connects the points along the discrete axis in horizontal plots, as `add_area()` does. Before, they were connected in the order of their values.
+* `add_test_pvalue()` now also works without `library(tidyplots)`, e.g. as `tidyplots::add_test_pvalue()` (#160).
 
 # tidyplots 0.4.0
 

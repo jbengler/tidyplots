@@ -1,3 +1,16 @@
+test_that("adjust_legend_title() keeps the legend position", {
+  position <- function(p) p$theme$legend.position
+  p <- study |> tidyplot(x = treatment, y = score, color = treatment)
+  expect_equal(position(p |> adjust_legend_title("Dose")), "right")
+  bottom <- p |> adjust_legend_position("bottom")
+  expect_equal(position(bottom |> adjust_legend_title("Dose")), "bottom")
+  removed <- p |> remove_legend()
+  expect_equal(position(removed |> adjust_legend_title("Dose")), "none")
+  # without a color, the title shows the legend that the theme hides (#163)
+  p <- study |> tidyplot(x = treatment, y = score, shape = treatment)
+  expect_equal(position(p |> adjust_legend_title("Dose")), "right")
+})
+
 test_that("limits remove the padding only on their side", {
   p <- study |> tidyplot(x = treatment, y = score) |> add_data_points()
   y_range <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range

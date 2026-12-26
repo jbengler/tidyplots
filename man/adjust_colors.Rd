@@ -44,6 +44,13 @@ A \code{tidyplot} object.
 \description{
 Adjust colors
 }
+\details{
+\itemize{
+\item After \code{add_heatmap(scale = "row")} or \code{add_heatmap(scale = "column")}, the
+middle of the color scheme stays at a z score of 0. To spread the colors
+evenly over the range of the data instead, use \code{rescaler = scales::rescale}.
+}
+}
 \examples{
 # Plot without adjustments
 study |>

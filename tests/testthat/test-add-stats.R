@@ -175,12 +175,12 @@ test_that("manual stats in horizontal plots work", {
     vdiffr::expect_doppelganger("add manual stats asterisks horizontal", fig = _)
 })
 
-test_that("post-hoc and overall tests work", {
+test_that("post-hoc and omnibus tests work", {
   study |>
     tidyplot(x = treatment, y = score, color = treatment) |>
     add_mean_dash() |>
     add_data_points() |>
-    add_test_omnibus() |>
+    add_test_omnibus(method = "anova") |>
     add_test_pvalue(method = "tukey_hsd") |>
     vdiffr::expect_doppelganger("add stats tukey omnibus", fig = _)
   study |>
@@ -197,6 +197,13 @@ test_that("post-hoc and overall tests work", {
     add_test_omnibus(method = "kruskal_wallis") |>
     add_test_pvalue(method = "dunn_test", p_adjust_method = "holm", ref_group = "A") |>
     vdiffr::expect_doppelganger("add stats dunn omnibus horizontal", fig = _)
+  study |>
+    tidyplot(x = score, y = dose, color = group) |>
+    add_mean_bar(alpha = 0.4) |>
+    add_data_points() |>
+    add_test_omnibus() |>
+    add_test_letters() |>
+    vdiffr::expect_doppelganger("add grouped omnibus letters horizontal", fig = _)
 })
 
 test_that("compact letters work", {
@@ -214,13 +221,18 @@ test_that("compact letters work", {
     add_test_letters(method = "t_test") |>
     vdiffr::expect_doppelganger("add grouped test letters", fig = _)
   study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_boxplot() |>
+    add_test_letters(align_top = TRUE) |>
+    vdiffr::expect_doppelganger("add test letters align top", fig = _)
+  study |>
     tidyplot(x = score, y = treatment, color = treatment) |>
     add_boxplot() |>
     add_test_letters(method = "dunn_test", p_adjust_method = "holm") |>
     vdiffr::expect_doppelganger("add test letters horizontal", fig = _)
 })
 
-test_that("overall tests alone and with letters work", {
+test_that("omnibus tests alone and with letters work", {
   study |>
     tidyplot(x = treatment, y = score, color = treatment) |>
     add_mean_dash() |>

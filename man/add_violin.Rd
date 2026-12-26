@@ -29,7 +29,8 @@ continuous axes.}
 \item{trim}{If \code{TRUE} (default), trim the tails of the violins
 to the range of the data. If \code{FALSE}, don't trim the tails.}
 
-\item{linewidth}{Thickness of the line in points (pt). Typical values range between \code{0.25} and \code{1}.}
+\item{linewidth}{Thickness of the line. A value of \code{1} is about 2.1 points (pt),
+\code{0.25} is about 0.5 pt. Typical values range between \code{0.25} and \code{1}.}
 
 \item{scale}{if "area" (default), all violins have the same area (before trimming
 the tails). If "count", areas are scaled proportionally to the number of

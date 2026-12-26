@@ -11,7 +11,7 @@ get_stats(plot, table = c("comparisons", "groups", "omnibus"))
 
 \item{table}{Which results to return: \code{"comparisons"} (default), one row
 per comparison of two groups, \code{"groups"}, one row per group that was
-compared, or \code{"omnibus"}, one row per overall test of
+compared, or \code{"omnibus"}, one row per omnibus test of
 \code{add_test_omnibus()}.}
 }
 \value{
@@ -67,12 +67,17 @@ If there are no results, the tibble has these columns and no rows.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-}
-\details{
+
 Get the results of all statistical tests added with \code{add_test_pvalue()},
 \code{add_test_asterisks()}, \code{add_test_letters()}, or \code{add_test_omnibus()}, as
 computed for the plot.
 
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see
+\href{https://jbengler.github.io/tidyplots/articles/Validating-statistics.html}{Validating statistics}.
+Please \href{https://github.com/jbengler/tidyplots/issues}{report} anything unexpected.
+}
+\details{
 After \code{split_plot()} splits a plot across several pages, \code{get_stats()} is
 not available. Use it on the plot before \code{split_plot()}, or reduce the
 number of panels so that they fit on one page.

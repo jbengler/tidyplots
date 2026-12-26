@@ -8,22 +8,24 @@ ff_normalize <- function(axis) {
     var <- get_variable(plot, axis)
     fun <- rlang::as_function(fun)
 
+    check_normalize_data(plot, var)
+
     # Evaluate conditions; a NULL condition does not create a column
-    data <- dplyr::mutate(
+    conditions <- dplyr::mutate(
       plot$data,
       .is_one = {{ one }},
       .is_zero = {{ zero }},
-      .by = {{ by }}
+      .keep = "none"
     )
-    has_one <- ".is_one" %in% names(data)
-    has_zero <- ".is_zero" %in% names(data)
+    has_one <- ".is_one" %in% names(conditions)
+    has_zero <- ".is_zero" %in% names(conditions)
     if (!has_one && !has_zero) {
       cli::cli_abort(
         "At least one of {.arg one} or {.arg zero} must be provided."
       )
     }
     for (arg in c("one", "zero")) {
-      condition <- data[[paste0(".is_", arg)]]
+      condition <- conditions[[paste0(".is_", arg)]]
       if (!is.null(condition) && !is.logical(condition)) {
         cli::cli_abort(
           "{.arg {arg}} must be a logical condition, not {.obj_type_friendly {condition}}."
@@ -31,25 +33,44 @@ ff_normalize <- function(axis) {
       }
     }
 
-    reference <- function(x, is_ref) {
-      values <- x[is_ref %in% TRUE & !is.na(x)]
-      if (length(values) == 0) NA_real_ else fun(values)
-    }
-    data <- dplyr::mutate(
-      data,
-      .ref_one = if (has_one) reference(.data[[var]], .is_one),
-      .ref_zero = if (has_zero) reference(.data[[var]], .is_zero),
+    group <- dplyr::mutate(
+      plot$data,
       .ref_group = dplyr::cur_group_id(),
       .by = {{ by }}
-    )
+    )$.ref_group
+
+    # The reference value of each row. This is computed outside of the data, as
+    # columns could have the same names as the variables used here.
+    reference <- function(is_ref) {
+      values <- plot$data[[var]]
+      is_ref <- is_ref %in% TRUE & !is.na(values)
+      refs <- vapply(
+        split(values[is_ref], factor(group[is_ref], unique(group))),
+        function(x) {
+          if (length(x) == 0) {
+            return(NA_real_)
+          }
+          ref <- fun(x)
+          if (length(ref) != 1) {
+            cli::cli_abort(
+              "{.arg fun} must return one value, not {length(ref)}.",
+              call = NULL
+            )
+          }
+          as.numeric(ref)
+        },
+        numeric(1)
+      )
+      unname(refs[match(group, unique(group))])
+    }
 
     # (x - zero) / (one - zero), with zero = 0 and one - zero = 1 if missing
-    x_zero <- if (has_zero) data$.ref_zero else 0
-    denominator <- if (has_one) data$.ref_one - x_zero else 1
+    x_zero <- if (has_zero) reference(conditions$.is_zero) else 0
+    denominator <- if (has_one) reference(conditions$.is_one) - x_zero else 1
 
     missing_ref <- is.na(x_zero) | is.na(denominator)
     if (any(missing_ref)) {
-      n <- length(unique(data$.ref_group[missing_ref]))
+      n <- length(unique(group[missing_ref]))
       cli::cli_warn(
         "{n} group{?s} ha{?s/ve} no reference rows. Resulting values are {.val {NA}}."
       )
@@ -63,6 +84,46 @@ ff_normalize <- function(axis) {
     new_data <- plot$data
     new_data[[var]] <- (new_data[[var]] - x_zero) / denominator
     update_data(plot, new_data)
+  }
+}
+
+# Stop or warn if normalized values would not show up everywhere in the plot
+check_normalize_data <- function(plot, var, call = rlang::caller_env()) {
+  if (inherits(plot$data, c("grouped_df", "rowwise_df"))) {
+    cli::cli_abort(
+      c(
+        "The plot data must not be grouped to be normalized.",
+        "i" = "Use {.fn dplyr::ungroup} before {.fn tidyplot}, and {.arg by} to normalize within groups."
+      ),
+      call = call
+    )
+  }
+
+  # `add_heatmap(scale = )` has already computed z scores from the old values
+  has_zscore <- purrr::some(plot$layers, function(layer) {
+    fill <- layer$mapping$fill
+    !is.null(fill) && rlang::as_label(fill) %in% c("row_zscore", "col_zscore")
+  })
+  if (has_zscore && var == get_variable(plot, "colour")) {
+    cli::cli_abort(
+      c(
+        "Values must be normalized before the heatmap is scaled.",
+        "i" = "Use the normalization before {.fn add_heatmap}."
+      ),
+      call = call
+    )
+  }
+
+  has_own_data <- purrr::some(plot$layers, function(layer) {
+    isTRUE(layer$inherit.aes) &&
+      is.data.frame(layer$data) &&
+      var %in% names(layer$data)
+  })
+  if (has_own_data) {
+    cli::cli_warn(c(
+      "Layers with their own data are not normalized.",
+      "i" = "To show a subset of the plot data, use {.fn filter_rows} and friends."
+    ))
   }
 }
 
@@ -89,6 +150,10 @@ ff_normalize <- function(axis) {
 #' * When a condition matches several rows within a group, their values are
 #'   combined with `fun`. Missing values in reference rows are ignored.
 #' * Groups without matching reference rows result in `NA` values.
+#' * Layers with their own data frame, e.g. `add_data_points(data = my_data)`,
+#'   are not normalized.
+#' * Normalize the color before using `add_heatmap()` with `scale = "row"` or
+#'   `scale = "column"`.
 #'
 #' @inherit common_arguments
 #' @param one A logical condition selecting the reference rows that should be
@@ -98,7 +163,8 @@ ff_normalize <- function(axis) {
 #' @param by Variables to group by. The reference is determined separately
 #'   within each group. For example, `by = subject` or `by = c(gene, batch)`.
 #' @param fun A function used to combine the values of several matching
-#'   reference rows into one reference value. Defaults to `mean`.
+#'   reference rows into one reference value. It must return one value. Defaults
+#'   to `mean`.
 #'
 #' @examples
 #' # Fold change relative to treatment A

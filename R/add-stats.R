@@ -1,11 +1,17 @@
 #' Add statistical test
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add pairwise statistical comparisons with brackets and p values or
 #' asterisks. The tests are computed with base R when the plot is built,
 #' separately for each panel, so they always reflect the final plot data.
 #' Use `get_stats()` to get the full results.
+#'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param method The test to use:
 #'  * `"t_test"` (default): Welch's t-test, or Student's t-test with
@@ -134,14 +140,14 @@
 #'   add_data_points() |>
 #'   add_test_pvalue(method = "wilcox_test")
 #'
-#' # Post-hoc test after an overall test, see add_test_omnibus()
+#' # Post-hoc test after an omnibus test, see add_test_omnibus()
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_dash() |>
 #'   add_sem_errorbar() |>
 #'   add_data_points() |>
-#'   add_test_omnibus(method = "anova") |>
-#'   add_test_pvalue(method = "tukey_hsd")
+#'   add_test_omnibus() |>
+#'   add_test_pvalue(method = "games_howell")
 #'
 #' # Dunn's test with Holm adjustment
 #' study |>
@@ -448,6 +454,7 @@ add_test_brackets <- function(
 
 #' Add compact letters
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add a compact letter display above each group: groups that share a letter
@@ -455,14 +462,25 @@ add_test_brackets <- function(
 #' comparisons of the groups, computed with base R when the plot is built,
 #' separately for each panel.
 #'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
+#'
 #' @param method The pairwise test, see `add_test_pvalue()`. Defaults to
-#'  `"tukey_hsd"`, Tukey's HSD.
+#'  `"games_howell"`, the Games-Howell test, which does not assume equal
+#'  variances. It needs at least two values per group. Use `"tukey_hsd"` for
+#'  Tukey's HSD, which assumes equal variances.
 #' @param alpha Significance level. Two groups are significantly different if
 #'  their adjusted p value is at most `alpha`, as for the significance
 #'  symbols of `add_test_asterisks()`. Defaults to `0.05`.
 #' @param fontsize Font size of the letters in points.
 #' @param nudge Distance between the highest value of a group and its
 #'  letters, as a fraction of the data range.
+#' @param align_top Whether to align all letters of a panel at the height of
+#'  the topmost one, instead of placing them right above each group. In
+#'  horizontal plots, the letters are aligned on the right. Defaults to
+#'  `FALSE`.
 #' @param vjust Vertical justification of the letters.
 #' @param padding_top Extra padding above the data points to accommodate the
 #'  letters. In horizontal plots, the padding is added to the right of the
@@ -496,13 +514,27 @@ add_test_brackets <- function(
 #'  Graphical Statistics, 13(2), 456-466.
 #'
 #' @examples
-#' # Tukey's HSD
+#' # Games-Howell test
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_bar(alpha = 0.4) |>
 #'   add_sem_errorbar() |>
 #'   add_data_points() |>
 #'   add_test_letters()
+#'
+#' # Tukey's HSD, assuming equal variances
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_mean_bar(alpha = 0.4) |>
+#'   add_sem_errorbar() |>
+#'   add_data_points() |>
+#'   add_test_letters(method = "tukey_hsd")
+#'
+#' # Align letters at the top
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_boxplot() |>
+#'   add_test_letters(align_top = TRUE)
 #'
 #' # Dunn's test with Holm adjustment
 #' study |>
@@ -520,13 +552,14 @@ add_test_brackets <- function(
 #' @export
 add_test_letters <- function(
   plot,
-  method = "tukey_hsd",
+  method = "games_howell",
   p_adjust_method = "none",
   alpha = 0.05,
   p_adjust_by = "panel",
   method_args = list(),
   fontsize = 7,
   nudge = 0.05,
+  align_top = FALSE,
   vjust = 0,
   padding_top = 0.1,
   color = plot$tidyplot$ink,
@@ -542,11 +575,15 @@ add_test_letters <- function(
   p_adjust_by <- rlang::arg_match(p_adjust_by, c("panel", "group"))
   check_test_settings(method, paired = FALSE, p_adjust_method)
   check_test_fraction(alpha, "alpha")
+  if (!rlang::is_bool(align_top)) {
+    cli::cli_abort("{.arg align_top} must be `TRUE` or `FALSE`.")
+  }
   grouping <- test_grouping(plot, flipped)
 
   spec <- list(
     display = "letters",
     alpha = alpha,
+    align_top = align_top,
     method = method,
     method_args = method_args,
     paired = FALSE,
@@ -587,27 +624,35 @@ add_test_letters <- function(
 }
 
 
-#' Add overall test
+#' Add omnibus test
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Add an overall test of all groups compared together, e.g. a one-way ANOVA,
-#' shown at the top of each panel. The test is computed with base R when the
+#' Add an omnibus test, i.e. an overall test of all groups compared together, e.g.
+#' Welch's ANOVA, shown at the top of each panel. The test is computed with base R when the
 #' plot is built, separately for each panel.
 #'
-#' @param method The overall test:
-#'  * `"anova"` (default): one-way ANOVA, assuming equal variances. Computed
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
+#'
+#' @param method The omnibus test:
+#'  * `"welch_anova"` (default): Welch's ANOVA, not assuming equal variances.
+#'    Computed with `stats::oneway.test()`. Every group needs at least two
+#'    values that are not all the same.
+#'  * `"anova"`: classic one-way ANOVA, assuming equal variances. Computed
 #'    with `stats::oneway.test(var.equal = TRUE)`.
-#'  * `"welch_anova"`: Welch's ANOVA, not assuming equal variances. Computed
-#'    with `stats::oneway.test()`.
 #'  * `"kruskal_wallis"`: Kruskal-Wallis rank sum test. Computed with
 #'    `stats::kruskal.test()`.
 #' @param fontsize Font size of the label in points.
 #' @param padding_top Extra padding added above the data points, in addition
-#'  to the padding of brackets or letters, to accommodate the label. In
-#'  horizontal plots, the padding is added to the right of the data points.
-#'  Defaults to `0.1`, or `0.2` for labels above each group of the discrete
-#'  axis, which take two lines.
+#'  to the padding of brackets or letters, to accommodate the label. Defaults
+#'  to `0.1`, or `0.2` for labels above each group of the discrete axis, which
+#'  take two lines. In horizontal plots, the padding is added above the top
+#'  group, or to the right of the data points for labels of each group, where
+#'  it defaults to `0.6`.
 #' @param color Color of the label.
 #' @param ... Other arguments passed on to `ggplot2::layer()`, e.g. `family`
 #'  or `fontface`.
@@ -617,25 +662,35 @@ add_test_letters <- function(
 #' @details
 #' * All groups that are compared together are tested, i.e. all groups in a
 #'  panel, or all color groups within each group of the discrete axis.
-#' * The overall test is independent of pairwise comparisons added with
+#' * Omnibus tests are meant for three or more groups. To compare two groups,
+#'  use `add_test_pvalue()` or `add_test_asterisks()`.
+#' * The omnibus test is independent of pairwise comparisons added with
 #'  `add_test_pvalue()`, `add_test_asterisks()`, or `add_test_letters()`.
-#'  Pick a post-hoc test that fits it: `"tukey_hsd"` after `"anova"`,
-#'  `"games_howell"` after `"welch_anova"`, and `"dunn_test"` after
+#'  Pick a post-hoc test that fits it: `"games_howell"` after
+#'  `"welch_anova"`, `"tukey_hsd"` after `"anova"`, and `"dunn_test"` after
 #'  `"kruskal_wallis"`. The pairwise comparisons are shown regardless of the
-#'  result of the overall test.
+#'  result of the omnibus test.
 #' * Paired or repeated measures designs are not supported.
 #' * Unlike the other `add_test_*()` functions, no caption is added: the
 #'  label names the test, and the caption of pairwise comparisons is kept.
 #' * The results are returned by `get_stats(table = "omnibus")`.
 #'
 #' @examples
-#' # One-way ANOVA
+#' # Welch's ANOVA
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_dash() |>
 #'   add_sem_errorbar() |>
 #'   add_data_points() |>
 #'   add_test_omnibus()
+#'
+#' # Classic one-way ANOVA, assuming equal variances
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_mean_dash() |>
+#'   add_sem_errorbar() |>
+#'   add_data_points() |>
+#'   add_test_omnibus(method = "anova")
 #'
 #' # With post-hoc test
 #' study |>
@@ -647,16 +702,18 @@ add_test_letters <- function(
 #'   add_test_pvalue(method = "dunn_test", p_adjust_method = "holm")
 #'
 #' # Within color groups
-#' study |>
-#'   tidyplot(x = dose, y = score, color = group) |>
-#'   add_mean_bar(alpha = 0.4) |>
+#' gene_expression |>
+#'   dplyr::filter(external_gene_name %in% c("Apol6", "Bsn")) |>
+#'   tidyplot(x = external_gene_name, y = expression, color = group) |>
+#'   add_mean_dash() |>
+#'   add_sem_errorbar() |>
 #'   add_data_points() |>
-#'   add_test_omnibus(method = "welch_anova")
+#'   add_test_omnibus()
 #'
 #' @export
 add_test_omnibus <- function(
   plot,
-  method = "anova",
+  method = "welch_anova",
   fontsize = 7,
   padding_top = NULL,
   color = plot$tidyplot$ink,
@@ -668,17 +725,25 @@ add_test_omnibus <- function(
   method <- rlang::arg_match(method, names(test_omnibus_methods))
   grouping <- test_grouping(plot, flipped)
 
+  # Labels of each group of the discrete axis take two lines above the group,
+  # or the width of the label to the right of it
+  padding_top <- padding_top %||%
+    if (!grouping$within_colour) 0.1 else if (flipped) 0.6 else 0.2
+
   spec <- list(
     display = "omnibus",
     omnibus = method,
     paired = FALSE,
     x_var = grouping$x_var,
-    within_colour = grouping$within_colour
+    within_colour = grouping$within_colour,
+    padding_top = padding_top
   )
 
-  # Labels above each group of the discrete axis take two lines
-  padding_top <- padding_top %||% if (grouping$within_colour) 0.2 else 0.1
-  plot <- test_set_padding(plot, flipped, "omnibus", padding_top)
+  # In horizontal plots, the label of a panel is above the top group and makes
+  # its own space, see `test_finish_omnibus()`
+  if (!flipped || grouping$within_colour) {
+    plot <- test_set_padding(plot, flipped, "omnibus", padding_top)
+  }
 
   test_layer(
     plot,
@@ -695,9 +760,13 @@ add_test_omnibus <- function(
 
 #' Add pre-computed statistics
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add brackets with p values or asterisks from statistics computed elsewhere.
+#'
+#' These functions are new in tidyplots 0.5.0. Please
+#' [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param data A data frame with the pre-computed statistics, one row per
 #'  comparison. It needs columns with the two groups (see `bracket_start` and
@@ -1005,16 +1074,22 @@ add_test_manual_brackets <- function(
 
 #' Get statistical results
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Get the results of all statistical tests added with `add_test_pvalue()`,
 #' `add_test_asterisks()`, `add_test_letters()`, or `add_test_omnibus()`, as
 #' computed for the plot.
 #'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
+#'
 #' @param plot A `tidyplot` with statistical comparisons.
 #' @param table Which results to return: `"comparisons"` (default), one row
 #'  per comparison of two groups, `"groups"`, one row per group that was
-#'  compared, or `"omnibus"`, one row per overall test of
+#'  compared, or `"omnibus"`, one row per omnibus test of
 #'  `add_test_omnibus()`.
 #'
 #' @returns A tibble. All tables start with the columns:

@@ -5,6 +5,11 @@
 #' @inherit common_arguments
 #' @inheritParams ggplot2::scale_x_continuous
 #'
+#' @details
+#' * After `add_heatmap(scale = "row")` or `add_heatmap(scale = "column")`, the
+#' middle of the color scheme stays at a z score of 0. To spread the colors
+#' evenly over the range of the data instead, use `rescaler = scales::rescale`.
+#'
 #' @seealso [colors_discrete_friendly()], [colors_continuous_viridis()], [colors_diverging_blue2brown()], and [new_color_scheme()]
 #'
 #' @examples
@@ -152,21 +157,41 @@ adjust_colors <- function(
       new_colors <- colors_continuous_viridis
     }
 
+    # Keep the midpoint set by add_heatmap(), unless a rescaler is provided
+    scale_args <- list(...)
+    midpoint <- plot$tidyplot$color_midpoint
+    if (!is.null(midpoint) && is.null(scale_args$rescaler)) {
+      scale_args$rescaler <- rescaler_mid(midpoint)
+    }
+
     suppressMessages(
-      out <- out + scale_color_c(palette = new_colors, labels = labels, ...)
+      out <- out +
+        rlang::inject(
+          scale_color_c(palette = new_colors, labels = labels, !!!scale_args)
+        )
     )
     suppressMessages(
       out <- out +
-        scale_fill_c(
-          palette = new_colors,
-          saturation = effective_saturation,
-          labels = labels,
-          ...
+        rlang::inject(
+          scale_fill_c(
+            palette = new_colors,
+            saturation = effective_saturation,
+            labels = labels,
+            !!!scale_args
+          )
         )
     )
     # cli::cli_alert_success("adjust_colors: applied continous {.pkg color palette}")
   }
   out
+}
+
+# Rescaler that places `mid` at the middle of the color scheme
+rescaler_mid <- function(mid) {
+  force(mid)
+  function(x, to = c(0, 1), from = range(x, na.rm = TRUE)) {
+    scales::rescale_mid(x, to = to, from = from, mid = mid)
+  }
 }
 
 apply_saturation <- function(colors, saturation, background_color = "#FFFFFF") {

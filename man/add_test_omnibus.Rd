@@ -2,11 +2,11 @@
 % Please edit documentation in R/add-stats.R
 \name{add_test_omnibus}
 \alias{add_test_omnibus}
-\title{Add overall test}
+\title{Add omnibus test}
 \usage{
 add_test_omnibus(
   plot,
-  method = "anova",
+  method = "welch_anova",
   fontsize = 7,
   padding_top = NULL,
   color = plot$tidyplot$ink,
@@ -16,12 +16,13 @@ add_test_omnibus(
 \arguments{
 \item{plot}{A \code{tidyplot} generated with the function \code{tidyplot()}.}
 
-\item{method}{The overall test:
+\item{method}{The omnibus test:
 \itemize{
-\item \code{"anova"} (default): one-way ANOVA, assuming equal variances. Computed
+\item \code{"welch_anova"} (default): Welch's ANOVA, not assuming equal variances.
+Computed with \code{stats::oneway.test()}. Every group needs at least two
+values that are not all the same.
+\item \code{"anova"}: classic one-way ANOVA, assuming equal variances. Computed
 with \code{stats::oneway.test(var.equal = TRUE)}.
-\item \code{"welch_anova"}: Welch's ANOVA, not assuming equal variances. Computed
-with \code{stats::oneway.test()}.
 \item \code{"kruskal_wallis"}: Kruskal-Wallis rank sum test. Computed with
 \code{stats::kruskal.test()}.
 }}
@@ -29,10 +30,11 @@ with \code{stats::oneway.test()}.
 \item{fontsize}{Font size of the label in points.}
 
 \item{padding_top}{Extra padding added above the data points, in addition
-to the padding of brackets or letters, to accommodate the label. In
-horizontal plots, the padding is added to the right of the data points.
-Defaults to \code{0.1}, or \code{0.2} for labels above each group of the discrete
-axis, which take two lines.}
+to the padding of brackets or letters, to accommodate the label. Defaults
+to \code{0.1}, or \code{0.2} for labels above each group of the discrete axis, which
+take two lines. In horizontal plots, the padding is added above the top
+group, or to the right of the data points for labels of each group, where
+it defaults to \code{0.6}.}
 
 \item{color}{Color of the label.}
 
@@ -44,20 +46,28 @@ A \code{tidyplot} object.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
+Add an omnibus test, i.e. an overall test of all groups compared together, e.g.
+Welch's ANOVA, shown at the top of each panel. The test is computed with base R when the
+plot is built, separately for each panel.
+
+The statistical tests were rewritten in tidyplots 0.5.0. The results are
+verified against base R and the rstatix package, see
+\href{https://jbengler.github.io/tidyplots/articles/Validating-statistics.html}{Validating statistics}.
+Please \href{https://github.com/jbengler/tidyplots/issues}{report} anything unexpected.
 }
 \details{
-Add an overall test of all groups compared together, e.g. a one-way ANOVA,
-shown at the top of each panel. The test is computed with base R when the
-plot is built, separately for each panel.
 \itemize{
 \item All groups that are compared together are tested, i.e. all groups in a
 panel, or all color groups within each group of the discrete axis.
-\item The overall test is independent of pairwise comparisons added with
+\item Omnibus tests are meant for three or more groups. To compare two groups,
+use \code{add_test_pvalue()} or \code{add_test_asterisks()}.
+\item The omnibus test is independent of pairwise comparisons added with
 \code{add_test_pvalue()}, \code{add_test_asterisks()}, or \code{add_test_letters()}.
-Pick a post-hoc test that fits it: \code{"tukey_hsd"} after \code{"anova"},
-\code{"games_howell"} after \code{"welch_anova"}, and \code{"dunn_test"} after
+Pick a post-hoc test that fits it: \code{"games_howell"} after
+\code{"welch_anova"}, \code{"tukey_hsd"} after \code{"anova"}, and \code{"dunn_test"} after
 \code{"kruskal_wallis"}. The pairwise comparisons are shown regardless of the
-result of the overall test.
+result of the omnibus test.
 \item Paired or repeated measures designs are not supported.
 \item Unlike the other \verb{add_test_*()} functions, no caption is added: the
 label names the test, and the caption of pairwise comparisons is kept.
@@ -65,13 +75,21 @@ label names the test, and the caption of pairwise comparisons is kept.
 }
 }
 \examples{
-# One-way ANOVA
+# Welch's ANOVA
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_omnibus()
+
+# Classic one-way ANOVA, assuming equal variances
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_omnibus(method = "anova")
 
 # With post-hoc test
 study |>
@@ -83,10 +101,12 @@ study |>
   add_test_pvalue(method = "dunn_test", p_adjust_method = "holm")
 
 # Within color groups
-study |>
-  tidyplot(x = dose, y = score, color = group) |>
-  add_mean_bar(alpha = 0.4) |>
+gene_expression |>
+  dplyr::filter(external_gene_name \%in\% c("Apol6", "Bsn")) |>
+  tidyplot(x = external_gene_name, y = expression, color = group) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
   add_data_points() |>
-  add_test_omnibus(method = "welch_anova")
+  add_test_omnibus()
 
 }
