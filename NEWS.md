@@ -13,7 +13,7 @@ These changes affect `add_test_pvalue()` and `add_test_asterisks()`:
 * `ref_group` and `comparisons` take group names, e.g. `ref_group = "A"`. Positions such as `ref_group = 1` give an error that shows the name to use.
 * `label` was removed. Use `accuracy` to set the precision of p values, or `add_test_pvalue_manual()` for custom labels.
 * Wrong settings, such as unknown groups or misspelled arguments in `method_args`, are now errors.
-* Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`. Three have new names: `label.size` is now `fontsize`, `symnum.args` is now `signif_symbols`, and `bracket.nudge.y` is now `bracket_nudge`. The old names still work with a warning.
+* Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`. Three have new names: `label.size` (in mm) is now `fontsize` (in points), `symnum.args` is now `signif_symbols`, a named vector such as `c("*" = 0.05, "ns" = 1)`, and `bracket.nudge.y` is now `bracket_nudge`. The old names still work with a warning.
 
 All `add_test_*()` functions and `get_stats()` are marked as experimental in this release, as the code behind them is new. Their arguments may still change.
 
@@ -27,8 +27,8 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 ### Statistical tests
 
 * `add_test_pvalue()` and `add_test_asterisks()` support three post-hoc tests: Tukey's HSD (`"tukey_hsd"`), Games-Howell (`"games_howell"`), and Dunn's test (`"dunn_test"`).
-* New `add_test_omnibus()` adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test.
-* New `add_test_letters()` adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test.
+* New `add_test_omnibus()` adds the result of a Welch ANOVA (default), classic ANOVA, or Kruskal-Wallis test (#53).
+* New `add_test_letters()` adds letters above the groups. Groups that share a letter are not significantly different. The default is the Games-Howell test (#76).
 * New `get_stats()` returns the full results of all tests in a plot.
 * New `add_test_pvalue_manual()` and `add_test_asterisks_manual()` add p values that you computed yourself.
 * Tests now work in horizontal plots, and follow later changes such as reordered groups.
@@ -57,6 +57,7 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 * `save_plot()` no longer opens a stray graphics device (or writes `Rplots.pdf`) when measuring the plot size.
 * `sort_x_axis_levels()` and friends now sort by the statistic of the most recent summary layer, e.g. by mean after `add_sem_errorbar()` and by sum for stacked bars and areas. Before, the statistic was guessed from function names and often fell back to the median.
 * tidyplots functions can now be called via `do.call()`.
+* `add_test_pvalue()` now also works without `library(tidyplots)`, e.g. as `tidyplots::add_test_pvalue()` (#160).
 
 # tidyplots 0.4.0
 
