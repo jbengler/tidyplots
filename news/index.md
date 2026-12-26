@@ -108,6 +108,13 @@ are experimental: their arguments and results may still change.
   and
   [`add_count_bar()`](https://jbengler.github.io/tidyplots/reference/add_count_bar.md)
   gain a `radius` argument for rounded corners, in mm.
+- [`add_mean_area()`](https://jbengler.github.io/tidyplots/reference/add_mean_bar.md),
+  [`add_median_area()`](https://jbengler.github.io/tidyplots/reference/add_median_bar.md),
+  [`add_sum_area()`](https://jbengler.github.io/tidyplots/reference/add_sum_bar.md),
+  and
+  [`add_count_area()`](https://jbengler.github.io/tidyplots/reference/add_count_bar.md)
+  gain a `gradient_alpha` argument for a color gradient that fades
+  towards the axis. Areas with a gradient get a `linewidth` of `0.25`.
 - tidyplots no longer depends on Hmisc, so that about 30 fewer packages
   need to be installed. The results of
   [`add_ci95_errorbar()`](https://jbengler.github.io/tidyplots/reference/add_sem_errorbar.md)

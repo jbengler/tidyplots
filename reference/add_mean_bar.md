@@ -52,8 +52,9 @@ add_mean_area(
   plot,
   group,
   dodge_width = NULL,
-  linewidth = 0.25,
+  linewidth = NULL,
   preserve = "total",
+  gradient_alpha = NULL,
   ...
 )
 ```
@@ -100,8 +101,8 @@ add_mean_area(
 
 - linewidth:
 
-  Thickness of the line in points (pt). Typical values range between
-  `0.25` and `1`.
+  Thickness of the line. A value of `1` is about 2.1 points (pt), `0.25`
+  is about 0.5 pt. Typical values range between `0.25` and `1`.
 
 - size:
 
@@ -142,6 +143,15 @@ add_mean_area(
 - group:
 
   Variable in the dataset to be used for grouping.
+
+- gradient_alpha:
+
+  Opacity of a color gradient that gets more transparent towards the
+  axis. One `number` between `0` and `1` for the opacity at the highest
+  value, e.g. `0.5`. A second number sets the opacity at the axis, e.g.
+  `c(0.5, 0.1)`. Defaults to `NULL`, no gradient. Areas with a gradient
+  have a line at the top with a `linewidth` of `0.25`. Areas without a
+  gradient have no line, unless you set `linewidth`.
 
 ## Value
 
@@ -211,6 +221,17 @@ study |>
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_bar(radius = 1)
+
+
+# Changing arguments: gradient_alpha
+# Fades the color of an area towards the axis
+time_course |>
+  tidyplot(x = day, y = score, color = treatment) |>
+  add_mean_area(gradient_alpha = 0.5)
+#> Warning: Removed 170 rows containing non-finite outside the scale range
+#> (`stat_summary()`).
+#> Warning: Removed 170 rows containing non-finite outside the scale range
+#> (`stat_summary()`).
 
 
 # Changing arguments: accuracy

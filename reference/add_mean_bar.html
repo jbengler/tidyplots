@@ -93,8 +93,9 @@
 <span>  <span class="va">plot</span>,</span>
 <span>  <span class="va">group</span>,</span>
 <span>  dodge_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  linewidth <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>  linewidth <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  preserve <span class="op">=</span> <span class="st">"total"</span>,</span>
+<span>  gradient_alpha <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -138,7 +139,8 @@ and to the bar length. Large values make short bars harder to compare.</p></dd>
 
 
 <dt id="arg-linewidth">linewidth<a class="anchor" aria-label="anchor" href="#arg-linewidth"></a></dt>
-<dd><p>Thickness of the line in points (pt). Typical values range between <code>0.25</code> and <code>1</code>.</p></dd>
+<dd><p>Thickness of the line. A value of <code>1</code> is about 2.1 points (pt),
+<code>0.25</code> is about 0.5 pt. Typical values range between <code>0.25</code> and <code>1</code>.</p></dd>
 
 
 <dt id="arg-size">size<a class="anchor" aria-label="anchor" href="#arg-size"></a></dt>
@@ -176,6 +178,15 @@ difference between adjacent values.</p>
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
 <dd><p>Variable in the dataset to be used for grouping.</p></dd>
+
+
+<dt id="arg-gradient-alpha">gradient_alpha<a class="anchor" aria-label="anchor" href="#arg-gradient-alpha"></a></dt>
+<dd><p>Opacity of a color gradient that gets more transparent
+towards the axis. One <code>number</code> between <code>0</code> and <code>1</code> for the opacity at the
+highest value, e.g. <code>0.5</code>. A second number sets the opacity at the axis, e.g.
+<code>c(0.5, 0.1)</code>. Defaults to <code>NULL</code>, no gradient. Areas with a gradient have a
+line at the top with a <code>linewidth</code> of <code>0.25</code>. Areas without a gradient have no
+line, unless you set <code>linewidth</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -248,23 +259,34 @@ difference between adjacent values.</p>
 <span class="r-in"><span>  <span class="fu">add_mean_bar</span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="add_mean_bar-10.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Changing arguments: gradient_alpha</span></span></span>
+<span class="r-in"><span><span class="co"># Fades the color of an area towards the axis</span></span></span>
+<span class="r-in"><span><span class="va">time_course</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">day</span>, y <span class="op">=</span> <span class="va">score</span>, color <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_mean_area</span><span class="op">(</span>gradient_alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 170 rows containing non-finite outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`stat_summary()`).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 170 rows containing non-finite outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`stat_summary()`).</span>
+<span class="r-plt img"><img src="add_mean_bar-11.png" alt="" width="800" height="600"></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Changing arguments: accuracy</span></span></span>
 <span class="r-in"><span><span class="va">study</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">treatment</span>, y <span class="op">=</span> <span class="va">score</span>, color <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_mean_value</span><span class="op">(</span>accuracy <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="add_mean_bar-11.png" alt="" width="800" height="600"></span>
+<span class="r-plt img"><img src="add_mean_bar-12.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Changing arguments: fontsize</span></span></span>
 <span class="r-in"><span><span class="va">study</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">treatment</span>, y <span class="op">=</span> <span class="va">score</span>, color <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_mean_value</span><span class="op">(</span>fontsize <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="add_mean_bar-12.png" alt="" width="800" height="600"></span>
+<span class="r-plt img"><img src="add_mean_bar-13.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Changing arguments: color</span></span></span>
 <span class="r-in"><span><span class="va">study</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">treatment</span>, y <span class="op">=</span> <span class="va">score</span>, color <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_mean_value</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="add_mean_bar-13.png" alt="" width="800" height="600"></span>
+<span class="r-plt img"><img src="add_mean_bar-14.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

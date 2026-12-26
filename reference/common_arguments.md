@@ -65,8 +65,8 @@ Common arguments
 
 - linewidth:
 
-  Thickness of the line in points (pt). Typical values range between
-  `0.25` and `1`.
+  Thickness of the line. A value of `1` is about 2.1 points (pt), `0.25`
+  is about 0.5 pt. Typical values range between `0.25` and `1`.
 
 - ...:
 
@@ -91,6 +91,15 @@ Common arguments
   `1`. Defaults to `0`, no rounding. It is limited to half of the bar
   width and to the bar length. Large values make short bars harder to
   compare.
+
+- gradient_alpha:
+
+  Opacity of a color gradient that gets more transparent towards the
+  axis. One `number` between `0` and `1` for the opacity at the highest
+  value, e.g. `0.5`. A second number sets the opacity at the axis, e.g.
+  `c(0.5, 0.1)`. Defaults to `NULL`, no gradient. Areas with a gradient
+  have a line at the top with a `linewidth` of `0.25`. Areas without a
+  gradient have no line, unless you set `linewidth`.
 
 - saturation:
 

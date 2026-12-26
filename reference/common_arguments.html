@@ -100,7 +100,8 @@ violin plot, etc). Typical values range between <code>0</code> and <code>1</code
 
 
 <dt id="arg-linewidth">linewidth<a class="anchor" aria-label="anchor" href="#arg-linewidth"></a></dt>
-<dd><p>Thickness of the line in points (pt). Typical values range between <code>0.25</code> and <code>1</code>.</p></dd>
+<dd><p>Thickness of the line. A value of <code>1</code> is about 2.1 points (pt),
+<code>0.25</code> is about 0.5 pt. Typical values range between <code>0.25</code> and <code>1</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -123,6 +124,15 @@ violin plot, etc). Typical values range between <code>0</code> and <code>1</code
 <dd><p>Radius of the rounded corners at the outer end of the bars in mm,
 e.g. <code>1</code>. Defaults to <code>0</code>, no rounding. It is limited to half of the bar width
 and to the bar length. Large values make short bars harder to compare.</p></dd>
+
+
+<dt id="arg-gradient-alpha">gradient_alpha<a class="anchor" aria-label="anchor" href="#arg-gradient-alpha"></a></dt>
+<dd><p>Opacity of a color gradient that gets more transparent
+towards the axis. One <code>number</code> between <code>0</code> and <code>1</code> for the opacity at the
+highest value, e.g. <code>0.5</code>. A second number sets the opacity at the axis, e.g.
+<code>c(0.5, 0.1)</code>. Defaults to <code>NULL</code>, no gradient. Areas with a gradient have a
+line at the top with a <code>linewidth</code> of <code>0.25</code>. Areas without a gradient have no
+line, unless you set <code>linewidth</code>.</p></dd>
 
 
 <dt id="arg-saturation">saturation<a class="anchor" aria-label="anchor" href="#arg-saturation"></a></dt>
