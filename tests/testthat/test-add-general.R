@@ -374,3 +374,59 @@ test_that("dodge_width heuristic works", {
 #     add_curve_fit() |>
 #     vdiffr::expect_doppelganger("curve fit grouped", fig = _)
 # })
+
+# Rounded bars -----------------------------------------------------------------
+
+test_that("rounded bars work", {
+  study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_mean_bar(radius = 1) |>
+    vdiffr::expect_doppelganger("rounded mean bar", fig = _)
+  study |>
+    tidyplot(x = score, y = group, color = dose) |>
+    add_median_bar(radius = 1, alpha = 0.4) |>
+    add_data_points() |>
+    vdiffr::expect_doppelganger("rounded median bar horizontal", fig = _)
+  data.frame(x = rep(c("a", "b", "c"), each = 2), y = c(4, 6, -3, -5, 0.1, 0.2)) |>
+    tidyplot(x = x, y = y, color = x) |>
+    add_sum_bar(radius = 2) |>
+    vdiffr::expect_doppelganger("rounded sum bar negative and short", fig = _)
+  energy |>
+    tidyplot(x = energy_type, color = energy_type) |>
+    add_count_bar(radius = 1) |>
+    vdiffr::expect_doppelganger("rounded count bar", fig = _)
+})
+
+test_that("rounded bars have the same data as other bars", {
+  p <- study |> tidyplot(x = treatment, y = score, color = group)
+  plain <- p |> add_mean_bar()
+  rounded <- p |> add_mean_bar(radius = 1)
+  expect_equal(ggplot2::layer_data(rounded), ggplot2::layer_data(plain))
+  expect_equal(rounded$tidyplot$padding_y, plain$tidyplot$padding_y)
+  # without rounding, bars are drawn by ggplot2
+  expect_false(inherits(plain$layers[[1]]$geom, "GeomBarRounded"))
+  expect_error(p |> add_mean_bar(radius = -1), "radius")
+  expect_error(p |> add_mean_bar(radius = "1"), "radius")
+  expect_error(p |> add_mean_bar(radius = c(1, 2)), "radius")
+  expect_error(p |> add_count_bar(radius = NA), "radius")
+})
+
+test_that("outlines of rounded bars are flat at the base and limited in radius", {
+  outline <- function(...) rounded_bar_outline(xmin = 0, xmax = 6, ...)
+  up <- outline(base = 0, end = 10, radius = 1)
+  expect_equal(range(up$x), c(0, 6))
+  expect_equal(range(up$y), c(0, 10))
+  expect_equal(up$x[up$y == 0], c(0, 6))
+  # flat between the corners, which are circles with the radius
+  expect_equal(range(up$x[up$y == 10]), c(1, 5))
+  corner <- up[up$x < 1 & up$y > 9, ]
+  expect_equal((corner$x - 1)^2 + (corner$y - 9)^2, rep(1, nrow(corner)))
+  # below the baseline
+  down <- outline(base = 0, end = -10, radius = 1)
+  expect_equal(down$y, -up$y)
+  # limited to half of the width, and to the length
+  expect_equal(outline(base = 0, end = 10, radius = 100), outline(base = 0, end = 10, radius = 3))
+  short <- outline(base = 0, end = 0.5, radius = 1)
+  expect_equal(range(short$y), c(0, 0.5))
+  expect_equal(outline(base = 0, end = 0, radius = 1)$y, rep(0, nrow(up)))
+})

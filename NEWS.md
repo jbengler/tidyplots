@@ -39,6 +39,7 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 
 * New `normalize_x()`, `normalize_y()`, and `normalize_color()` for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.
 * New `remove_clipping()` for disabling plot area clipping.
+* `add_mean_bar()`, `add_median_bar()`, `add_sum_bar()`, and `add_count_bar()` gain a `radius` argument for rounded corners, in mm.
 * tidyplots no longer depends on Hmisc, so that about 30 fewer packages need to be installed. The results of `add_ci95_errorbar()` and `add_ci95_ribbon()` do not change (@lhdjung, #173).
 * tidyplots no longer depends on htmltools.
 * `add_data_points_jitter()`, `add_data_labels()` and `add_data_labels_repel()` now expose the `seed` parameter.

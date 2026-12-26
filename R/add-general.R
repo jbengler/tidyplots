@@ -46,6 +46,9 @@
 #' @param alpha A `number` between `0` and `1` for the opacity of an object. A value of `0` is completely transparent, `1` is completely opaque.
 #' @param color A hex color for the stroke color. For example, `"#FFFFFF"` for white.
 #' @param fill A hex color for the fill color. For example, `"#FFFFFF"` for white.
+#' @param radius Radius of the rounded corners at the outer end of the bars in mm,
+#'  e.g. `1`. Defaults to `0`, no rounding. It is limited to half of the bar width
+#'  and to the bar length. Large values make short bars harder to compare.
 #' @param saturation A `number` between `0` and `1` for the color saturation of an object. A value of `0` is completely desaturated (white), `1` is the original color.
 #' @param group Variable in the dataset to be used for grouping.
 #' @param reverse Whether the order should be reversed or not. Defaults to `FALSE`, meaning not reversed.
@@ -235,9 +238,14 @@ ff_bar <- function(.fun, .count = FALSE) {
     width = 0.6,
     saturation = 1,
     preserve = "total",
+    radius = 0,
     ...
   ) {
     plot <- check_tidyplot(plot)
+    if (!rlang::is_scalar_double(radius) && !rlang::is_scalar_integer(radius) ||
+      is.na(radius) || radius < 0) {
+      cli::cli_abort("{.arg radius} must be a single number of at least 0, in mm.")
+    }
     dodge_width <- dodge_width %||% plot$tidyplot$dodge_width
     position <- ggplot2::position_dodge(
       width = dodge_width,
@@ -247,25 +255,30 @@ ff_bar <- function(.fun, .count = FALSE) {
       plot$tidyplot$saturation <- saturation
       plot <- plot |> adjust_colors()
     }
+    # without rounding, bars are drawn by ggplot2
+    rounded <- if (radius > 0) list(radius = radius)
+    geom <- if (radius > 0) GeomBarRounded else "bar"
     if (.count) {
       plot <- plot +
-        ggplot2::stat_count(
-          geom = "bar",
+        rlang::inject(ggplot2::stat_count(
+          geom = geom,
           color = NA,
           width = width,
           position = position,
+          !!!rounded,
           ...
-        )
+        ))
     } else {
       plot <- plot +
-        ggplot2::stat_summary(
+        rlang::inject(ggplot2::stat_summary(
           fun = .fun,
-          geom = "bar",
+          geom = geom,
           color = NA,
           width = width,
           position = position,
+          !!!rounded,
           ...
-        )
+        ))
     }
     # remove padding between bar and axis
     remove_baseline_padding(plot)
@@ -555,6 +568,12 @@ ff_line <- function(.fun, .count = FALSE, .geom) {
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   theme_minimal_y() |>
 #'   add_mean_bar(saturation = 0.3)
+#'
+#' # Changing arguments: radius
+#' # Rounds the corners of the bars, in mm
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_mean_bar(radius = 1)
 #'
 #' # Changing arguments: accuracy
 #' study |>

@@ -15,6 +15,7 @@ add_count_bar(
   width = 0.6,
   saturation = 1,
   preserve = "total",
+  radius = 0,
   ...
 )
 
@@ -74,6 +75,10 @@ violin plot, etc). Typical values range between \code{0} and \code{1}.}
 
 \item{preserve}{Should dodging preserve the \code{"total"} width of all elements at
 a position, or the width of a \code{"single"} element?}
+
+\item{radius}{Radius of the rounded corners at the outer end of the bars in mm,
+e.g. \code{1}. Defaults to \code{0}, no rounding. It is limited to half of the bar width
+and to the bar length. Large values make short bars harder to compare.}
 
 \item{...}{Arguments passed on to the \code{geom} function.}
 

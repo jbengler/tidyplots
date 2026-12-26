@@ -49,6 +49,10 @@ violin plot, etc). Typical values range between \code{0} and \code{1}.}
 
 \item{fill}{A hex color for the fill color. For example, \code{"#FFFFFF"} for white.}
 
+\item{radius}{Radius of the rounded corners at the outer end of the bars in mm,
+e.g. \code{1}. Defaults to \code{0}, no rounding. It is limited to half of the bar width
+and to the bar length. Large values make short bars harder to compare.}
+
 \item{saturation}{A \code{number} between \code{0} and \code{1} for the color saturation of an object. A value of \code{0} is completely desaturated (white), \code{1} is the original color.}
 
 \item{group}{Variable in the dataset to be used for grouping.}
