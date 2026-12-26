@@ -14,6 +14,7 @@ add_test_letters(
   method_args = list(),
   fontsize = 7,
   nudge = 0.05,
+  align_top = FALSE,
   vjust = 0,
   padding_top = 0.1,
   color = plot$tidyplot$ink,
@@ -79,6 +80,12 @@ add_test_letters(
 
   Distance between the highest value of a group and its letters, as a
   fraction of the data range.
+
+- align_top:
+
+  Whether to align all letters of a panel at the height of the topmost
+  one, instead of placing them right above each group. In horizontal
+  plots, the letters are aligned on the right. Defaults to `FALSE`.
 
 - vjust:
 
@@ -164,6 +171,13 @@ study |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_letters(method = "tukey_hsd")
+
+
+# Align letters at the top
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_boxplot() |>
+  add_test_letters(align_top = TRUE)
 
 
 # Dunn's test with Holm adjustment
