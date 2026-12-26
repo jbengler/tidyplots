@@ -39,3 +39,17 @@ test_that("histograms work", {
     add_histogram(color = "purple") |>
     vdiffr::expect_doppelganger("histogram custom color", fig = _)
 })
+
+test_that("add_line() follows the discrete axis in horizontal plots", {
+  df <- data.frame(day = c("d1", "d2", "d3"), value = c(2, 9, 5))
+  plot <- df |> tidyplot(x = value, y = day)
+
+  d <- ggplot2::ggplot_build(add_line(plot, group = 1))$data[[1]]
+  expect_equal(as.numeric(d$x), c(2, 9, 5))
+  expect_equal(as.numeric(d$y), 1:3)
+
+  # an explicit orientation is still passed on
+  p <- add_line(plot, group = 1, orientation = "x")
+  d <- ggplot2::ggplot_build(p)$data[[1]]
+  expect_equal(as.numeric(d$x), c(2, 5, 9))
+})
