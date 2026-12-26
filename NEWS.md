@@ -57,6 +57,7 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 * `save_plot()` no longer opens a stray graphics device (or writes `Rplots.pdf`) when measuring the plot size.
 * `sort_x_axis_levels()` and friends now sort by the statistic of the most recent summary layer, e.g. by mean after `add_sem_errorbar()` and by sum for stacked bars and areas. Before, the statistic was guessed from function names and often fell back to the median.
 * tidyplots functions can now be called via `do.call()`.
+* `add_line()` now connects the points along the discrete axis in horizontal plots, as `add_area()` does. Before, they were connected in the order of their values.
 * `add_test_pvalue()` now also works without `library(tidyplots)`, e.g. as `tidyplots::add_test_pvalue()` (#160).
 
 # tidyplots 0.4.0

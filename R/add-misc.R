@@ -167,6 +167,19 @@ add_line <- function(
   ...
 ) {
   plot <- check_tidyplot(plot)
+  ptype <- get_plottype(plot)
+
+  # detect orientation
+  orientation <- NA
+  if (ptype %in% c("_d", "cd", "ct")) {
+    orientation <- "y"
+  }
+  # add orientation to args if not already present
+  args <- list(...)
+  if (!"orientation" %in% names(args)) {
+    args$orientation <- orientation
+  }
+
   mapping <- NULL
   if (is_missing(plot, "group")) {
     mapping <- ggplot2::aes()
@@ -178,12 +191,12 @@ add_line <- function(
   dodge_width <- dodge_width %||% 0
   position <- ggplot2::position_dodge(width = dodge_width, preserve = preserve)
   plot +
-    ggplot2::geom_line(
+    rlang::inject(ggplot2::geom_line(
       mapping = mapping,
       linewidth = linewidth,
       position = position,
-      ...
-    )
+      !!!args
+    ))
 }
 #' @rdname add_line
 #' @export
