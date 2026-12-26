@@ -38,6 +38,7 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 ### Other improvements
 
 * New `normalize_x()`, `normalize_y()`, and `normalize_color()` for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.
+* New `add_x_axis_row()` adds rows with additional information below the x axis, such as `+` and `-` for a treatment, or its dose.
 * New `remove_clipping()` for disabling plot area clipping.
 * `add_mean_bar()`, `add_median_bar()`, `add_sum_bar()`, and `add_count_bar()` gain a `radius` argument for rounded corners, in mm.
 * `add_mean_area()`, `add_median_area()`, `add_sum_area()`, and `add_count_area()` gain a `gradient_alpha` argument for a color gradient that fades towards the axis. Areas with a gradient get a `linewidth` of `0.25`.

@@ -504,11 +504,13 @@ test_that("areas with a gradient are drawn on devices with and without gradients
     vdiffr::expect_doppelganger("area with line", fig = _)
 
   draw <- function(plot, device, ...) {
-    file <- withr::local_tempfile()
+    file <- tempfile()
+    on.exit(unlink(file))
     device(file, ...)
     print(plot)
     grDevices::dev.off()
-    rawToChar(readBin(file, "raw", file.size(file)))
+    # PDF files contain bytes that are not valid text
+    iconv(rawToChar(readBin(file, "raw", file.size(file))), "latin1", "ASCII", sub = "?")
   }
   # EPS supports neither gradients nor transparency
   expect_no_warning(eps <- draw(p, grDevices::postscript))
@@ -518,7 +520,7 @@ test_that("areas with a gradient are drawn on devices with and without gradients
   # pdf() fades everything after a gradient, until its state is reset by `Q q`
   for (plot in list(p, p |> remove_clipping(), p |> split_plot(by = treatment))) {
     expect_no_warning(pdf <- draw(plot, grDevices::pdf, compress = FALSE))
-    after <- regmatches(pdf, gregexpr(" gs /Pattern cs[^S]*?f\n.{0,4}", pdf, perl = TRUE))[[1]]
+    after <- regmatches(pdf, gregexpr(" gs /Pattern cs[^S]*?f\n.{0,4}", pdf, perl = TRUE, useBytes = TRUE))[[1]]
     expect_length(after, 2)
     expect_match(after, "Q q", fixed = TRUE)
   }

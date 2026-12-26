@@ -63,6 +63,7 @@ reference:
   - starts_with("add_data_labels")
   - starts_with("add_reference")
   - starts_with("add_annotation")
+  - add_x_axis_row
 - title: Remove
   desc: Remove plot components.
 - contents:
