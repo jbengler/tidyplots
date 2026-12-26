@@ -41,7 +41,8 @@
 #'   values range between `1` and `3`.
 #' @param width Horizontal width of the plotted object (bar, error bar, boxplot,
 #'   violin plot, etc). Typical values range between `0` and `1`.
-#' @param linewidth Thickness of the line in points (pt). Typical values range between `0.25` and `1`.
+#' @param linewidth Thickness of the line. A value of `1` is about 2.1 points (pt),
+#'  `0.25` is about 0.5 pt. Typical values range between `0.25` and `1`.
 #' @param ... Arguments passed on to the `geom` function.
 #' @param alpha A `number` between `0` and `1` for the opacity of an object. A value of `0` is completely transparent, `1` is completely opaque.
 #' @param color A hex color for the stroke color. For example, `"#FFFFFF"` for white.
@@ -49,6 +50,12 @@
 #' @param radius Radius of the rounded corners at the outer end of the bars in mm,
 #'  e.g. `1`. Defaults to `0`, no rounding. It is limited to half of the bar width
 #'  and to the bar length. Large values make short bars harder to compare.
+#' @param gradient_alpha Opacity of a color gradient that gets more transparent
+#'  towards the axis. One `number` between `0` and `1` for the opacity at the
+#'  highest value, e.g. `0.5`. A second number sets the opacity at the axis, e.g.
+#'  `c(0.5, 0.1)`. Defaults to `NULL`, no gradient. Areas with a gradient have a
+#'  line at the top with a `linewidth` of `0.25`. Areas without a gradient have no
+#'  line, unless you set `linewidth`.
 #' @param saturation A `number` between `0` and `1` for the color saturation of an object. A value of `0` is completely desaturated (white), `1` is the original color.
 #' @param group Variable in the dataset to be used for grouping.
 #' @param reverse Whether the order should be reversed or not. Defaults to `FALSE`, meaning not reversed.
@@ -242,9 +249,15 @@ ff_bar <- function(.fun, .count = FALSE) {
     ...
   ) {
     plot <- check_tidyplot(plot)
-    if (!rlang::is_scalar_double(radius) && !rlang::is_scalar_integer(radius) ||
-      is.na(radius) || radius < 0) {
-      cli::cli_abort("{.arg radius} must be a single number of at least 0, in mm.")
+    if (
+      !rlang::is_scalar_double(radius) &&
+        !rlang::is_scalar_integer(radius) ||
+        is.na(radius) ||
+        radius < 0
+    ) {
+      cli::cli_abort(
+        "{.arg radius} must be a single number of at least 0, in mm."
+      )
     }
     dodge_width <- dodge_width %||% plot$tidyplot$dodge_width
     position <- ggplot2::position_dodge(
@@ -458,7 +471,7 @@ ff_value <- function(.fun, .count = FALSE) {
   }
 }
 ## Line function factory
-ff_line <- function(.fun, .count = FALSE, .geom) {
+ff_line <- function(.fun, .count = FALSE) {
   function(
     plot,
     group,
@@ -468,9 +481,6 @@ ff_line <- function(.fun, .count = FALSE, .geom) {
     ...
   ) {
     plot <- check_tidyplot(plot)
-    if (.geom == "area") {
-      linewidth <- 0
-    }
     mapping <- NULL
     if (is_missing(plot, "group")) {
       mapping <- ggplot2::aes()
@@ -488,7 +498,7 @@ ff_line <- function(.fun, .count = FALSE, .geom) {
       plot <- plot +
         ggplot2::stat_count(
           mapping = mapping,
-          geom = .geom,
+          geom = "line",
           linewidth = linewidth,
           position = position,
           ...
@@ -498,17 +508,82 @@ ff_line <- function(.fun, .count = FALSE, .geom) {
         ggplot2::stat_summary(
           mapping = mapping,
           fun = .fun,
-          geom = .geom,
+          geom = "line",
           linewidth = linewidth,
           position = position,
           ...
         )
     }
-    if (.geom == "area") {
-      # remove padding between area and axis
-      plot <- remove_baseline_padding(plot)
-    }
     plot
+  }
+}
+
+## Area function factory
+ff_area <- function(.fun, .count = FALSE) {
+  function(
+    plot,
+    group,
+    dodge_width = NULL,
+    linewidth = NULL,
+    preserve = "total",
+    gradient_alpha = NULL,
+    ...
+  ) {
+    plot <- check_tidyplot(plot)
+    args <- list(...)
+    geom <- "area"
+    if (!is.null(gradient_alpha)) {
+      check_gradient_alpha(gradient_alpha)
+      if (!is.null(args$alpha)) {
+        cli::cli_abort(
+          "Please use either {.arg alpha} or {.arg gradient_alpha}, not both."
+        )
+      }
+      geom <- GeomAreaGradient
+      args$gradient_alpha <- gradient_alpha
+      linewidth <- linewidth %||% 0.25
+    }
+    if (is.null(linewidth)) {
+      linewidth <- 0
+    } else {
+      # no line along the axis
+      args$outline.type <- args$outline.type %||% "upper"
+    }
+    mapping <- NULL
+    if (is_missing(plot, "group")) {
+      mapping <- ggplot2::aes()
+      mapping$group <- plot$mapping$colour
+    }
+    if (!missing(group)) {
+      mapping <- ggplot2::aes(group = {{ group }})
+    }
+    dodge_width <- dodge_width %||% plot$tidyplot$dodge_width
+    position <- ggplot2::position_dodge(
+      width = dodge_width,
+      preserve = preserve
+    )
+    if (.count) {
+      plot <- plot +
+        rlang::inject(ggplot2::stat_count(
+          mapping = mapping,
+          geom = geom,
+          linewidth = linewidth,
+          position = position,
+          !!!args
+        ))
+    } else {
+      plot <- plot +
+        rlang::inject(ggplot2::stat_summary(
+          mapping = mapping,
+          fun = .fun,
+          geom = geom,
+          linewidth = linewidth,
+          position = position,
+          !!!args
+        ))
+    }
+    # remove padding between area and axis
+    remove_baseline_padding(plot)
   }
 }
 
@@ -575,6 +650,12 @@ ff_line <- function(.fun, .count = FALSE, .geom) {
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_bar(radius = 1)
 #'
+#' # Changing arguments: gradient_alpha
+#' # Fades the color of an area towards the axis
+#' time_course |>
+#'   tidyplot(x = day, y = score, color = treatment) |>
+#'   add_mean_area(gradient_alpha = 0.5)
+#'
 #' # Changing arguments: accuracy
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
@@ -603,10 +684,10 @@ add_mean_dot <- ff_dot(.fun = mean)
 add_mean_value <- ff_value(.fun = mean)
 #' @rdname add_mean_bar
 #' @export
-add_mean_line <- ff_line(.fun = mean, .geom = "line")
+add_mean_line <- ff_line(.fun = mean)
 #' @rdname add_mean_bar
 #' @export
-add_mean_area <- ff_line(.fun = mean, .geom = "area")
+add_mean_area <- ff_area(.fun = mean)
 
 #' Add median
 #'
@@ -689,10 +770,10 @@ add_median_dot <- ff_dot(.fun = median)
 add_median_value <- ff_value(.fun = median)
 #' @rdname add_median_bar
 #' @export
-add_median_line <- ff_line(.fun = median, .geom = "line")
+add_median_line <- ff_line(.fun = median)
 #' @rdname add_median_bar
 #' @export
-add_median_area <- ff_line(.fun = median, .geom = "area")
+add_median_area <- ff_area(.fun = median)
 
 
 #' Add sum
@@ -794,10 +875,10 @@ add_sum_dot <- ff_dot(.fun = sum)
 add_sum_value <- ff_value(.fun = sum)
 #' @rdname add_sum_bar
 #' @export
-add_sum_line <- ff_line(.fun = sum, .geom = "line")
+add_sum_line <- ff_line(.fun = sum)
 #' @rdname add_sum_bar
 #' @export
-add_sum_area <- ff_line(.fun = sum, .geom = "area")
+add_sum_area <- ff_area(.fun = sum)
 
 
 #' Add count
@@ -893,7 +974,7 @@ add_count_dot <- ff_dot(.count = TRUE)
 add_count_value <- ff_value(.count = TRUE)
 #' @rdname add_count_bar
 #' @export
-add_count_line <- ff_line(.count = TRUE, .geom = "line")
+add_count_line <- ff_line(.count = TRUE)
 #' @rdname add_count_bar
 #' @export
-add_count_area <- ff_line(.count = TRUE, .geom = "area")
+add_count_area <- ff_area(.count = TRUE)

@@ -56,8 +56,9 @@ add_sum_area(
   plot,
   group,
   dodge_width = NULL,
-  linewidth = 0.25,
+  linewidth = NULL,
   preserve = "total",
+  gradient_alpha = NULL,
   ...
 )
 }
@@ -82,7 +83,8 @@ and to the bar length. Large values make short bars harder to compare.}
 
 \item{...}{Arguments passed on to the \code{geom} function.}
 
-\item{linewidth}{Thickness of the line in points (pt). Typical values range between \code{0.25} and \code{1}.}
+\item{linewidth}{Thickness of the line. A value of \code{1} is about 2.1 points (pt),
+\code{0.25} is about 0.5 pt. Typical values range between \code{0.25} and \code{1}.}
 
 \item{size}{A \code{number} representing the size of the plot symbol. Typical
 values range between \code{1} and \code{3}.}
@@ -105,6 +107,13 @@ Applied to rescaled data.}
 \item{hjust}{Horizontal position adjustment of the value label.}
 
 \item{group}{Variable in the dataset to be used for grouping.}
+
+\item{gradient_alpha}{Opacity of a color gradient that gets more transparent
+towards the axis. One \code{number} between \code{0} and \code{1} for the opacity at the
+highest value, e.g. \code{0.5}. A second number sets the opacity at the axis, e.g.
+\code{c(0.5, 0.1)}. Defaults to \code{NULL}, no gradient. Areas with a gradient have a
+line at the top with a \code{linewidth} of \code{0.25}. Areas without a gradient have no
+line, unless you set \code{linewidth}.}
 }
 \value{
 A \code{tidyplot} object.

@@ -39,7 +39,8 @@ values range between \code{1} and \code{3}.}
 \item{width}{Horizontal width of the plotted object (bar, error bar, boxplot,
 violin plot, etc). Typical values range between \code{0} and \code{1}.}
 
-\item{linewidth}{Thickness of the line in points (pt). Typical values range between \code{0.25} and \code{1}.}
+\item{linewidth}{Thickness of the line. A value of \code{1} is about 2.1 points (pt),
+\code{0.25} is about 0.5 pt. Typical values range between \code{0.25} and \code{1}.}
 
 \item{...}{Arguments passed on to the \code{geom} function.}
 
@@ -52,6 +53,13 @@ violin plot, etc). Typical values range between \code{0} and \code{1}.}
 \item{radius}{Radius of the rounded corners at the outer end of the bars in mm,
 e.g. \code{1}. Defaults to \code{0}, no rounding. It is limited to half of the bar width
 and to the bar length. Large values make short bars harder to compare.}
+
+\item{gradient_alpha}{Opacity of a color gradient that gets more transparent
+towards the axis. One \code{number} between \code{0} and \code{1} for the opacity at the
+highest value, e.g. \code{0.5}. A second number sets the opacity at the axis, e.g.
+\code{c(0.5, 0.1)}. Defaults to \code{NULL}, no gradient. Areas with a gradient have a
+line at the top with a \code{linewidth} of \code{0.25}. Areas without a gradient have no
+line, unless you set \code{linewidth}.}
 
 \item{saturation}{A \code{number} between \code{0} and \code{1} for the color saturation of an object. A value of \code{0} is completely desaturated (white), \code{1} is the original color.}
 

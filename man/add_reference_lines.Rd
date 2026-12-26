@@ -22,7 +22,8 @@ add_reference_lines(
 
 \item{linetype}{Either an integer (0-6) or a name (0 = blank, 1 = solid, 2 = dashed, 3 = dotted, 4 = dotdash, 5 = longdash, 6 = twodash).}
 
-\item{linewidth}{Thickness of the line in points (pt). Typical values range between \code{0.25} and \code{1}.}
+\item{linewidth}{Thickness of the line. A value of \code{1} is about 2.1 points (pt),
+\code{0.25} is about 0.5 pt. Typical values range between \code{0.25} and \code{1}.}
 
 \item{...}{Arguments passed on to the \code{geom} function.}
 }
