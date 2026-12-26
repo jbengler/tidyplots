@@ -310,7 +310,7 @@ dispersion and more.
 - [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
   **\[experimental\]** : Add compact letters
 - [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
-  **\[experimental\]** : Add overall test
+  **\[experimental\]** : Add omnibus test
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   **\[experimental\]** : Add statistical test

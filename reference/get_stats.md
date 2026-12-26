@@ -18,7 +18,7 @@ get_stats(plot, table = c("comparisons", "groups", "omnibus"))
 
   Which results to return: `"comparisons"` (default), one row per
   comparison of two groups, `"groups"`, one row per group that was
-  compared, or `"omnibus"`, one row per overall test of
+  compared, or `"omnibus"`, one row per omnibus test of
   [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md).
 
 ## Value
