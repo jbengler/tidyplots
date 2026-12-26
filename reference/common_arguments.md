@@ -85,6 +85,13 @@ Common arguments
 
   A hex color for the fill color. For example, `"#FFFFFF"` for white.
 
+- radius:
+
+  Radius of the rounded corners at the outer end of the bars in mm, e.g.
+  `1`. Defaults to `0`, no rounding. It is limited to half of the bar
+  width and to the bar length. Large values make short bars harder to
+  compare.
+
 - saturation:
 
   A `number` between `0` and `1` for the color saturation of an object.

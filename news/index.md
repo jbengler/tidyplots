@@ -102,6 +102,12 @@ are experimental: their arguments and results may still change.
 - New
   [`remove_clipping()`](https://jbengler.github.io/tidyplots/reference/remove_clipping.md)
   for disabling plot area clipping.
+- [`add_mean_bar()`](https://jbengler.github.io/tidyplots/reference/add_mean_bar.md),
+  [`add_median_bar()`](https://jbengler.github.io/tidyplots/reference/add_median_bar.md),
+  [`add_sum_bar()`](https://jbengler.github.io/tidyplots/reference/add_sum_bar.md),
+  and
+  [`add_count_bar()`](https://jbengler.github.io/tidyplots/reference/add_count_bar.md)
+  gain a `radius` argument for rounded corners, in mm.
 - tidyplots no longer depends on Hmisc, so that about 30 fewer packages
   need to be installed. The results of
   [`add_ci95_errorbar()`](https://jbengler.github.io/tidyplots/reference/add_sem_errorbar.md)

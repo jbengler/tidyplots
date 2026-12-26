@@ -83,6 +83,8 @@
 <h4 id="other-improvements-development-version">Other improvements<a class="anchor" aria-label="anchor" href="#other-improvements-development-version"></a></h4>
 <ul><li>New <code><a href="../reference/normalize_y.html">normalize_x()</a></code>, <code><a href="../reference/normalize_y.html">normalize_y()</a></code>, and <code><a href="../reference/normalize_y.html">normalize_color()</a></code> for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.</li>
 <li>New <code><a href="../reference/remove_clipping.html">remove_clipping()</a></code> for disabling plot area clipping.</li>
+<li>
+<code><a href="../reference/add_mean_bar.html">add_mean_bar()</a></code>, <code><a href="../reference/add_median_bar.html">add_median_bar()</a></code>, <code><a href="../reference/add_sum_bar.html">add_sum_bar()</a></code>, and <code><a href="../reference/add_count_bar.html">add_count_bar()</a></code> gain a <code>radius</code> argument for rounded corners, in mm.</li>
 <li>tidyplots no longer depends on Hmisc, so that about 30 fewer packages need to be installed. The results of <code><a href="../reference/add_sem_errorbar.html">add_ci95_errorbar()</a></code> and <code><a href="../reference/add_sem_ribbon.html">add_ci95_ribbon()</a></code> do not change (<a href="https://github.com/lhdjung" class="external-link">@lhdjung</a>, <a href="https://github.com/jbengler/tidyplots/issues/173" class="external-link">#173</a>).</li>
 <li>tidyplots no longer depends on htmltools.</li>
 <li>

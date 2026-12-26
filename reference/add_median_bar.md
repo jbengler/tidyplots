@@ -11,6 +11,7 @@ add_median_bar(
   width = 0.6,
   saturation = 1,
   preserve = "total",
+  radius = 0,
   ...
 )
 
@@ -85,6 +86,13 @@ add_median_area(
 
   Should dodging preserve the `"total"` width of all elements at a
   position, or the width of a `"single"` element?
+
+- radius:
+
+  Radius of the rounded corners at the outer end of the bars in mm, e.g.
+  `1`. Defaults to `0`, no rounding. It is limited to half of the bar
+  width and to the bar length. Large values make short bars harder to
+  compare.
 
 - ...:
 
