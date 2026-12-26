@@ -152,3 +152,11 @@ test_that("tidyplots functions can be called via do.call()", {
   p <- do.call(sort_x_axis_levels, list(p))
   expect_s3_class(p, "tidyplot")
 })
+
+test_that("color schemes can be returned as HTML", {
+  html <- print(colors_diverging_blue2red, return_html = TRUE)
+  # marked as HTML in the same way as by htmltools::HTML()
+  expect_s3_class(html, c("html", "character"), exact = TRUE)
+  expect_true(attr(html, "html"))
+  expect_match(html, "^<div .*colors_diverging_blue2red.*</div>$")
+})

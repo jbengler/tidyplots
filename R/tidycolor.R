@@ -719,7 +719,8 @@ print_tidycolor <- function(x, max_colors, return_html = FALSE) {
   if (!is.null(viewer) || return_html) {
     inner_html <- generate_html(x = x, max_colors = max_colors)
     if (return_html) {
-      return(htmltools::HTML(inner_html))
+      # Same object as htmltools::HTML(), so that knitr shows it as HTML
+      return(structure(inner_html, html = TRUE, class = c("html", "character")))
     }
 
     tempDir <- tempfile()
