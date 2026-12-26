@@ -109,6 +109,7 @@ are experimental: their arguments and results may still change.
   [`add_ci95_ribbon()`](https://jbengler.github.io/tidyplots/reference/add_sem_ribbon.md)
   do not change ([@lhdjung](https://github.com/lhdjung),
   [\#173](https://github.com/jbengler/tidyplots/issues/173)).
+- tidyplots no longer depends on htmltools.
 - [`add_data_points_jitter()`](https://jbengler.github.io/tidyplots/reference/add_data_points.md),
   [`add_data_labels()`](https://jbengler.github.io/tidyplots/reference/add_data_labels.md)
   and
