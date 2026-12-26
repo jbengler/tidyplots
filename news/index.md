@@ -100,6 +100,10 @@ are experimental: their arguments and results may still change.
   for normalizing continuous values relative to reference rows, e.g. as
   fold change, baseline subtraction, or scaling between two references.
 - New
+  [`add_x_axis_row()`](https://jbengler.github.io/tidyplots/reference/add_x_axis_row.md)
+  adds rows with additional information below the x axis, such as `+`
+  and `-` for a treatment, or its dose.
+- New
   [`remove_clipping()`](https://jbengler.github.io/tidyplots/reference/remove_clipping.md)
   for disabling plot area clipping.
 - [`add_mean_bar()`](https://jbengler.github.io/tidyplots/reference/add_mean_bar.md),

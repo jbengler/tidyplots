@@ -126,6 +126,8 @@ dispersion and more.
   [`add_annotation_rectangle()`](https://jbengler.github.io/tidyplots/reference/add_annotation_text.md)
   [`add_annotation_line()`](https://jbengler.github.io/tidyplots/reference/add_annotation_text.md)
   : Add annotation
+- [`add_x_axis_row()`](https://jbengler.github.io/tidyplots/reference/add_x_axis_row.md)
+  : Add rows below the x axis
 
 ## Remove
 

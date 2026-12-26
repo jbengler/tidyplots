@@ -70,27 +70,29 @@ library(tidyplots)
 #> tidyplots 0.4.0.9000
 #> In publications, please cite: https://doi.org/10.1002/imt2.70018
 study
-#>    treatment     group dose participant age    sex score
-#> 1          A   placebo high         p01  23 female     2
-#> 2          A   placebo high         p02  45   male     4
-#> 3          A   placebo high         p03  32 female     5
-#> 4          A   placebo high         p04  37   male     4
-#> 5          A   placebo high         p05  24 female     6
-#> 6          B   placebo  low         p06  23 female     9
-#> 7          B   placebo  low         p07  45   male     8
-#> 8          B   placebo  low         p08  32 female    12
-#> 9          B   placebo  low         p09  37   male    15
-#> 10         B   placebo  low         p10  24 female    16
-#> 11         C treatment high         p01  23 female    32
-#> 12         C treatment high         p02  45   male    35
-#> 13         C treatment high         p03  32 female    24
-#> 14         C treatment high         p04  37   male    45
-#> 15         C treatment high         p05  24 female    56
-#> 16         D treatment  low         p06  23 female    23
-#> 17         D treatment  low         p07  45   male    25
-#> 18         D treatment  low         p08  32 female    21
-#> 19         D treatment  low         p09  37   male    22
-#> 20         D treatment  low         p10  24 female    23
+#> # A tibble: 20 × 7
+#>    treatment group     dose  participant   age sex    score
+#>    <chr>     <chr>     <chr> <chr>       <dbl> <chr>  <dbl>
+#>  1 A         placebo   high  p01            23 female     2
+#>  2 A         placebo   high  p02            45 male       4
+#>  3 A         placebo   high  p03            32 female     5
+#>  4 A         placebo   high  p04            37 male       4
+#>  5 A         placebo   high  p05            24 female     6
+#>  6 B         placebo   low   p06            23 female     9
+#>  7 B         placebo   low   p07            45 male       8
+#>  8 B         placebo   low   p08            32 female    12
+#>  9 B         placebo   low   p09            37 male      15
+#> 10 B         placebo   low   p10            24 female    16
+#> 11 C         treatment high  p01            23 female    32
+#> 12 C         treatment high  p02            45 male      35
+#> 13 C         treatment high  p03            32 female    24
+#> 14 C         treatment high  p04            37 male      45
+#> 15 C         treatment high  p05            24 female    56
+#> 16 D         treatment low   p06            23 female    23
+#> 17 D         treatment low   p07            45 male      25
+#> 18 D         treatment low   p08            32 female    21
+#> 19 D         treatment low   p09            37 male      22
+#> 20 D         treatment low   p10            24 female    23
 ```
 
 As you can see, the `study` dataset consists of a table with 7 columns,
