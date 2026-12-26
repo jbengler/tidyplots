@@ -127,7 +127,7 @@ test_that("smoke: the drawn labels are the computed ones", {
   on.exit(grDevices::dev.off(), add = TRUE)
   text <- smoke_text(ggplot2::layer_grob(plot, 1)[[1]])
   expect_setequal(text, format_p_value(get_stats(plot)$p.adj, 0.0001))
-  # letters and the label of the overall test
+  # letters and the label of the omnibus test
   plot <- study |>
     tidyplot(x = treatment, y = score) |>
     add_test_omnibus() |>

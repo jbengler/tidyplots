@@ -175,7 +175,7 @@ test_that("manual stats in horizontal plots work", {
     vdiffr::expect_doppelganger("add manual stats asterisks horizontal", fig = _)
 })
 
-test_that("post-hoc and overall tests work", {
+test_that("post-hoc and omnibus tests work", {
   study |>
     tidyplot(x = treatment, y = score, color = treatment) |>
     add_mean_dash() |>
@@ -220,7 +220,7 @@ test_that("compact letters work", {
     vdiffr::expect_doppelganger("add test letters horizontal", fig = _)
 })
 
-test_that("overall tests alone and with letters work", {
+test_that("omnibus tests alone and with letters work", {
   study |>
     tidyplot(x = treatment, y = score, color = treatment) |>
     add_mean_dash() |>

@@ -42,7 +42,7 @@ test_that("hide_ns hides the last interval, whatever its symbol", {
   expect_false(all(default))
 })
 
-# Letters and overall tests -----------------------------------------------------
+# Letters and omnibus tests -----------------------------------------------------
 
 test_that("add_test_letters() shows letters from all pairwise comparisons", {
   p <- study |>
@@ -63,7 +63,7 @@ test_that("add_test_letters() shows letters from all pairwise comparisons", {
   expect_lt(max(built$y, na.rm = TRUE), max(study$score) * 1.2)
 })
 
-test_that("overall tests are made per block and labeled at the top", {
+test_that("omnibus tests are made per block and labeled at the top", {
   p <- study |>
     tidyplot(x = dose, y = score, color = group) |>
     add_test_omnibus()
@@ -90,13 +90,13 @@ test_that("overall tests are made per block and labeled at the top", {
   expect_equal(omnibus$x, c(0.5, 0.5))
 })
 
-test_that("the padding of overall tests does not depend on the order of layers", {
+test_that("the padding of omnibus tests does not depend on the order of layers", {
   b <- study |> tidyplot(x = treatment, y = score)
   first <- b |> add_test_omnibus() |> add_test_pvalue()
   second <- b |> add_test_pvalue() |> add_test_omnibus()
   expect_equal(first$tidyplot$padding_y, second$tidyplot$padding_y)
   expect_equal(second$tidyplot$padding_y[[2]], 0.15 + 0.1)
-  # adding the overall test twice does not add its padding twice
+  # adding the omnibus test twice does not add its padding twice
   twice <- b |> add_test_omnibus() |> add_test_omnibus(method = "kruskal_wallis")
   expect_equal(twice$tidyplot$padding_y, (b |> add_test_omnibus())$tidyplot$padding_y)
   # horizontal plots and labels above groups
@@ -125,7 +125,7 @@ test_that("bars with negative values keep the padding of tests added before", {
   }
 })
 
-test_that("overall tests add no caption and keep the caption of comparisons", {
+test_that("omnibus tests add no caption and keep the caption of comparisons", {
   b <- study |> tidyplot(x = treatment, y = score)
   expect_null((b |> add_test_omnibus())$labels$caption)
   pairwise <- (b |> add_test_pvalue(method = "tukey_hsd"))$labels$caption

@@ -134,7 +134,7 @@
 #'   add_data_points() |>
 #'   add_test_pvalue(method = "wilcox_test")
 #'
-#' # Post-hoc test after an overall test, see add_test_omnibus()
+#' # Post-hoc test after an omnibus test, see add_test_omnibus()
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
 #'   add_mean_dash() |>
@@ -597,15 +597,15 @@ add_test_letters <- function(
 }
 
 
-#' Add overall test
+#' Add omnibus test
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Add an overall test of all groups compared together, e.g. a one-way ANOVA,
-#' shown at the top of each panel. The test is computed with base R when the
+#' Add an omnibus test, i.e. an overall test of all groups compared together, e.g.
+#' Welch's ANOVA, shown at the top of each panel. The test is computed with base R when the
 #' plot is built, separately for each panel.
 #'
-#' @param method The overall test:
+#' @param method The omnibus test:
 #'  * `"welch_anova"` (default): Welch's ANOVA, not assuming equal variances.
 #'    Computed with `stats::oneway.test()`. Every group needs at least two
 #'    values that are not all the same.
@@ -628,12 +628,12 @@ add_test_letters <- function(
 #' @details
 #' * All groups that are compared together are tested, i.e. all groups in a
 #'  panel, or all color groups within each group of the discrete axis.
-#' * The overall test is independent of pairwise comparisons added with
+#' * The omnibus test is independent of pairwise comparisons added with
 #'  `add_test_pvalue()`, `add_test_asterisks()`, or `add_test_letters()`.
 #'  Pick a post-hoc test that fits it: `"games_howell"` after
 #'  `"welch_anova"`, `"tukey_hsd"` after `"anova"`, and `"dunn_test"` after
 #'  `"kruskal_wallis"`. The pairwise comparisons are shown regardless of the
-#'  result of the overall test.
+#'  result of the omnibus test.
 #' * Paired or repeated measures designs are not supported.
 #' * Unlike the other `add_test_*()` functions, no caption is added: the
 #'  label names the test, and the caption of pairwise comparisons is kept.
@@ -1033,7 +1033,7 @@ add_test_manual_brackets <- function(
 #' @param plot A `tidyplot` with statistical comparisons.
 #' @param table Which results to return: `"comparisons"` (default), one row
 #'  per comparison of two groups, `"groups"`, one row per group that was
-#'  compared, or `"omnibus"`, one row per overall test of
+#'  compared, or `"omnibus"`, one row per omnibus test of
 #'  `add_test_omnibus()`.
 #'
 #' @returns A tibble. All tables start with the columns:

@@ -258,7 +258,7 @@ test_that("groups without variation fail instead of giving p = 0", {
   )
 })
 
-# Overall tests -----------------------------------------------------------------
+# Omnibus tests -----------------------------------------------------------------
 
 test_that("add_test_omnibus() matches base R", {
   d <- multi_group_data()
@@ -284,7 +284,7 @@ test_that("add_test_omnibus() matches base R", {
   p <- d |> tidyplot(x = treatment, y = score) |> add_test_omnibus()
   expect_no_warning(ggplot2::ggplot_build(p))
   expect_equal(nrow(get_stats(p)), 0)
-  # brackets alone have no overall test
+  # brackets alone have no omnibus test
   q <- d |> tidyplot(x = treatment, y = score) |> add_test_pvalue(hide_info = TRUE)
   expect_equal(nrow(suppressWarnings(get_stats(q, table = "omnibus"))), 0)
   expect_error(add_test_omnibus(p, method = "tukey"), "method")

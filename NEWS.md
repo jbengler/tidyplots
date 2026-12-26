@@ -1,6 +1,6 @@
 # tidyplots (development version)
 
-tidyplots now computes statistical tests itself instead of using ggpubr. This brings post-hoc tests, overall tests, letters, and access to the full results. The new article "Validating statistics" shows how the results are verified.
+tidyplots now computes statistical tests itself instead of using ggpubr. This brings post-hoc tests, omnibus tests, letters, and access to the full results. The new article "Validating statistics" shows how the results are verified.
 
 ## Breaking changes
 

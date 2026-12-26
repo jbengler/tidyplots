@@ -266,7 +266,7 @@ for (name in names(layouts)) {
     }
   })
 
-  test_that(paste("rule: overall tests are of the groups below them -", name), {
+  test_that(paste("rule: omnibus tests are of the groups below them -", name), {
     p <- rule_plot(layout_i, add_test_omnibus)
     o <- rule_rows(p, "omnibus")
     for (i in seq_len(nrow(o))) {

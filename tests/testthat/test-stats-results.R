@@ -159,11 +159,11 @@ test_that("a warning is given when no comparisons are possible", {
   expect_no_warning(ggplot2::ggplot_build(p), message = "statistical comparisons")
 })
 
-test_that("overall tests need two groups with values", {
+test_that("omnibus tests need two groups with values", {
   p <- study |>
     tidyplot(x = treatment, y = score, color = group) |>
     add_test_omnibus()
-  expect_warning(ggplot2::ggplot_build(p), "Overall tests not computed: 4 of 4")
+  expect_warning(ggplot2::ggplot_build(p), "Omnibus tests not computed: 4 of 4")
   o <- suppressWarnings(get_stats(p, table = "omnibus"))
   expect_equal(o$status, rep("skipped", 4))
   expect_equal(names(o), names(stats_table_template("omnibus")))

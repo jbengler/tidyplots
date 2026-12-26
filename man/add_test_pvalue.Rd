@@ -214,7 +214,7 @@ study |>
   add_data_points() |>
   add_test_pvalue(method = "wilcox_test")
 
-# Post-hoc test after an overall test, see add_test_omnibus()
+# Post-hoc test after an omnibus test, see add_test_omnibus()
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_dash() |>

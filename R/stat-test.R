@@ -5,7 +5,7 @@
 # discrete axis when color groups are compared. Each block gives two tables:
 # * comparisons: one row per pair of groups, drawn as brackets
 # * groups: one row per group, e.g. the number of values
-# * omnibus: one row per block with the overall test (`add_test_omnibus()`)
+# * omnibus: one row per block with the omnibus test (`add_test_omnibus()`)
 # The layer data holds the tables as rows of one data frame, with the column
 # `row_type`. `get_stats()` returns them. Comparisons are drawn as brackets,
 # or summarized as compact letters above each group (`add_test_letters()`).
@@ -415,7 +415,7 @@ test_capture <- function(expr) {
 }
 
 # Values of the groups of a block without missing values, and only groups
-# with values, as used by post-hoc and overall tests
+# with values, as used by post-hoc and omnibus tests
 test_group_values <- function(by_group) {
   groups <- lapply(by_group, function(d) d$y[!is.na(d$y)])
   groups[lengths(groups) > 0]
@@ -623,7 +623,7 @@ test_dunn <- function(groups, g1, g2) {
   )
 }
 
-# Overall tests of all groups of a block. Each returns a list with `method`,
+# Omnibus tests of all groups of a block. Each returns a list with `method`,
 # `statistic_name`, `statistic`, `df1`, `df2`, and `p`.
 test_anova <- function(groups, var.equal) {
   test_check_variation(groups)
@@ -652,7 +652,7 @@ test_kruskal <- function(groups) {
   )
 }
 
-# Overall tests of `add_test_omnibus()`, with the name shown in the label
+# Omnibus tests of `add_test_omnibus()`, with the name shown in the label
 test_omnibus_methods <- list(
   anova = list(name = "ANOVA", compute = function(g) test_anova(g, var.equal = TRUE)),
   welch_anova = list(name = "Welch ANOVA", compute = function(g) test_anova(g, var.equal = FALSE)),
@@ -682,7 +682,7 @@ test_methods <- list(
   )
 )
 
-# Overall test of a block, one row. Needs at least two groups with values.
+# Omnibus test of a block, one row. Needs at least two groups with values.
 test_omnibus <- function(by_group, method) {
   omnibus <- test_omnibus_methods[[method]]
   groups <- test_group_values(by_group)
@@ -873,7 +873,7 @@ StatTidyplotsTest <- ggplot2::ggproto(
     if (nrow(out) == 0) {
       return(data.frame())
     }
-    # Comparisons are drawn as brackets, overall tests and letters as text
+    # Comparisons are drawn as brackets, omnibus tests and letters as text
     out <- as.data.frame(out)
     out$shown <- if (is.null(out$shown)) FALSE else out$shown %in% TRUE
     out$label <- if (is.null(out$label)) "" else ifelse(is.na(out$label), "", out$label)
@@ -1066,7 +1066,7 @@ test_cld_absorb <- function(cols) {
   cols[keep]
 }
 
-# Labels of the overall tests, at the top of the panel, in the space added
+# Labels of the omnibus tests, at the top of the panel, in the space added
 # by `add_test_omnibus()`. For a panel, at the start of the discrete axis
 # (left, or top in horizontal plots); for a group of the discrete axis,
 # centered above it.
@@ -1093,7 +1093,7 @@ test_finish_omnibus <- function(omnibus, spec, x_levels, flipped) {
   omnibus
 }
 
-# Warnings about comparisons and overall tests that were not computed
+# Warnings about comparisons and omnibus tests that were not computed
 test_warn_layer <- function(out, spec) {
   is_comparison <- out$row_type %in% "comparison"
   # Without any rows, the computation failed, which ggplot2 already reported
@@ -1111,7 +1111,7 @@ test_warn_layer <- function(out, spec) {
   )
   test_warn_not_computed(
     out, out$row_type %in% "omnibus",
-    "Overall tests not computed",
+    "Omnibus tests not computed",
     details = "See {.code get_stats(table = \"omnibus\")} for details."
   )
 }
@@ -1261,9 +1261,9 @@ GeomTidyplotsBracket <- ggplot2::ggproto(
 )
 
 # Text without brackets: compact letters above their group, and labels of
-# the overall tests, which hang from the top of the panel. Labels of a panel
+# the omnibus tests, which hang from the top of the panel. Labels of a panel
 # start at the anchor, labels of a group are centered on it. In horizontal
-# plots, labels of the overall tests are rotated like the bracket labels,
+# plots, labels of the omnibus tests are rotated like the bracket labels,
 # while letters stay upright and start to the right of the data.
 test_draw_labels <- function(data, panel_params, coord, flipped_aes) {
   if (nrow(data) == 0) {

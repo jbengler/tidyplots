@@ -2,7 +2,7 @@
 % Please edit documentation in R/add-stats.R
 \name{add_test_omnibus}
 \alias{add_test_omnibus}
-\title{Add overall test}
+\title{Add omnibus test}
 \usage{
 add_test_omnibus(
   plot,
@@ -16,7 +16,7 @@ add_test_omnibus(
 \arguments{
 \item{plot}{A \code{tidyplot} generated with the function \code{tidyplot()}.}
 
-\item{method}{The overall test:
+\item{method}{The omnibus test:
 \itemize{
 \item \code{"welch_anova"} (default): Welch's ANOVA, not assuming equal variances.
 Computed with \code{stats::oneway.test()}. Every group needs at least two
@@ -47,18 +47,18 @@ A \code{tidyplot} object.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 }
 \details{
-Add an overall test of all groups compared together, e.g. a one-way ANOVA,
-shown at the top of each panel. The test is computed with base R when the
+Add an omnibus test, i.e. an overall test of all groups compared together, e.g.
+Welch's ANOVA, shown at the top of each panel. The test is computed with base R when the
 plot is built, separately for each panel.
 \itemize{
 \item All groups that are compared together are tested, i.e. all groups in a
 panel, or all color groups within each group of the discrete axis.
-\item The overall test is independent of pairwise comparisons added with
+\item The omnibus test is independent of pairwise comparisons added with
 \code{add_test_pvalue()}, \code{add_test_asterisks()}, or \code{add_test_letters()}.
 Pick a post-hoc test that fits it: \code{"games_howell"} after
 \code{"welch_anova"}, \code{"tukey_hsd"} after \code{"anova"}, and \code{"dunn_test"} after
 \code{"kruskal_wallis"}. The pairwise comparisons are shown regardless of the
-result of the overall test.
+result of the omnibus test.
 \item Paired or repeated measures designs are not supported.
 \item Unlike the other \verb{add_test_*()} functions, no caption is added: the
 label names the test, and the caption of pairwise comparisons is kept.

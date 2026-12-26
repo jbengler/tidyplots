@@ -11,7 +11,7 @@ get_stats(plot, table = c("comparisons", "groups", "omnibus"))
 
 \item{table}{Which results to return: \code{"comparisons"} (default), one row
 per comparison of two groups, \code{"groups"}, one row per group that was
-compared, or \code{"omnibus"}, one row per overall test of
+compared, or \code{"omnibus"}, one row per omnibus test of
 \code{add_test_omnibus()}.}
 }
 \value{
