@@ -112,6 +112,7 @@ tidyplot <- function(
   plot$tidyplot$named_colors <- NULL
   plot$tidyplot$colors <- NULL
   plot$tidyplot$saturation <- NULL
+  plot$tidyplot$color_midpoint <- NULL
 
   plot <- plot |>
     theme_tidyplot() |>

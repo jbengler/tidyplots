@@ -19,6 +19,7 @@ All `add_test_*()` functions and `get_stats()` are experimental: their arguments
 
 ### Other changes
 
+* `add_heatmap()` with `scale = "row"` or `scale = "column"` now centers the colors at a z score of 0, also after `adjust_colors()`. Before, the middle color was at the middle of the data range. To restore this, add `adjust_colors(c("blue", "white", "red"), rescaler = scales::rescale)`.
 * The argument `unit` of `tidyplot()`, `adjust_size()`, and `tidyplots_options()` is now `units`, as in `save_plot()`. The old name still works with a warning.
 
 ## Improvements

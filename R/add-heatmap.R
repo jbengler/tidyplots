@@ -4,6 +4,8 @@
 #' @inherit common_arguments
 #'
 #' @details
+#' * With `scale = "row"` or `scale = "column"`, the middle of the color scheme
+#' is at a z score of 0. This also applies to colors set later by [adjust_colors()].
 #' * `add_heatmap()` supports rasterization. See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#rasterization).
 #'
 #' @examples
@@ -79,6 +81,8 @@ add_heatmap <- function(
   )
 
   if (scale %in% c("row", "column")) {
+    # Remembered for later adjust_colors() calls
+    plot$tidyplot$color_midpoint <- 0
     plot <- plot |>
       adjust_colors(c("blue", "white", "red")) |>
       adjust_legend_title(color)

@@ -86,3 +86,46 @@ test_that("rasterize works", {
     adjust_size(height = 90) |>
     vdiffr::expect_doppelganger("rasterize heatmap", fig = _)
 })
+
+test_that("scaled heatmaps center the colors at 0", {
+  # z scores per row are asymmetric and include exactly 0
+  df <- data.frame(
+    x = rep(c("a", "b", "c", "d", "e"), 2),
+    y = rep(c("r1", "r2"), each = 5),
+    value = c(0, 0, 0, 2, 8, 0, 0, 0, 20, 80)
+  )
+  fill_at <- function(plot, z) {
+    scale <- ggplot2::ggplot_build(plot)$plot$scales$get_scales("fill")
+    toupper(scale$map(z))
+  }
+  is_near_white <- function(color) all(grDevices::col2rgb(color) >= 250)
+
+  p <- df |> tidyplot(x = x, y = y, color = value)
+  p_col <- df |> tidyplot(x = y, y = x, color = value)
+
+  expect_true(is_near_white(fill_at(add_heatmap(p, scale = "row"), 0)))
+  expect_true(is_near_white(fill_at(add_heatmap(p_col, scale = "column"), 0)))
+
+  # Midpoint is kept by later adjust_colors() calls
+  later <- p |>
+    add_heatmap(scale = "row") |>
+    adjust_colors(c("blue", "white", "red")) |>
+    adjust_colors(colors_diverging_blue2red)
+  expect_true(is_near_white(fill_at(later, 0)))
+  asymmetric_limits <- p |>
+    add_heatmap(scale = "row") |>
+    adjust_colors(colors_diverging_blue2red, limits = c(-1, 3))
+  expect_true(is_near_white(fill_at(asymmetric_limits, 0)))
+
+  # A rescaler provided by the user takes precedence
+  spread <- p |>
+    add_heatmap(scale = "row") |>
+    adjust_colors(colors_diverging_blue2red, rescaler = scales::rescale)
+  expect_false(is_near_white(fill_at(spread, 0)))
+
+  # Unscaled heatmaps are not centered
+  unscaled <- p |>
+    add_heatmap() |>
+    adjust_colors(colors_diverging_blue2red)
+  expect_equal(fill_at(unscaled, 0), "#0000FF")
+})
