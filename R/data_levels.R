@@ -24,10 +24,9 @@ ff_rename_axis_levels <- function(axis) {
     ) {
       new_named_colors <- plot$tidyplot$named_colors
 
-      names(new_named_colors) <- stringr::str_replace_all(
-        names(new_named_colors),
-        new_names
-      )
+      # match whole names, e.g. renaming "A" must not change "AB"
+      i <- match(names(new_named_colors), names(new_names))
+      names(new_named_colors)[!is.na(i)] <- new_names[i[!is.na(i)]]
 
       #print(new_named_colors)
       plot$tidyplot$named_colors <- new_named_colors
