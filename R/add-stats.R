@@ -1,11 +1,17 @@
 #' Add statistical test
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add pairwise statistical comparisons with brackets and p values or
 #' asterisks. The tests are computed with base R when the plot is built,
 #' separately for each panel, so they always reflect the final plot data.
 #' Use `get_stats()` to get the full results.
+#'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param method The test to use:
 #'  * `"t_test"` (default): Welch's t-test, or Student's t-test with
@@ -448,12 +454,18 @@ add_test_brackets <- function(
 
 #' Add compact letters
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add a compact letter display above each group: groups that share a letter
 #' are not significantly different. The letters summarize all pairwise
 #' comparisons of the groups, computed with base R when the plot is built,
 #' separately for each panel.
+#'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param method The pairwise test, see `add_test_pvalue()`. Defaults to
 #'  `"games_howell"`, the Games-Howell test, which does not assume equal
@@ -614,11 +626,17 @@ add_test_letters <- function(
 
 #' Add omnibus test
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add an omnibus test, i.e. an overall test of all groups compared together, e.g.
 #' Welch's ANOVA, shown at the top of each panel. The test is computed with base R when the
 #' plot is built, separately for each panel.
+#'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param method The omnibus test:
 #'  * `"welch_anova"` (default): Welch's ANOVA, not assuming equal variances.
@@ -742,9 +760,13 @@ add_test_omnibus <- function(
 
 #' Add pre-computed statistics
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Add brackets with p values or asterisks from statistics computed elsewhere.
+#'
+#' These functions are new in tidyplots 0.5.0. Please
+#' [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param data A data frame with the pre-computed statistics, one row per
 #'  comparison. It needs columns with the two groups (see `bracket_start` and
@@ -1052,11 +1074,17 @@ add_test_manual_brackets <- function(
 
 #' Get statistical results
 #'
+#' @description
 #' `r lifecycle::badge("experimental")`
 #'
 #' Get the results of all statistical tests added with `add_test_pvalue()`,
 #' `add_test_asterisks()`, `add_test_letters()`, or `add_test_omnibus()`, as
 #' computed for the plot.
+#'
+#' The statistical tests were rewritten in tidyplots 0.5.0. The results are
+#' verified against base R and the rstatix package, see
+#' [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
+#' Please [report](https://github.com/jbengler/tidyplots/issues) anything unexpected.
 #'
 #' @param plot A `tidyplot` with statistical comparisons.
 #' @param table Which results to return: `"comparisons"` (default), one row

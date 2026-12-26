@@ -113,9 +113,13 @@ A \code{tidyplot} object.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
+Add brackets with p values or asterisks from statistics computed elsewhere.
+
+These functions are new in tidyplots 0.5.0. Please
+\href{https://github.com/jbengler/tidyplots/issues}{report} anything unexpected.
 }
 \details{
-Add brackets with p values or asterisks from statistics computed elsewhere.
 \itemize{
 \item These functions take pre-computed statistics as input via the \code{data}
 parameter. tidyplots does not verify these statistics.

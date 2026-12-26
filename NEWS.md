@@ -15,7 +15,7 @@ These changes affect `add_test_pvalue()` and `add_test_asterisks()`:
 * Wrong settings, such as unknown groups or misspelled arguments in `method_args`, are now errors.
 * Argument names use underscores, e.g. `p_adjust_method` and `hide_ns`. Three have new names: `label.size` is now `fontsize`, `symnum.args` is now `signif_symbols`, and `bracket.nudge.y` is now `bracket_nudge`. The old names still work with a warning.
 
-All `add_test_*()` functions and `get_stats()` are experimental: their arguments and results may still change.
+All `add_test_*()` functions and `get_stats()` are marked as experimental in this release, as the code behind them is new. Their arguments may still change.
 
 ### Other changes
 

@@ -48,9 +48,11 @@ study |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
   add_x_axis_row(group,
-    title = "Treatment",
-    labels = c("placebo" = "-", "treatment" = "+")) |>
-  add_x_axis_row(dose, title = "Dose") |>
+                 title = "Treatment",
+                 labels = c("placebo" = "-", "treatment" = "+")) |>
+  add_x_axis_row(dose,
+                 title = "Dose (mg)",
+                 labels = c("high" = "2.5", "low" = "0.5")) |>
   remove_x_axis_labels() |>
   remove_x_axis_title()
 
