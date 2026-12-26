@@ -266,6 +266,16 @@ for (name in names(layouts)) {
     }
   })
 
+  test_that(paste("rule: aligned letters are above all values of the panel -", name), {
+    p <- rule_plot(layout_i, function(p) add_test_letters(p, align_top = TRUE))
+    g <- rule_rows(p, "group")
+    each <- rule_rows(rule_plot(layout_i, add_test_letters), "group")
+    # at the height of the topmost letter, otherwise nothing changes
+    expect_equal(g$y, stats::ave(each$y, each$panel, FUN = max))
+    expect_equal(g[c("x", "label", "panel")], each[c("x", "label", "panel")])
+    expect_gt(length(unique(each$y)), length(unique(g$y)))
+  })
+
   test_that(paste("rule: omnibus tests are of the groups below them -", name), {
     p <- rule_plot(layout_i, add_test_omnibus)
     o <- rule_rows(p, "omnibus")

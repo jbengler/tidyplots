@@ -1005,7 +1005,8 @@ test_y_frame <- function(y) {
 # not significantly different (`p.adj` above `alpha`). As for the
 # significance symbols, `p.adj` equal to `alpha` is significant. Comparisons that
 # could not be computed count as not different. Groups without values get no
-# letters. Letters are placed above the highest value shown of each group.
+# letters. Letters are placed above the highest value shown of each group, or
+# of the panel with `align_top`.
 test_finish_letters <- function(groups, comparisons, y, spec, nudge) {
   frame <- test_y_frame(y)
   block <- test_block_key(groups, spec)
@@ -1022,7 +1023,8 @@ test_finish_letters <- function(groups, comparisons, y, spec, nudge) {
   }
   groups$shown <- !is.na(groups$letters) & is.finite(groups$y_top)
   groups$label <- ifelse(groups$shown, groups$letters, "")
-  groups$y <- groups$y_top + frame$range * nudge
+  top <- if (spec$align_top) frame$max else groups$y_top
+  groups$y <- top + frame$range * nudge
   groups
 }
 

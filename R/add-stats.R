@@ -465,6 +465,10 @@ add_test_brackets <- function(
 #' @param fontsize Font size of the letters in points.
 #' @param nudge Distance between the highest value of a group and its
 #'  letters, as a fraction of the data range.
+#' @param align_top Whether to align all letters of a panel at the height of
+#'  the topmost one, instead of placing them right above each group. In
+#'  horizontal plots, the letters are aligned on the right. Defaults to
+#'  `FALSE`.
 #' @param vjust Vertical justification of the letters.
 #' @param padding_top Extra padding above the data points to accommodate the
 #'  letters. In horizontal plots, the padding is added to the right of the
@@ -514,6 +518,12 @@ add_test_brackets <- function(
 #'   add_data_points() |>
 #'   add_test_letters(method = "tukey_hsd")
 #'
+#' # Align letters at the top
+#' study |>
+#'   tidyplot(x = treatment, y = score, color = treatment) |>
+#'   add_boxplot() |>
+#'   add_test_letters(align_top = TRUE)
+#'
 #' # Dunn's test with Holm adjustment
 #' study |>
 #'   tidyplot(x = treatment, y = score, color = treatment) |>
@@ -537,6 +547,7 @@ add_test_letters <- function(
   method_args = list(),
   fontsize = 7,
   nudge = 0.05,
+  align_top = FALSE,
   vjust = 0,
   padding_top = 0.1,
   color = plot$tidyplot$ink,
@@ -552,11 +563,15 @@ add_test_letters <- function(
   p_adjust_by <- rlang::arg_match(p_adjust_by, c("panel", "group"))
   check_test_settings(method, paired = FALSE, p_adjust_method)
   check_test_fraction(alpha, "alpha")
+  if (!rlang::is_bool(align_top)) {
+    cli::cli_abort("{.arg align_top} must be `TRUE` or `FALSE`.")
+  }
   grouping <- test_grouping(plot, flipped)
 
   spec <- list(
     display = "letters",
     alpha = alpha,
+    align_top = align_top,
     method = method,
     method_args = method_args,
     paired = FALSE,

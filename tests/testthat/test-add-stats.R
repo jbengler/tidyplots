@@ -214,6 +214,11 @@ test_that("compact letters work", {
     add_test_letters(method = "t_test") |>
     vdiffr::expect_doppelganger("add grouped test letters", fig = _)
   study |>
+    tidyplot(x = treatment, y = score, color = treatment) |>
+    add_boxplot() |>
+    add_test_letters(align_top = TRUE) |>
+    vdiffr::expect_doppelganger("add test letters align top", fig = _)
+  study |>
     tidyplot(x = score, y = treatment, color = treatment) |>
     add_boxplot() |>
     add_test_letters(method = "dunn_test", p_adjust_method = "holm") |>

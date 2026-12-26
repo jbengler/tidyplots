@@ -113,6 +113,8 @@ test_that("unknown arguments give a warning, known ones are used", {
 test_that("arguments of add_test_letters() are checked", {
   p <- study |> tidyplot(x = treatment, y = score)
   expect_error(add_test_letters(p, alpha = 1), "alpha")
+  expect_error(add_test_letters(p, align_top = "yes"), "align_top")
+  expect_error(add_test_letters(p, align_top = NA), "align_top")
   expect_error(add_test_letters(p, alpha = c(0.01, 0.05)), "alpha")
   expect_error(add_test_letters(p, p_adjust_method = "holm"), "already adjusted")
   expect_error(add_test_letters(p, method = "sign_test"), "add_test_pvalue_manual")
