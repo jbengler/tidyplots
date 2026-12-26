@@ -1,3 +1,19 @@
+test_that("groups keep their named colors when color levels are renamed", {
+  colors <- c(A = "#FF0000", AB = "#0000FF", "C (+)" = "#00FF00")
+  p <- data.frame(g = names(colors), value = 1:3) |>
+    tidyplot(x = g, y = value, color = g) |>
+    add_data_points() |>
+    adjust_colors(colors)
+  drawn <- function(p) ggplot2::ggplot_build(p)$data[[1]]$colour
+  expect_equal(drawn(p |> rename_color_levels(c(A = "X"))), unname(colors))
+  # two groups swap their names
+  swapped <- p |> rename_color_levels(c(A = "AB", AB = "A"))
+  expect_equal(drawn(swapped), unname(colors))
+  # characters with a meaning in regular expressions
+  special <- p |> rename_color_levels(c("C (+)" = "C"))
+  expect_equal(drawn(special), unname(colors))
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
