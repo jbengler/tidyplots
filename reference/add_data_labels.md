@@ -81,7 +81,10 @@ add_data_labels_repel(
 
   Amount of random noise to be added to the horizontal position of the
   of the data points. This can be useful to deal with overplotting.
-  Typical values range between `0` and `1`.
+  Typical values range between `0` and `1`. Without a discrete axis,
+  [`add_data_points_jitter()`](https://jbengler.github.io/tidyplots/reference/add_data_points.md)
+  moves the points only if `jitter_width` or `jitter_height` is given,
+  because this changes the position of the data.
 
 - jitter_height:
 

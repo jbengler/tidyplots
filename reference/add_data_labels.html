@@ -115,7 +115,10 @@ continuous axes.</p></dd>
 <dt id="arg-jitter-width">jitter_width<a class="anchor" aria-label="anchor" href="#arg-jitter-width"></a></dt>
 <dd><p>Amount of random noise to be added to the
 horizontal position of the of the data points. This can be useful to deal
-with overplotting. Typical values range between <code>0</code> and <code>1</code>.</p></dd>
+with overplotting. Typical values range between <code>0</code> and <code>1</code>.
+Without a discrete axis, <code><a href="add_data_points.html">add_data_points_jitter()</a></code> moves the points only
+if <code>jitter_width</code> or <code>jitter_height</code> is given, because this changes the
+position of the data.</p></dd>
 
 
 <dt id="arg-jitter-height">jitter_height<a class="anchor" aria-label="anchor" href="#arg-jitter-height"></a></dt>
