@@ -81,7 +81,10 @@ line, unless you set \code{linewidth}.}
 
 \item{jitter_width}{Amount of random noise to be added to the
 horizontal position of the of the data points. This can be useful to deal
-with overplotting. Typical values range between \code{0} and \code{1}.}
+with overplotting. Typical values range between \code{0} and \code{1}.
+Without a discrete axis, \code{add_data_points_jitter()} moves the points only
+if \code{jitter_width} or \code{jitter_height} is given, because this changes the
+position of the data.}
 
 \item{jitter_height}{Amount of random noise to be added to the
 vertical position of the of the data points. This can be useful to deal

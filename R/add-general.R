@@ -68,6 +68,9 @@
 #' @param jitter_width Amount of random noise to be added to the
 #'  horizontal position of the of the data points. This can be useful to deal
 #'  with overplotting. Typical values range between `0` and `1`.
+#'  Without a discrete axis, `add_data_points_jitter()` moves the points only
+#'  if `jitter_width` or `jitter_height` is given, because this changes the
+#'  position of the data.
 #' @param jitter_height Amount of random noise to be added to the
 #'  vertical position of the of the data points. This can be useful to deal
 #'  with overplotting. Typical values range between `0` and `1`.
