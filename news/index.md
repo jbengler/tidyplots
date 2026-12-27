@@ -169,6 +169,11 @@ new. Their arguments may still change.
   guessed from function names and often fell back to the median.
 - tidyplots functions can now be called via
   [`do.call()`](https://rdrr.io/r/base/do.call.html).
+- [`add_line()`](https://jbengler.github.io/tidyplots/reference/add_line.md)
+  now connects the points along the discrete axis in horizontal plots,
+  as
+  [`add_area()`](https://jbengler.github.io/tidyplots/reference/add_line.md)
+  does. Before, they were connected in the order of their values.
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   now also works without
   [`library(tidyplots)`](https://github.com/jbengler/tidyplots), e.g. as
