@@ -71,6 +71,8 @@ test_that("axis titles persist, and the last title is shown", {
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
+# Snapshots are not compared on CRAN
+testthat::skip_on_cran()
 
 test_that("adjust_color works", {
   p <-

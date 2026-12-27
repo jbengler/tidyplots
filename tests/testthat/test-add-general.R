@@ -67,6 +67,8 @@ test_that("bar and area baseline padding handles negative values", {
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
+# Snapshots are not compared on CRAN
+testthat::skip_on_cran()
 
 test_that("ungrouped plots work", {
   study |>

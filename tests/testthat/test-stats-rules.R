@@ -6,6 +6,9 @@
 # position of a group is taken from the mean dash drawn for it, which is
 # identified by its value.
 
+# These tests are slow, and run locally and on GitHub
+testthat::skip_on_cran()
+
 # Layouts ----------------------------------------------------------------------
 
 # Four x groups, three color groups, and two panels. Some groups are missing:

@@ -181,6 +181,7 @@ test_that("normalize_y() works with any column names", {
 
 test_that("normalize_y() plots", {
   testthat::skip_on_ci()
+  testthat::skip_on_cran()
   study |>
     tidyplot(x = treatment, y = score, color = treatment) |>
     add_mean_bar(alpha = 0.4) |>

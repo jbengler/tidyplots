@@ -12,6 +12,8 @@ test_that("z scores ignore missing values", {
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
+# Snapshots are not compared on CRAN
+testthat::skip_on_cran()
 
 test_that("add_heatmap works", {
   gene_expression |>

@@ -168,23 +168,23 @@ study |>
 
 ## Documentation
 
-- [Package index](https://jbengler.github.io/tidyplots/reference/)  
+- [Package index](https://jbengler.github.io/tidyplots/reference/)\
   Overview of all tidyplots functions
 
 - [Get
-  started](https://jbengler.github.io/tidyplots/articles/tidyplots.html)  
+  started](https://jbengler.github.io/tidyplots/articles/tidyplots.html)\
   Getting started guide
 
 - [Visualizing
-  data](https://jbengler.github.io/tidyplots/articles/Visualizing-data.html)  
+  data](https://jbengler.github.io/tidyplots/articles/Visualizing-data.html)\
   Article with examples for common data visualizations
 
 - [Advanced
-  plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html)  
+  plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html)\
   Article about advanced plotting techniques and workflows
 
 - [Color
-  schemes](https://jbengler.github.io/tidyplots/articles/Color-schemes.html)  
+  schemes](https://jbengler.github.io/tidyplots/articles/Color-schemes.html)\
   Article about the use of color schemes
 
 ## Acknowledgements

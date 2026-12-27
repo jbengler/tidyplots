@@ -67,6 +67,8 @@ test_that("check_input works", {
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }
+# Snapshots are not compared on CRAN
+testthat::skip_on_cran()
 
 test_that("*_rows() functions work", {
   animals |>

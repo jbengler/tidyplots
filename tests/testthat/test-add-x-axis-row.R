@@ -9,6 +9,7 @@ row_values <- function(plot, i = 1) {
 }
 
 test_that("rows below the x axis work", {
+  testthat::skip_on_cran()
   both <- bars |>
     add_x_axis_row(stimulation, title = "Stimulation") |>
     add_x_axis_row(amount, title = "Dose (mg)")
