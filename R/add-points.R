@@ -94,6 +94,16 @@ add_data_points_jitter <- function(
   ...
 ) {
   plot <- check_tidyplot(plot)
+  # Without a discrete axis, both positions are data. Do not move the points by
+  # default, as the change of the values is easy to miss.
+  if (
+    missing(jitter_width) &&
+      !is_discrete(plot, "x") &&
+      !is_discrete(plot, "y") &&
+      (dodge_width %||% plot$tidyplot$dodge_width) == 0
+  ) {
+    jitter_width <- 0
+  }
   f_points(
     plot = plot,
     data = data,
