@@ -255,8 +255,7 @@ ff_areastack <- function(.position_fun) {
           )
         mapping$y <- ggplot2::aes(y = count)$y
         plot <- plot |>
-          remove_padding(force_continuous = TRUE) |>
-          adjust_y_axis(title = "count") +
+          remove_padding(force_continuous = TRUE) +
           rlang::inject(ggplot2::geom_area(
             mapping = mapping,
             position = .position_fun(reverse = reverse),
@@ -295,8 +294,7 @@ ff_areastack <- function(.position_fun) {
           )
         mapping$x <- ggplot2::aes(x = count)$x
         plot <- plot |>
-          remove_padding(force_continuous = TRUE) |>
-          adjust_x_axis(title = "count") +
+          remove_padding(force_continuous = TRUE) +
           rlang::inject(ggplot2::geom_area(
             mapping = mapping,
             position = .position_fun(reverse = reverse),

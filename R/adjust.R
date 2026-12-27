@@ -19,10 +19,29 @@ ff_adjust_axis <- function(axis) {
       plot$tidyplot[[transform_field]] <- transform
     }
     transform <- plot$tidyplot[[transform_field]] %||% "identity"
-    # Parse title
+    # Set the title as a label, so that it persists when the scale is replaced
     if (!is_waiver(title)) {
-      title <- tidyplot_parser(as.character(title))
+      labs_args <- stats::setNames(
+        list(tidyplot_parser(as.character(title))),
+        axis
+      )
+      plot <- plot + do.call(ggplot2::labs, labs_args)
+      title <- ggplot2::waiver()
     }
+    # Keep the current breaks and number format unless new ones are given.
+    # The breaks are stored in a list, because `breaks = NULL` removes them.
+    breaks_field <- paste0("breaks_", axis)
+    if (!missing(breaks)) {
+      plot$tidyplot[[breaks_field]] <- list(breaks)
+    }
+    if (!is.null(plot$tidyplot[[breaks_field]])) {
+      breaks <- plot$tidyplot[[breaks_field]][[1]]
+    }
+    cut_field <- paste0("cut_short_scale_", axis)
+    if (!missing(cut_short_scale)) {
+      plot$tidyplot[[cut_field]] <- cut_short_scale
+    }
+    cut_short_scale <- plot$tidyplot[[cut_field]] %||% FALSE
 
     # Rotate labels
     if (rotate_labels == TRUE) {
