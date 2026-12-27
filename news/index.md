@@ -189,6 +189,11 @@ new. Their arguments may still change.
   no longer moves the legend back to the right or shows a removed legend
   again ([@M-Colley](https://github.com/M-Colley),
   [\#184](https://github.com/jbengler/tidyplots/issues/184)).
+- [`add_data_points_jitter()`](https://jbengler.github.io/tidyplots/reference/add_data_points.md)
+  no longer ignores `jitter_width` and `jitter_height` when
+  `dodge_width` is `0`. On two continuous axes, points are only jittered
+  if one of the two is given ([@M-Colley](https://github.com/M-Colley),
+  [\#185](https://github.com/jbengler/tidyplots/issues/185)).
 - tidyplots functions can now be called via
   [`do.call()`](https://rdrr.io/r/base/do.call.html).
 - [`add_line()`](https://jbengler.github.io/tidyplots/reference/add_line.md)
