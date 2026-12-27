@@ -103,13 +103,20 @@
 <li>
 <code><a href="../reference/adjust_legend_title.html">adjust_legend_title()</a></code> now works across all mapped aesthetics (<a href="https://github.com/jbengler/tidyplots/issues/163" class="external-link">#163</a>).</li>
 <li>Axis transformations set via <code><a href="../reference/adjust_x_axis.html">adjust_x_axis()</a></code> and <code><a href="../reference/adjust_x_axis.html">adjust_y_axis()</a></code> now persist when layers are added or axes are adjusted again.</li>
+<li>Axis titles, <code>breaks</code>, and <code>cut_short_scale</code> set via <code><a href="../reference/adjust_x_axis.html">adjust_x_axis()</a></code> and <code><a href="../reference/adjust_x_axis.html">adjust_y_axis()</a></code> now persist in the same way. Before, layers added later could reset the breaks but keep the <code>labels</code>, which were then shown at the wrong values (<a href="https://github.com/M-Colley" class="external-link">@M-Colley</a>, <a href="https://github.com/jbengler/tidyplots/issues/181" class="external-link">#181</a>).</li>
 <li>
 <code><a href="../reference/save_plot.html">save_plot()</a></code> no longer opens a stray graphics device (or writes <code>Rplots.pdf</code>) when measuring the plot size.</li>
 <li>
 <code><a href="../reference/sort_x_axis_levels.html">sort_x_axis_levels()</a></code> and friends now sort by the statistic of the most recent summary layer, e.g. by mean after <code><a href="../reference/add_sem_errorbar.html">add_sem_errorbar()</a></code> and by sum for stacked bars and areas. Before, the statistic was guessed from function names and often fell back to the median.</li>
+<li>
+<code><a href="../reference/add_heatmap.html">add_heatmap()</a></code> with <code>scale = "row"</code> or <code>scale = "column"</code> now ignores missing values. Before, a single missing value removed the colors of the whole row or column (<a href="https://github.com/M-Colley" class="external-link">@M-Colley</a>, <a href="https://github.com/jbengler/tidyplots/issues/182" class="external-link">#182</a>).</li>
+<li>
+<code><a href="../reference/rename_x_axis_levels.html">rename_color_levels()</a></code> and friends now keep the named colors of all groups. Before, renaming <code>"A"</code> also affected the color of <code>"AB"</code> (<a href="https://github.com/M-Colley" class="external-link">@M-Colley</a>, <a href="https://github.com/jbengler/tidyplots/issues/183" class="external-link">#183</a>).</li>
+<li>
+<code><a href="../reference/adjust_legend_title.html">adjust_legend_title()</a></code> no longer moves the legend back to the right or shows a removed legend again (<a href="https://github.com/M-Colley" class="external-link">@M-Colley</a>, <a href="https://github.com/jbengler/tidyplots/issues/184" class="external-link">#184</a>).</li>
 <li>tidyplots functions can now be called via <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code>.</li>
 <li>
-<code><a href="../reference/add_line.html">add_line()</a></code> now connects the points along the discrete axis in horizontal plots, as <code><a href="../reference/add_line.html">add_area()</a></code> does. Before, they were connected in the order of their values.</li>
+<code><a href="../reference/add_line.html">add_line()</a></code> now connects the points along the discrete axis in horizontal plots, as <code><a href="../reference/add_line.html">add_area()</a></code> does. Before, they were connected in the order of their values (<a href="https://github.com/M-Colley" class="external-link">@M-Colley</a>, <a href="https://github.com/jbengler/tidyplots/issues/186" class="external-link">#186</a>).</li>
 <li>
 <code><a href="../reference/add_test_pvalue.html">add_test_pvalue()</a></code> now also works without <code><a href="https://github.com/jbengler/tidyplots" class="external-link">library(tidyplots)</a></code>, e.g. as <code><a href="../reference/add_test_pvalue.html">tidyplots::add_test_pvalue()</a></code> (<a href="https://github.com/jbengler/tidyplots/issues/160" class="external-link">#160</a>).</li>
 </ul></div>

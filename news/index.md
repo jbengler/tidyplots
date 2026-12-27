@@ -158,6 +158,14 @@ new. Their arguments may still change.
   and
   [`adjust_y_axis()`](https://jbengler.github.io/tidyplots/reference/adjust_x_axis.md)
   now persist when layers are added or axes are adjusted again.
+- Axis titles, `breaks`, and `cut_short_scale` set via
+  [`adjust_x_axis()`](https://jbengler.github.io/tidyplots/reference/adjust_x_axis.md)
+  and
+  [`adjust_y_axis()`](https://jbengler.github.io/tidyplots/reference/adjust_x_axis.md)
+  now persist in the same way. Before, layers added later could reset
+  the breaks but keep the `labels`, which were then shown at the wrong
+  values ([@M-Colley](https://github.com/M-Colley),
+  [\#181](https://github.com/jbengler/tidyplots/issues/181)).
 - [`save_plot()`](https://jbengler.github.io/tidyplots/reference/save_plot.md)
   no longer opens a stray graphics device (or writes `Rplots.pdf`) when
   measuring the plot size.
@@ -167,13 +175,29 @@ new. Their arguments may still change.
   [`add_sem_errorbar()`](https://jbengler.github.io/tidyplots/reference/add_sem_errorbar.md)
   and by sum for stacked bars and areas. Before, the statistic was
   guessed from function names and often fell back to the median.
+- [`add_heatmap()`](https://jbengler.github.io/tidyplots/reference/add_heatmap.md)
+  with `scale = "row"` or `scale = "column"` now ignores missing values.
+  Before, a single missing value removed the colors of the whole row or
+  column ([@M-Colley](https://github.com/M-Colley),
+  [\#182](https://github.com/jbengler/tidyplots/issues/182)).
+- [`rename_color_levels()`](https://jbengler.github.io/tidyplots/reference/rename_x_axis_levels.md)
+  and friends now keep the named colors of all groups. Before, renaming
+  `"A"` also affected the color of `"AB"`
+  ([@M-Colley](https://github.com/M-Colley),
+  [\#183](https://github.com/jbengler/tidyplots/issues/183)).
+- [`adjust_legend_title()`](https://jbengler.github.io/tidyplots/reference/adjust_legend_title.md)
+  no longer moves the legend back to the right or shows a removed legend
+  again ([@M-Colley](https://github.com/M-Colley),
+  [\#184](https://github.com/jbengler/tidyplots/issues/184)).
 - tidyplots functions can now be called via
   [`do.call()`](https://rdrr.io/r/base/do.call.html).
 - [`add_line()`](https://jbengler.github.io/tidyplots/reference/add_line.md)
   now connects the points along the discrete axis in horizontal plots,
   as
   [`add_area()`](https://jbengler.github.io/tidyplots/reference/add_line.md)
-  does. Before, they were connected in the order of their values.
+  does. Before, they were connected in the order of their values
+  ([@M-Colley](https://github.com/M-Colley),
+  [\#186](https://github.com/jbengler/tidyplots/issues/186)).
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   now also works without
   [`library(tidyplots)`](https://github.com/jbengler/tidyplots), e.g. as
