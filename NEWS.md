@@ -60,6 +60,7 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 * `add_heatmap()` with `scale = "row"` or `scale = "column"` now ignores missing values. Before, a single missing value removed the colors of the whole row or column (@M-Colley, #182).
 * `rename_color_levels()` and friends now keep the named colors of all groups. Before, renaming `"A"` also affected the color of `"AB"` (@M-Colley, #183).
 * `adjust_legend_title()` no longer moves the legend back to the right or shows a removed legend again (@M-Colley, #184).
+* `add_data_points_jitter()` no longer ignores `jitter_width` and `jitter_height` when `dodge_width` is `0`. On two continuous axes, points are only jittered if one of the two is given (@M-Colley, #185).
 * tidyplots functions can now be called via `do.call()`.
 * `add_line()` now connects the points along the discrete axis in horizontal plots, as `add_area()` does. Before, they were connected in the order of their values (@M-Colley, #186).
 * `add_test_pvalue()` now also works without `library(tidyplots)`, e.g. as `tidyplots::add_test_pvalue()` (#160).
