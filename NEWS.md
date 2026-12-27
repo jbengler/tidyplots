@@ -54,10 +54,14 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 * Color saturation now persists across multiple `adjust_colors()` calls (#171).
 * `adjust_legend_title()` now works across all mapped aesthetics (#163).
 * Axis transformations set via `adjust_x_axis()` and `adjust_y_axis()` now persist when layers are added or axes are adjusted again.
+* Axis titles, `breaks`, and `cut_short_scale` set via `adjust_x_axis()` and `adjust_y_axis()` now persist in the same way. Before, layers added later could reset the breaks but keep the `labels`, which were then shown at the wrong values (@M-Colley, #181).
 * `save_plot()` no longer opens a stray graphics device (or writes `Rplots.pdf`) when measuring the plot size.
 * `sort_x_axis_levels()` and friends now sort by the statistic of the most recent summary layer, e.g. by mean after `add_sem_errorbar()` and by sum for stacked bars and areas. Before, the statistic was guessed from function names and often fell back to the median.
+* `add_heatmap()` with `scale = "row"` or `scale = "column"` now ignores missing values. Before, a single missing value removed the colors of the whole row or column (@M-Colley, #182).
+* `rename_color_levels()` and friends now keep the named colors of all groups. Before, renaming `"A"` also affected the color of `"AB"` (@M-Colley, #183).
+* `adjust_legend_title()` no longer moves the legend back to the right or shows a removed legend again (@M-Colley, #184).
 * tidyplots functions can now be called via `do.call()`.
-* `add_line()` now connects the points along the discrete axis in horizontal plots, as `add_area()` does. Before, they were connected in the order of their values.
+* `add_line()` now connects the points along the discrete axis in horizontal plots, as `add_area()` does. Before, they were connected in the order of their values (@M-Colley, #186).
 * `add_test_pvalue()` now also works without `library(tidyplots)`, e.g. as `tidyplots::add_test_pvalue()` (#160).
 
 # tidyplots 0.4.0
