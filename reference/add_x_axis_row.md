@@ -50,6 +50,13 @@ A `tidyplot` object.
 - `add_x_axis_row()` requires a discrete x axis and does not support
   [`flip_plot()`](https://jbengler.github.io/tidyplots/reference/flip_plot.md).
 
+- The title and the text in the row support [plotmath
+  expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath)
+  to include special characters. Put them between two `$`, alone or
+  within plain text, e.g. `"TNF$alpha$ level"`. See examples and
+  [Advanced
+  plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
+
 ## Examples
 
 ``` r
@@ -80,5 +87,13 @@ study |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
   add_x_axis_row(stimulation, title = "Stimulation")
+
+
+# Title with a plotmath expression
+study |>
+  dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
+  tidyplot(x = treatment, y = score) |>
+  add_mean_bar() |>
+  add_x_axis_row(stimulation, title = "TNF$alpha$")
 
 ```

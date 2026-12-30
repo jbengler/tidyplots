@@ -669,9 +669,9 @@ purpose, tidyplots supports *plotmath expressions*.
 Besides finding out how to use the [plotmath expression
 syntax](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath),
 please note that in tidyplots all plotmath expressions need to start and
-end with a `$` character. Moreover, you can not mix plotmath with plain
-text in one string, instead the entire string needs to be a valid
-plotmath expression that includes the plain text.
+end with a `$` character. You can use them within plain text, as in
+`"TNF$alpha$ level"`. Everything outside the `$` characters is shown as
+it is.
 
 ``` r
 
@@ -680,12 +680,25 @@ study |>
   add_data_points() |> 
   add_mean_bar(alpha = 0.4) |> 
   add_sem_errorbar() |> 
-  adjust_title("$H[2]*O$") |> 
+  adjust_title("Response to TNF$alpha$ in $H[2]*O$") |> 
   adjust_x_axis_title("$E==m*c^{2}$") |> 
-  adjust_y_axis_title("$TNF*alpha~level$")
+  adjust_y_axis_title("$CD4^'+'$ T cells per $mm^2$")
 ```
 
 ![](Advanced-plotting_files/figure-html/unnamed-chunk-38-1.png)
+
+This works in titles, captions, annotations, and the rows of
+[`add_x_axis_row()`](https://jbengler.github.io/tidyplots/reference/add_x_axis_row.md).
+It also works in the names of groups, which are shown on axes, in
+legends, and as titles of subplots.
+
+A few things to keep in mind:
+
+- Superscript and subscript need something in front of them within the
+  expression, as in `$mm^2$` or `$CD4^'+'$`.
+- Dollar signs as in `"$5 to $10"` are shown as they are. If a dollar
+  sign is mistaken for an expression, write `"\\$"` instead.
+- Text with a plotmath expression can not contain line breaks.
 
 ## ggplot2 compatibiliy
 

@@ -107,6 +107,15 @@ new. Their arguments may still change.
   [`add_x_axis_row()`](https://jbengler.github.io/tidyplots/reference/add_x_axis_row.md)
   adds rows with additional information below the x axis, such as `+`
   and `-` for a treatment, or its dose.
+- Plotmath expressions can now be used within plain text,
+  e.g. `"TNF$alpha$ level"`. Before, the whole text had to be one
+  expression, e.g. `"$TNF*alpha~level$"`, which still works. Dollar
+  signs as in `"$5 to $10"` stay as they are, and `"\\$"` is always a
+  plain dollar sign.
+- The titles of the subplots in
+  [`split_plot()`](https://jbengler.github.io/tidyplots/reference/split_plot.md)
+  now support plotmath expressions, as axes and legends do. Before, the
+  text was shown with the `$` signs.
 - New
   [`remove_clipping()`](https://jbengler.github.io/tidyplots/reference/remove_clipping.md)
   for disabling plot area clipping.
@@ -194,6 +203,9 @@ new. Their arguments may still change.
   `dodge_width` is `0`. On two continuous axes, points are only jittered
   if one of the two is given ([@M-Colley](https://github.com/M-Colley),
   [\#185](https://github.com/jbengler/tidyplots/issues/185)).
+- Plotmath expressions no longer cause an error if another label is
+  missing. Text with several expressions, e.g. `"$a;b$"`, now gives an
+  error instead of showing only the first one.
 - tidyplots functions can now be called via
   [`do.call()`](https://rdrr.io/r/base/do.call.html).
 - [`add_line()`](https://jbengler.github.io/tidyplots/reference/add_line.md)

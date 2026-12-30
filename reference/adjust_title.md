@@ -100,7 +100,9 @@ Adjust the plot title, axis titles and caption
 
 - All functions support [plotmath
   expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath)
-  to include special characters. See examples and [Advanced
+  to include special characters. Put them between two `$`, alone or
+  within plain text, e.g. `"TNF$alpha$ level"`. See examples and
+  [Advanced
   plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 
 ## Examples
@@ -133,10 +135,10 @@ study |>
   add_data_points() |>
   add_mean_bar(alpha = 0.4) |>
   add_sem_errorbar() |>
-  adjust_title("$H[2]*O$") |>
-  adjust_x_axis_title("$H[2]*O$") |>
-  adjust_y_axis_title("$H[2]*O$") |>
+  adjust_title("Response to TNF$alpha$") |>
+  adjust_x_axis_title("Treatment in $H[2]*O$") |>
+  adjust_y_axis_title("Cells per $mm^2$") |>
   adjust_legend_title("$H[2]*O$") |>
-  adjust_caption("$H[2]*O$")
+  adjust_caption("$CD4^'+'$ T cells")
 
 ```

@@ -160,6 +160,7 @@ You can create your own transformation with <code><a href="https://scales.r-lib.
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p>The <code>title</code> argument of <code>adjust_x_axis()</code> and <code>adjust_y_axis()</code> supports <a href="https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath" class="external-link">plotmath expressions</a> to include special characters.
+Put them between two <code>$</code>, alone or within plain text, e.g. <code>"TNF$alpha$ level"</code>.
 See examples and <a href="https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters">Advanced plotting</a>.</p></li>
 <li><p><code>limits</code> zoom into the plot, like <code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">ggplot2::coord_cartesian()</a></code>. Data points
 outside the limits are cut off at the edge of the plot, but they are not removed
@@ -187,7 +188,7 @@ statistical tests, still use all data points.</p></li>
 <span class="r-in"><span><span class="va">animals</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">weight</span>, y <span class="op">=</span> <span class="va">size</span>, color <span class="op">=</span> <span class="va">family</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_data_points.html">add_data_points</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">adjust_x_axis</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"$H[2]*O$"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">adjust_x_axis</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Uptake of $H[2]*O$ (ml)"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">adjust_y_axis</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"$E==m*c^{2}$"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="adjust_x_axis-3.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
