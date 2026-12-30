@@ -30,7 +30,6 @@ add_data_points_jitter(
   preserve = "total",
   rasterize = FALSE,
   rasterize_dpi = 300,
-  seed = 42,
   ...
 )
 
@@ -77,7 +76,7 @@ add_data_points_beeswarm(
   An `integer` between `0` and `24`, representing the shape of the plot
   symbol.
 
-  ![](figures/shapes.png)
+  ![](figures/unnamed-chunk-1-1.png)
 
 - size:
 
@@ -120,20 +119,13 @@ add_data_points_beeswarm(
 
   Amount of random noise to be added to the horizontal position of the
   of the data points. This can be useful to deal with overplotting.
-  Typical values range between `0` and `1`. Without a discrete axis,
-  `add_data_points_jitter()` moves the points only if `jitter_width` or
-  `jitter_height` is given, because this changes the position of the
-  data.
+  Typical values range between `0` and `1`.
 
 - jitter_height:
 
   Amount of random noise to be added to the vertical position of the of
   the data points. This can be useful to deal with overplotting. Typical
   values range between `0` and `1`.
-
-- seed:
-
-  Random seed controlling point and label jitter.
 
 - cex:
 

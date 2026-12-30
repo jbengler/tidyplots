@@ -51,7 +51,7 @@ Common arguments
   An `integer` between `0` and `24`, representing the shape of the plot
   symbol.
 
-  ![](figures/shapes.png)
+  ![](figures/unnamed-chunk-1-1.png)
 
 - size:
 
@@ -65,8 +65,8 @@ Common arguments
 
 - linewidth:
 
-  Thickness of the line. A value of `1` is about 2.1 points (pt), `0.25`
-  is about 0.5 pt. Typical values range between `0.25` and `1`.
+  Thickness of the line in points (pt). Typical values range between
+  `0.25` and `1`.
 
 - ...:
 
@@ -84,22 +84,6 @@ Common arguments
 - fill:
 
   A hex color for the fill color. For example, `"#FFFFFF"` for white.
-
-- radius:
-
-  Radius of the rounded corners at the outer end of the bars in mm, e.g.
-  `1`. Defaults to `0`, no rounding. It is limited to half of the bar
-  width and to the bar length. Large values make short bars harder to
-  compare.
-
-- gradient_alpha:
-
-  Opacity of a color gradient that gets more transparent towards the
-  axis. One `number` between `0` and `1` for the opacity at the highest
-  value, e.g. `0.5`. A second number sets the opacity at the axis, e.g.
-  `c(0.5, 0.1)`. Defaults to `NULL`, no gradient. Areas with a gradient
-  have a line at the top with a `linewidth` of `0.25`. Areas without a
-  gradient have no line, unless you set `linewidth`.
 
 - saturation:
 
@@ -131,10 +115,6 @@ Common arguments
 
   Font size in points. Defaults to `7`.
 
-- seed:
-
-  Random seed controlling point and label jitter.
-
 - replace_na:
 
   Whether to replace `count = NA` with `count = 0`.
@@ -147,10 +127,7 @@ Common arguments
 
   Amount of random noise to be added to the horizontal position of the
   of the data points. This can be useful to deal with overplotting.
-  Typical values range between `0` and `1`. Without a discrete axis,
-  [`add_data_points_jitter()`](https://jbengler.github.io/tidyplots/reference/add_data_points.md)
-  moves the points only if `jitter_width` or `jitter_height` is given,
-  because this changes the position of the data.
+  Typical values range between `0` and `1`.
 
 - jitter_height:
 

@@ -8,12 +8,11 @@ Control the settings for formatting tidyplots globally.
 tidyplots_options(
   width = NULL,
   height = NULL,
-  units = NULL,
+  unit = NULL,
   dodge_width = NULL,
   my_style = NULL,
   paper = NULL,
-  ink = NULL,
-  unit = lifecycle::deprecated()
+  ink = NULL
 )
 ```
 
@@ -25,11 +24,10 @@ tidyplots_options(
   setting from the tidyplots options, which defaults to `50`. `NA`
   results in taking all available space (ggplot2 default).
 
-- units:
+- unit:
 
-  Units of the plot area width and height. The default (`NULL`)
-  retrieves the setting from the tidyplots options, which defaults to
-  `"mm"`.
+  Unit of the plot area width and height. The default (`NULL`) retrieves
+  the setting from the tidyplots options, which defaults to `"mm"`.
 
 - dodge_width:
 
@@ -54,10 +52,6 @@ tidyplots_options(
   Foreground color. The default (`NULL`) retrieves the setting from the
   tidyplots options, which defaults to `"#000000"`.
 
-- unit:
-
-  Deprecated. Use `units` instead.
-
 ## Value
 
 The old options invisibly
@@ -65,7 +59,6 @@ The old options invisibly
 ## Examples
 
 ``` r
-
 # Define custom style
 my_style <- function(x) x |>
   adjust_colors(colors_discrete_candy) |>
@@ -75,7 +68,7 @@ my_style <- function(x) x |>
 tidyplots_options(
   width = 3,
   height = 4,
-  units = "cm",
+  unit = "cm",
   dodge_width = 1,
   my_style = my_style
   )

@@ -99,18 +99,9 @@ dispersion and more.
 
 ### Statistical testing
 
-- [`add_test_letters()`](https://jbengler.github.io/tidyplots/reference/add_test_letters.md)
-  **\[experimental\]** : Add compact letters
-- [`add_test_omnibus()`](https://jbengler.github.io/tidyplots/reference/add_test_omnibus.md)
-  **\[experimental\]** : Add omnibus test
 - [`add_test_pvalue()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
   [`add_test_asterisks()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue.md)
-  **\[experimental\]** : Add statistical test
-- [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  [`add_test_asterisks_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md)
-  **\[experimental\]** : Add pre-computed statistics
-- [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
-  **\[experimental\]** : Get statistical results
+  : Add statistical test
 
 ### Annotation
 
@@ -126,15 +117,11 @@ dispersion and more.
   [`add_annotation_rectangle()`](https://jbengler.github.io/tidyplots/reference/add_annotation_text.md)
   [`add_annotation_line()`](https://jbengler.github.io/tidyplots/reference/add_annotation_text.md)
   : Add annotation
-- [`add_x_axis_row()`](https://jbengler.github.io/tidyplots/reference/add_x_axis_row.md)
-  : Add rows below the x axis
 
 ## Remove
 
 Remove plot components.
 
-- [`remove_clipping()`](https://jbengler.github.io/tidyplots/reference/remove_clipping.md)
-  : Remove plot area clipping
 - [`remove_legend()`](https://jbengler.github.io/tidyplots/reference/remove_legend.md)
   [`remove_legend_title()`](https://jbengler.github.io/tidyplots/reference/remove_legend.md)
   : Remove legend or legend title
@@ -200,13 +187,6 @@ Adjust plot components, properties, and data levels.
   [`reverse_y_axis_levels()`](https://jbengler.github.io/tidyplots/reference/reverse_x_axis_levels.md)
   [`reverse_color_levels()`](https://jbengler.github.io/tidyplots/reference/reverse_x_axis_levels.md)
   : Reverse axis or color levels
-
-### Normalization
-
-- [`normalize_y()`](https://jbengler.github.io/tidyplots/reference/normalize_y.md)
-  [`normalize_x()`](https://jbengler.github.io/tidyplots/reference/normalize_y.md)
-  [`normalize_color()`](https://jbengler.github.io/tidyplots/reference/normalize_y.md)
-  : Normalize x, y, or color values
 
 ## Themes
 
@@ -277,8 +257,6 @@ Output the final plot or intermediate stages to the screen or to a file.
 
 ## Helpers
 
-- [`add()`](https://jbengler.github.io/tidyplots/reference/add.md) : Add
-  ggplot2 code to a tidyplot
 - [`all_rows()`](https://jbengler.github.io/tidyplots/reference/all_rows.md)
   [`filter_rows()`](https://jbengler.github.io/tidyplots/reference/all_rows.md)
   [`max_rows()`](https://jbengler.github.io/tidyplots/reference/all_rows.md)
@@ -287,6 +265,8 @@ Output the final plot or intermediate stages to the screen or to a file.
   [`last_rows()`](https://jbengler.github.io/tidyplots/reference/all_rows.md)
   [`sample_rows()`](https://jbengler.github.io/tidyplots/reference/all_rows.md)
   : Subset data rows
+- [`add()`](https://jbengler.github.io/tidyplots/reference/add.md) : Add
+  ggplot2 code to a tidyplot
 - [`flip_plot()`](https://jbengler.github.io/tidyplots/reference/flip_plot.md)
   **\[superseded\]** : Flip x and y-axis
 - [`format_p_value()`](https://jbengler.github.io/tidyplots/reference/format_p_value.md)

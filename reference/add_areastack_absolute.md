@@ -33,8 +33,8 @@ add_areastack_relative(
 
 - linewidth:
 
-  Thickness of the line. A value of `1` is about 2.1 points (pt), `0.25`
-  is about 0.5 pt. Typical values range between `0.25` and `1`.
+  Thickness of the line in points (pt). Typical values range between
+  `0.25` and `1`.
 
 - alpha:
 

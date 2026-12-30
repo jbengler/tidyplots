@@ -13,7 +13,7 @@ adjust_x_axis(
   limits = NULL,
   padding = c(NA, NA),
   rotate_labels = FALSE,
-  transform = NULL,
+  transform = "identity",
   cut_short_scale = FALSE,
   force_continuous = FALSE,
   ...
@@ -27,7 +27,7 @@ adjust_y_axis(
   limits = NULL,
   padding = c(NA, NA),
   rotate_labels = FALSE,
-  transform = NULL,
+  transform = "identity",
   cut_short_scale = FALSE,
   force_continuous = FALSE,
   ...
@@ -88,8 +88,7 @@ adjust_y_axis(
 - limits:
 
   Axis limits. For example, with `limits = c(20, 90)` the axis starts at
-  20 and ends at 90. The limits zoom into the plot and do not remove
-  data points, see Details.
+  20 and ends at 90.
 
 - padding:
 
@@ -141,17 +140,8 @@ A `tidyplot` object.
 - The `title` argument of `adjust_x_axis()` and `adjust_y_axis()`
   supports [plotmath
   expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath)
-  to include special characters. Put them between two `$`, alone or
-  within plain text, e.g. `"TNF$alpha$ level"`. See examples and
-  [Advanced
+  to include special characters. See examples and [Advanced
   plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
-
-- `limits` zoom into the plot, like
-  [`ggplot2::coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html).
-  Data points outside the limits are cut off at the edge of the plot,
-  but they are not removed from the data. Summaries such as means, error
-  bars, and boxplots, as well as statistical tests, still use all data
-  points.
 
 ## Examples
 
@@ -174,7 +164,7 @@ animals |>
 animals |>
   tidyplot(x = weight, y = size, color = family) |>
   add_data_points() |>
-  adjust_x_axis(title = "Uptake of $H[2]*O$ (ml)") |>
+  adjust_x_axis(title = "$H[2]*O$") |>
   adjust_y_axis(title = "$E==m*c^{2}$")
 
 

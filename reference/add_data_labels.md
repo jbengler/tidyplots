@@ -18,7 +18,6 @@ add_data_labels(
   background_color = NULL,
   background_alpha = 0.6,
   label_position = c("below", "above", "left", "right", "center"),
-  seed = 42,
   ...
 )
 
@@ -37,7 +36,6 @@ add_data_labels_repel(
   background = FALSE,
   background_color = NULL,
   background_alpha = 0.6,
-  seed = 42,
   ...
 )
 ```
@@ -81,10 +79,7 @@ add_data_labels_repel(
 
   Amount of random noise to be added to the horizontal position of the
   of the data points. This can be useful to deal with overplotting.
-  Typical values range between `0` and `1`. Without a discrete axis,
-  [`add_data_points_jitter()`](https://jbengler.github.io/tidyplots/reference/add_data_points.md)
-  moves the points only if `jitter_width` or `jitter_height` is given,
-  because this changes the position of the data.
+  Typical values range between `0` and `1`.
 
 - jitter_height:
 
@@ -116,10 +111,6 @@ add_data_labels_repel(
 
   Position of the label in relation to the data point. Can be one of
   `c("below", "above", "left", "right", "center")`.
-
-- seed:
-
-  Random seed controlling point and label jitter.
 
 - ...:
 

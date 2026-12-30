@@ -1,19 +1,6 @@
 # Add statistical test
 
-**\[experimental\]**
-
-Add pairwise statistical comparisons with brackets and p values or
-asterisks. The tests are computed with base R when the plot is built,
-separately for each panel, so they always reflect the final plot data.
-Use
-[`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md)
-to get the full results.
-
-The statistical tests were rewritten in tidyplots 0.5.0. The results are
-verified against base R and the rstatix package, see [Validating
-statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html).
-Please [report](https://github.com/jbengler/tidyplots/issues) anything
-unexpected.
+Add statistical test
 
 ## Usage
 
@@ -22,21 +9,19 @@ add_test_pvalue(
   plot,
   padding_top = 0.15,
   method = "t_test",
-  p_adjust_method = "none",
-  ref_group = NULL,
+  p.adjust.method = "none",
+  ref.group = NULL,
   comparisons = NULL,
   paired_by = NULL,
-  accuracy = 1e-04,
-  fontsize = 7,
-  step_increase = 0.15,
+  label = "{format_p_value(p.adj, 0.0001)}",
+  label.size = 7/ggplot2::.pt,
+  step.increase = 0.15,
   vjust = -0.25,
-  bracket_nudge = 0.1,
-  linewidth = 0.3,
-  tip_length = 0.02,
-  hide_ns = FALSE,
-  p_adjust_by = "panel",
-  signif_symbols = c(`***` = 0.001, `**` = 0.01, `*` = 0.05, ns = 1),
-  method_args = list(),
+  bracket.nudge.y = 0.1,
+  hide.ns = FALSE,
+  p.adjust.by = "panel",
+  symnum.args = list(cutpoints = c(0, 0.001, 0.01, 0.05, Inf), symbols = c("***", "**",
+    "*", "ns")),
   color = plot$tidyplot$ink,
   hide_info = FALSE,
   ...
@@ -46,20 +31,19 @@ add_test_asterisks(
   plot,
   padding_top = 0.1,
   method = "t_test",
-  p_adjust_method = "none",
-  ref_group = NULL,
+  p.adjust.method = "none",
+  ref.group = NULL,
   comparisons = NULL,
   paired_by = NULL,
-  fontsize = 10,
-  step_increase = 0.2,
+  label = "p.adj.signif",
+  label.size = 10/ggplot2::.pt,
+  step.increase = 0.2,
   vjust = 0.3,
-  bracket_nudge = 0.15,
-  linewidth = 0.3,
-  tip_length = 0.02,
-  hide_ns = TRUE,
-  p_adjust_by = "panel",
-  signif_symbols = c(`***` = 0.001, `**` = 0.01, `*` = 0.05, ns = 1),
-  method_args = list(),
+  bracket.nudge.y = 0.15,
+  hide.ns = TRUE,
+  p.adjust.by = "panel",
+  symnum.args = list(cutpoints = c(0, 0.001, 0.01, 0.05, Inf), symbols = c("***", "**",
+    "*", "ns")),
   color = plot$tidyplot$ink,
   hide_info = FALSE,
   ...
@@ -76,140 +60,136 @@ add_test_asterisks(
 - padding_top:
 
   Extra padding above the data points to accommodate the statistical
-  comparisons. In horizontal plots, the padding is added to the right of
-  the data points.
+  comparisons.
 
 - method:
 
-  The test to use:
+  a character string indicating which method to be used for pairwise
+  comparisons. Default is `"t_test"`. Allowed methods include pairwise
+  comparisons methods implemented in the `rstatix` R package. These
+  methods are:
+  `"wilcox_test", "t_test", "sign_test", "dunn_test", "emmeans_test", "tukey_hsd", "games_howell_test"`.
 
-  - `"t_test"` (default): Welch's t-test, or Student's t-test with
-    `method_args = list(var.equal = TRUE)`. With `paired_by`, the paired
-    t-test. Computed with
-    [`stats::t.test()`](https://rdrr.io/r/stats/t.test.html).
+- p.adjust.method:
 
-  - `"wilcox_test"`: Wilcoxon rank-sum test (Mann-Whitney U test). With
-    `paired_by`, the Wilcoxon signed-rank test. Computed with
-    [`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html).
-    For small samples with tied values, the p value depends on the R
-    version: it is exact since R 4.6.0, and approximate before.
+  method for adjusting p values (see
+  [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html)). Has impact only
+  in a situation, where multiple pairwise tests are performed; or when
+  there are multiple grouping variables. Ignored when the specified
+  method is `"tukey_hsd"` or `"games_howell_test"` because they come
+  with internal p adjustment method. Allowed values include "holm",
+  "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". If you
+  don't want to adjust the p value (not recommended), use
+  p.adjust.method = "none".
 
-  - `"tukey_hsd"`: Tukey's HSD, the usual post-hoc test after a one-way
-    ANOVA. Uses the variance pooled over all groups, with the
-    Tukey-Kramer correction for unequal group sizes, as
-    [`stats::TukeyHSD()`](https://rdrr.io/r/stats/TukeyHSD.html).
+- ref.group:
 
-  - `"games_howell"`: Games-Howell test, like Tukey's HSD but without
-    assuming equal variances. The usual post-hoc test after a Welch
-    ANOVA.
+  a character string or a numeric value specifying the reference group.
+  If specified, for a given grouping variable, each of the group levels
+  will be compared to the reference group (i.e. control group).
 
-  - `"dunn_test"`: Dunn's test, the usual post-hoc test after a
-    Kruskal-Wallis test. Uses the ranks over all groups, corrected for
-    ties. Its p values are not adjusted, see `p_adjust_method`.
+  `ref.group` can be also `"all"`. In this case, each of the grouping
+  variable levels is compared to all (i.e. basemean).
 
-  The post-hoc tests `"tukey_hsd"`, `"games_howell"`, and `"dunn_test"`
-  use all groups that are compared together, i.e. all groups in a panel,
-  or all color groups within a group of the discrete axis, also when
-  only some comparisons are shown with `ref_group` or `comparisons`.
-  They do not support `paired_by` or `method_args`.
+  Allowed values can be:
 
-  For other tests, compute the statistics yourself and add them with
-  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md).
+  - **numeric value**: specifying the rank of the reference group. For
+    example, use `ref.group = 1` when the first group is the reference;
+    use `ref.group = 2` when the second group is the reference, and so
+    on. This works for all situations, including i) when comparisons are
+    performed between x-axis groups and ii) when comparisons are
+    performed between legend groups.
 
-- p_adjust_method:
+  - **character value**: For example, you can use `ref.group = "ctrl"`
+    instead of using the numeric rank value of the "ctrl" group.
 
-  Method for adjusting p values for multiple comparisons, see
-  [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). One of
-  `"none"` (default), `"holm"`, `"hochberg"`, `"hommel"`,
-  `"bonferroni"`, `"BH"`, `"BY"`, or `"fdr"`. The p values of
-  `"tukey_hsd"` and `"games_howell"` are already adjusted for all pairs
-  of groups compared together, so `p_adjust_method` must be `"none"` for
-  them.
-
-- ref_group:
-
-  A reference group to compare all other groups against. The name of the
-  group as shown in the plot, e.g. `ref_group = "A"`. If `NULL`
-  (default), all pairs of groups are compared.
+  - **"all"**: In this case, each of the grouping variable levels is
+    compared to all (i.e. basemean).
 
 - comparisons:
 
-  A list of length-2 vectors with the names of the groups to compare, as
-  shown in the plot, e.g. `list(c("A", "B"), c("A", "C"))`.
+  A list of length-2 vectors. The entries in the vector are 2 integers
+  that correspond to the index of the groups of interest, to be
+  compared.
 
 - paired_by:
 
-  Variable that identifies the pairs for a paired analysis, e.g. a
-  subject or batch id. Values are paired by this variable, not by their
-  order in the data.
+  Variable to be used for paired analysis.
 
-- accuracy:
+- label:
 
-  Precision of the p values shown, e.g. `0.001` for three decimal
-  places. Smaller p values are shown as `"< 0.001"`. The adjusted p
-  value is shown, which equals the p value if
-  `p_adjust_method = "none"`. For other labels, see the details.
+  character string specifying label. Can be:
 
-- fontsize:
+  - the column containing the label (e.g.: `label = "p"` or
+    `label = "p.adj"`), where `p` is the p-value. Other possible values
+    are `"p.signif", "p.adj.signif", "p.format", "p.adj.format"`.
 
-  Font size of the labels in points.
+  - an expression that can be formatted by the
+    [`glue()`](https://glue.tidyverse.org/reference/glue.html) package.
+    For example, when specifying `label = "Wilcoxon, p = \{p\}"`, the
+    expression {p} will be replaced by its value.
 
-- step_increase:
+  - a combination of plotmath expressions and glue expressions. You may
+    want some of the statistical parameter in italic; for
+    example:`label = "Wilcoxon, italic(p)= {p}"`
 
-  Distance between stacked brackets, as a fraction of the data range.
+  .
+
+- label.size:
+
+  change the size of the label text
+
+- step.increase:
+
+  numeric vector with the increase in fraction of total height for every
+  additional comparison to minimize overlap.
 
 - vjust:
 
-  Justification of the label towards or away from the bracket.
+  move the text up or down relative to the bracket.
 
-- bracket_nudge:
+- bracket.nudge.y:
 
-  Distance between the data and the first bracket, as a fraction of the
-  data range.
+  Vertical adjustment to nudge brackets by (in fraction of the total
+  height). Useful to move up or move down the bracket. If positive
+  value, brackets will be moved up; if negative value, brackets are
+  moved down.
 
-- linewidth:
+- hide.ns:
 
-  Line width of the brackets.
+  can be logical value (`TRUE` or `FALSE`) or a character vector
+  (`"p.adj"` or `"p"`).
 
-- tip_length:
+- p.adjust.by:
 
-  Length of the bracket tips, as a fraction of the data range.
+  possible value is one of `c("group", "panel")`. Default is `"group"`:
+  for a grouped data, if pairwise test is performed, then the p-values
+  are adjusted for each group level independently. P-values are adjusted
+  by panel when `p.adjust.by = "panel"`.
 
-- hide_ns:
+- symnum.args:
 
-  Whether to hide non-significant comparisons, i.e. those in the last
-  interval of `signif_symbols`. `TRUE` or `"p.adj"` hides them based on
-  the adjusted p value, `"p"` based on the unadjusted p value. Hidden
-  comparisons are still computed and returned by
-  [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md).
+  a list of arguments to pass to the function
+  [`symnum`](https://rdrr.io/r/stats/symnum.html) for symbolic number
+  coding of p-values. For example,
+  `symnum.args = list(cutpoints = c(0, 0.0001, 0.001, 0.01, 0.05, Inf), symbols = c("****", "***", "**", "*", "ns"))`.
 
-- p_adjust_by:
+  In other words, we use the following convention for symbols indicating
+  statistical significance:
 
-  For comparisons within color groups, whether p values are adjusted
-  across all comparisons in the panel (`"panel"`, default) or separately
-  within each group of the discrete axis (`"group"`). p values are never
-  adjusted across panels of
-  [`split_plot()`](https://jbengler.github.io/tidyplots/reference/split_plot.md)
-  or across several calls of `add_test_pvalue()`.
+  - `ns`: p \> 0.05
 
-- signif_symbols:
+  - `*`: p \<= 0.05
 
-  The significance symbols, as a named vector of the upper limits of
-  their p values, e.g.
-  `c("***" = 0.001, "**" = 0.01, "*" = 0.05, "ns" = 1)`. As in
-  [`stats::symnum()`](https://rdrr.io/r/stats/symnum.html), the limits
-  are included, e.g. p = 0.05 is shown as `"*"` with the defaults. The
-  last limit must be 1.
+  - `**`: p \<= 0.01
 
-- method_args:
+  - `***`: p \<= 0.001
 
-  A named list of additional arguments passed on to the test function,
-  e.g. `list(var.equal = TRUE)` or `list(alternative = "less")`. Unknown
-  arguments are an error.
+  - `****`: p \<= 0.0001
 
 - color:
 
-  Color of the brackets and labels.
+  A hex color for the stroke color. For example, `"#FFFFFF"` for white.
 
 - hide_info:
 
@@ -218,10 +198,8 @@ add_test_asterisks(
 
 - ...:
 
-  Other arguments passed on to
-  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html),
-  e.g. the drawing arguments `linetype`, `alpha`, `family`, and
-  `fontface`.
+  Arguments passed on to
+  [`ggpubr::geom_pwc()`](https://rpkgs.datanovia.com/ggpubr/reference/geom_pwc.html).
 
 ## Value
 
@@ -229,36 +207,14 @@ A `tidyplot` object.
 
 ## Details
 
-- Comparisons are made between the groups on the discrete axis. If a
-  different variable is mapped to color, comparisons are made between
-  the color groups within each group of the discrete axis.
+- `add_test_pvalue()` and `add_test_asterisks()` use
+  [`ggpubr::geom_pwc()`](https://rpkgs.datanovia.com/ggpubr/reference/geom_pwc.html).
+  Check there for additional arguments.
 
-- Works with a discrete x axis and a continuous y axis, or, for
-  horizontal plots, with a discrete y axis and a continuous x axis. In
-  horizontal plots, the brackets are placed to the right of the data and
-  the labels are rotated.
-
-- Tests use the values as they are in the data. Axis transformations
-  (e.g. `log10`) and axis limits change only what is shown, not what is
-  tested.
-
-- `add_test_pvalue()` shows adjusted p values, see `accuracy`.
-  `add_test_asterisks()` shows the significance symbols of the adjusted
-  p values, see `signif_symbols`. For other labels, get the results with
-  [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md),
-  add a column with the labels, and show them with
-  [`add_test_pvalue_manual()`](https://jbengler.github.io/tidyplots/reference/add_test_pvalue_manual.md).
-
-- If a comparison cannot be computed, e.g. because a group has too few
-  values, or a group given in `ref_group` or `comparisons` is not
-  present in a panel, a warning is shown and no bracket is drawn. The
-  reason is reported by
-  [`get_stats()`](https://jbengler.github.io/tidyplots/reference/get_stats.md).
-
-- The argument names of tidyplots 0.4.0 with dots, e.g.
-  `p.adjust.method`, `ref.group`, or `hide.ns`, are deprecated. Use the
-  names with underscores, e.g. `p_adjust_method`, `ref_group`, or
-  `hide_ns`.
+- Known limitation: `add_test_pvalue()` and `add_test_asterisks()`
+  expect a discrete variable on the x-axis and a continuous variable on
+  the y-axis. To produce horizontal plots, use
+  [`flip_plot()`](https://jbengler.github.io/tidyplots/reference/flip_plot.md).
 
 ## Examples
 
@@ -287,26 +243,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(method = "wilcox_test")
-
-
-# Post-hoc test after an omnibus test, see add_test_omnibus()
-study |>
-  tidyplot(x = treatment, y = score, color = treatment) |>
-  add_mean_dash() |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  add_test_omnibus() |>
-  add_test_pvalue(method = "games_howell")
-
-
-# Dunn's test with Holm adjustment
-study |>
-  tidyplot(x = treatment, y = score, color = treatment) |>
-  add_mean_dash() |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  add_test_asterisks(method = "dunn_test", p_adjust_method = "holm")
+  add_test_pvalue(method = "wilcoxon")
 
 
 # Change p.adjust method
@@ -315,7 +252,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(p_adjust_method = "bonferroni")
+  add_test_pvalue(p.adjust.method = "bonferroni")
 
 
 # Define reference group to test against
@@ -324,7 +261,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_asterisks(ref_group = "A")
+  add_test_asterisks(ref.group = 1)
 
 
 # Define selected comparisons
@@ -333,7 +270,7 @@ study |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(comparisons = list(c("A", "C"), c("B", "D")))
+  add_test_pvalue(comparisons = list(c(1,3),c(2,4)))
 
 
 # Paired analysis
@@ -370,7 +307,17 @@ gene_expression |>
   add_mean_dash() |>
   add_sem_errorbar() |>
   add_data_points() |>
-  add_test_pvalue(hide_ns = TRUE)
+  add_test_pvalue(hide.ns = TRUE)
+
+
+# Flip plot
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_mean_dash() |>
+  add_sem_errorbar() |>
+  add_data_points() |>
+  add_test_asterisks(comparisons = list(c(1,4),c(2,3))) |>
+  flip_plot()
 
 
 # Adjust top padding for statistical comparisons
@@ -389,14 +336,5 @@ study |>
   add_sem_errorbar() |>
   add_data_points() |>
   add_test_pvalue(hide_info = TRUE)
-
-
-# Horizontal plot
-study |>
-  tidyplot(x = score, y = treatment, color = treatment) |>
-  add_mean_dash() |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  add_test_pvalue(ref_group = "A")
 
 ```

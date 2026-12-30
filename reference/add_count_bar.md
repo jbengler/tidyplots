@@ -11,7 +11,6 @@ add_count_bar(
   width = 0.6,
   saturation = 1,
   preserve = "total",
-  radius = 0,
   ...
 )
 
@@ -52,9 +51,8 @@ add_count_area(
   plot,
   group,
   dodge_width = NULL,
-  linewidth = NULL,
+  linewidth = 0.25,
   preserve = "total",
-  gradient_alpha = NULL,
   ...
 )
 ```
@@ -88,21 +86,14 @@ add_count_area(
   Should dodging preserve the `"total"` width of all elements at a
   position, or the width of a `"single"` element?
 
-- radius:
-
-  Radius of the rounded corners at the outer end of the bars in mm, e.g.
-  `1`. Defaults to `0`, no rounding. It is limited to half of the bar
-  width and to the bar length. Large values make short bars harder to
-  compare.
-
 - ...:
 
   Arguments passed on to the `geom` function.
 
 - linewidth:
 
-  Thickness of the line. A value of `1` is about 2.1 points (pt), `0.25`
-  is about 0.5 pt. Typical values range between `0.25` and `1`.
+  Thickness of the line in points (pt). Typical values range between
+  `0.25` and `1`.
 
 - size:
 
@@ -143,15 +134,6 @@ add_count_area(
 - group:
 
   Variable in the dataset to be used for grouping.
-
-- gradient_alpha:
-
-  Opacity of a color gradient that gets more transparent towards the
-  axis. One `number` between `0` and `1` for the opacity at the highest
-  value, e.g. `0.5`. A second number sets the opacity at the axis, e.g.
-  `c(0.5, 0.1)`. Defaults to `NULL`, no gradient. Areas with a gradient
-  have a line at the top with a `linewidth` of `0.25`. Areas without a
-  gradient have no line, unless you set `linewidth`.
 
 ## Value
 

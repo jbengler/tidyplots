@@ -1,14 +1,12 @@
-pandoc: 3.8.3
-pkgdown: 2.2.1
+pandoc: 3.1.11
+pkgdown: 2.2.0
 pkgdown_sha: ~
 articles:
   articles/Advanced-plotting: Advanced-plotting.html
   articles/Color-schemes: Color-schemes.html
-  articles/tidyplots-0-5-0: tidyplots-0-5-0.html
   tidyplots: tidyplots.html
-  articles/Validating-statistics: Validating-statistics.html
   articles/Visualizing-data: Visualizing-data.html
-last_built: 2026-12-30T21:53Z
+last_built: 2026-01-08T15:27Z
 urls:
   reference: https://jbengler.github.io/tidyplots/reference
   article: https://jbengler.github.io/tidyplots/articles

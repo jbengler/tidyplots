@@ -9,10 +9,9 @@ adjust_size(
   plot,
   width = NULL,
   height = NULL,
-  units = NULL,
+  unit = NULL,
   overall_width = NULL,
-  overall_height = NULL,
-  unit = lifecycle::deprecated()
+  overall_height = NULL
 )
 ```
 
@@ -31,10 +30,10 @@ adjust_size(
   which defaults to `50`. `NA` results in taking all available space
   (ggplot2 default).
 
-- units:
+- unit:
 
-  Units of the plot area width and height. The default (`NULL`)
-  retrieves the setting from the [tidyplots
+  Unit of the plot area width and height. The default (`NULL`) retrieves
+  the setting from the [tidyplots
   options](https://jbengler.github.io/tidyplots/reference/tidyplots_options.md),
   which defaults to `"mm"`.
 
@@ -42,10 +41,6 @@ adjust_size(
 
   The overall dimensions of a multiplot layout generated with
   [`split_plot()`](https://jbengler.github.io/tidyplots/reference/split_plot.md).
-
-- unit:
-
-  Deprecated. Use `units` instead.
 
 ## Value
 
@@ -77,7 +72,7 @@ study |>
   add_data_points_beeswarm(shape = 1) |>
   add_mean_bar(alpha = 0.4) |>
   add_sem_errorbar() |>
-  adjust_size(width = 4, height = 4, units = "cm")
+  adjust_size(width = 4, height = 4, unit = "cm")
 
 
 # Remove absolute dimensions and take all available space.

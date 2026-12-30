@@ -8,7 +8,7 @@ Adjust colors
 adjust_colors(
   plot,
   new_colors = NULL,
-  saturation = NULL,
+  saturation = 1,
   labels = tidyplot_parse_labels(),
   downsample = c("evenly", "first", "last", "middle"),
   ...
@@ -67,13 +67,6 @@ adjust_colors(
 ## Value
 
 A `tidyplot` object.
-
-## Details
-
-- After `add_heatmap(scale = "row")` or `add_heatmap(scale = "column")`,
-  the middle of the color scheme stays at a z score of 0. To spread the
-  colors evenly over the range of the data instead, use
-  `rescaler = scales::rescale`.
 
 ## See also
 
