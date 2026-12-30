@@ -19,10 +19,16 @@ articles:
   - articles/Advanced-plotting
   - articles/Color-schemes
   - articles/Validating-statistics
+# News articles are listed in the News menu below, but not on the articles page
+- title: internal
+  contents:
+  - articles/tidyplots-0-5-0
 
-# Same articles as above. Written out for the line in the menu.
 navbar:
+  structure:
+    left: [intro, reference, articles, releases, changelog]
   components:
+    # Same articles as above. Written out for the line in the menu.
     articles:
       text: Articles
       menu:
@@ -35,6 +41,15 @@ navbar:
       - text: "---------"
       - text: Validating statistics
         href: articles/Validating-statistics.html
+    # One article per release, newest first
+    releases:
+      text: News
+      menu:
+      - text: tidyplots 0.5.0
+        href: articles/tidyplots-0-5-0.html
+    changelog:
+      text: Changelog
+      href: news/index.html
 
 reference:
 - title:
