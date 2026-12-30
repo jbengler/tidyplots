@@ -20,6 +20,22 @@ articles:
   - articles/Color-schemes
   - articles/Validating-statistics
 
+# Same articles as above. Written out for the line in the menu.
+navbar:
+  components:
+    articles:
+      text: Articles
+      menu:
+      - text: Visualizing data
+        href: articles/Visualizing-data.html
+      - text: Advanced plotting
+        href: articles/Advanced-plotting.html
+      - text: Color schemes
+        href: articles/Color-schemes.html
+      - text: "---------"
+      - text: Validating statistics
+        href: articles/Validating-statistics.html
+
 reference:
 - title:
   desc: >
