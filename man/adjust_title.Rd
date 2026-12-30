@@ -81,6 +81,7 @@ Adjust titles and caption
 Adjust the plot title, axis titles and caption
 \itemize{
 \item All functions support \href{https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath}{plotmath expressions} to include special characters.
+Put them between two \code{$}, alone or within plain text, e.g. \code{"TNF$alpha$ level"}.
 See examples and \href{https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters}{Advanced plotting}.
 }
 }
@@ -110,10 +111,10 @@ study |>
   add_data_points() |>
   add_mean_bar(alpha = 0.4) |>
   add_sem_errorbar() |>
-  adjust_title("$H[2]*O$") |>
-  adjust_x_axis_title("$H[2]*O$") |>
-  adjust_y_axis_title("$H[2]*O$") |>
+  adjust_title("Response to TNF$alpha$") |>
+  adjust_x_axis_title("Treatment in $H[2]*O$") |>
+  adjust_y_axis_title("Cells per $mm^2$") |>
   adjust_legend_title("$H[2]*O$") |>
-  adjust_caption("$H[2]*O$")
+  adjust_caption("$CD4^'+'$ T cells")
 
 }

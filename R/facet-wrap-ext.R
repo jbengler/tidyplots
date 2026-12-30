@@ -5,7 +5,7 @@ facet_wrap_ext <- function(
   scales = "free",
   space = "fixed",
   shrink = TRUE,
-  labeller = "label_value",
+  labeller = label_tidyplot,
   as.table = TRUE,
   switch = deprecated(),
   drop = TRUE,

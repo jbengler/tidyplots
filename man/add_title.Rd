@@ -25,6 +25,7 @@ Add plot title or caption
 \details{
 \itemize{
 \item \code{add_title()} and \code{add_caption()} support \href{https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath}{plotmath expressions} to include special characters.
+Put them between two \code{$}, alone or within plain text, e.g. \code{"TNF$alpha$ level"}.
 See examples and \href{https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters}{Advanced plotting}.
 }
 }
@@ -44,5 +45,11 @@ study |>
   tidyplot(x = treatment, y = score) |>
   add_data_points_beeswarm() |>
   add_title("$H[2]*O~and~E==m*c^{2}$")
+
+# Plotmath expression within plain text
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_data_points_beeswarm() |>
+  add_title("TNF$alpha$ in $H[2]*O$")
 
 }

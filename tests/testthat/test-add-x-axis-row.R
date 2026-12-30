@@ -29,6 +29,15 @@ test_that("rows below the x axis work", {
   both |>
     split_plot(by = group) |>
     vdiffr::expect_doppelganger("x axis rows with free scales", fig = _)
+  bars |>
+    add_x_axis_row(stimulation, title = "$TNF*alpha~(ng/ml)$") |>
+    add_x_axis_row(
+      group,
+      title = "$Drug[g]$",
+      labels = c("placebo" = "$H[2]*O$")
+    ) |>
+    add_x_axis_row(amount, title = "Dose (mg)") |>
+    vdiffr::expect_doppelganger("x axis rows with expressions", fig = _)
 })
 
 test_that("values of rows are taken from the data", {
@@ -69,6 +78,7 @@ test_that("wrong input of add_x_axis_row() is reported", {
   expect_error(bars |> add_x_axis_row(nothing), "no variable")
   expect_error(bars |> add_x_axis_row(paste(group)), "name of a variable")
   expect_error(bars |> add_x_axis_row(group, title = 1), "title")
+  expect_error(bars |> add_x_axis_row(group, title = "$a b$"), "plotmath")
   expect_error(bars |> add_x_axis_row(group, labels = c("-", "+")), "named")
   expect_error(bars |> add_x_axis_row(group, labels = toupper), "named")
   expect_warning(

@@ -222,6 +222,23 @@ test_that("plotmath expressions work", {
   p |>
     rename_x_axis_labels(new_labels) |>
     vdiffr::expect_doppelganger("plotmath expression x axis labels", fig = _)
+
+  study |>
+    dplyr::mutate(
+      group = c(
+        "placebo" = "Control ($H[2]*O$)",
+        "treatment" = "TNF$alpha$ treated"
+      )[as.character(group)]
+    ) |>
+    tidyplot(x = dose, y = score, color = group) |>
+    add_mean_bar(alpha = 0.4) |>
+    add_x_axis_row(dose, title = "TNF$alpha$ (ng/ml)") |>
+    adjust_title("Response to TNF$alpha$ in $italic(Bsn)$ mice") |>
+    adjust_y_axis_title("$CD4^'+'$ T cells per $mm^2$") |>
+    adjust_legend_title("Group ($n==5$)") |>
+    add_caption("Price: $5 to $10") |>
+    split_plot(by = group) |>
+    vdiffr::expect_doppelganger("plotmath within plain text", fig = _)
 })
 
 test_that("adjust plot area size work", {

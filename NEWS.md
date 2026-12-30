@@ -39,6 +39,8 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 
 * New `normalize_x()`, `normalize_y()`, and `normalize_color()` for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.
 * New `add_x_axis_row()` adds rows with additional information below the x axis, such as `+` and `-` for a treatment, or its dose.
+* Plotmath expressions can now be used within plain text, e.g. `"TNF$alpha$ level"`. Before, the whole text had to be one expression, e.g. `"$TNF*alpha~level$"`, which still works. Dollar signs as in `"$5 to $10"` stay as they are, and `"\\$"` is always a plain dollar sign.
+* The titles of the subplots in `split_plot()` now support plotmath expressions, as axes and legends do. Before, the text was shown with the `$` signs.
 * New `remove_clipping()` for disabling plot area clipping.
 * `add_mean_bar()`, `add_median_bar()`, `add_sum_bar()`, and `add_count_bar()` gain a `radius` argument for rounded corners, in mm.
 * `add_mean_area()`, `add_median_area()`, `add_sum_area()`, and `add_count_area()` gain a `gradient_alpha` argument for a color gradient that fades towards the axis. Areas with a gradient get a `linewidth` of `0.25`.
@@ -61,6 +63,7 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 * `rename_color_levels()` and friends now keep the named colors of all groups. Before, renaming `"A"` also affected the color of `"AB"` (@M-Colley, #183).
 * `adjust_legend_title()` no longer moves the legend back to the right or shows a removed legend again (@M-Colley, #184).
 * `add_data_points_jitter()` no longer ignores `jitter_width` and `jitter_height` when `dodge_width` is `0`. On two continuous axes, points are only jittered if one of the two is given (@M-Colley, #185).
+* Plotmath expressions no longer cause an error if another label is missing. Text with several expressions, e.g. `"$a;b$"`, now gives an error instead of showing only the first one.
 * tidyplots functions can now be called via `do.call()`.
 * `add_line()` now connects the points along the discrete axis in horizontal plots, as `add_area()` does. Before, they were connected in the order of their values (@M-Colley, #186).
 * `add_test_pvalue()` now also works without `library(tidyplots)`, e.g. as `tidyplots::add_test_pvalue()` (#160).

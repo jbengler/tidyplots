@@ -7,6 +7,73 @@ test_that("bootstrap confidence intervals match Hmisc", {
   expect_equal(mean_cl_boot(c(3, NA)), data.frame(y = 3, ymin = NA_real_, ymax = NA_real_))
 })
 
+test_that("plotmath expressions are parsed", {
+  expect_equal(tidyplot_parser(c("a", "$5", NA)), c("a", "$5", NA))
+  expect_equal(
+    tidyplot_parser(c("$TNF*alpha$", "a")),
+    expression(TNF * alpha, "a")
+  )
+  # missing values next to an expression
+  expect_equal(
+    tidyplot_parser(c(NA, "$H[2]*O$")),
+    expression(NA_character_, H[2] * O)
+  )
+  expect_error(tidyplot_parser("$H[2$"), "Invalid plotmath")
+  expect_error(tidyplot_parser("$a;b$"), "2 expressions")
+  # the error shows the text of expressions with braces
+  expect_error(tidyplot_parser("$H[2]^{2$"), "H[2]^{2", fixed = TRUE)
+})
+
+test_that("plotmath expressions within plain text are parsed", {
+  expect_equal(
+    tidyplot_parser(c("Water $H[2]*O$ level", "a", NA)),
+    expression(paste("Water ", H[2] * O, " ", "level"), "a", NA_character_)
+  )
+  expect_equal(
+    tidyplot_parser("$alpha$ and TNF$beta$"),
+    expression(paste(alpha, " ", "and TNF", beta))
+  )
+  expect_error(tidyplot_parser("TNF $a b$ level"), "Invalid plotmath")
+  expect_error(tidyplot_parser("TNF$alpha$\n(ng/ml)"), "line breaks")
+})
+
+test_that("plain dollar signs are not parsed", {
+  plain <- c("$5", "$5 to $10", "$5-$10", "Cost ($)", "a$b", "$$", "$", "a\n$5")
+  expect_equal(tidyplot_parser(plain), plain)
+  # "\\$" is always a dollar sign
+  expect_equal(tidyplot_parser("\\$5\\$"), "$5$")
+  expect_equal(
+    tidyplot_parser(c("\\$5 for $H[2]*O$", "\\$x\\$")),
+    expression(paste("$5 for ", H[2] * O), "$x$")
+  )
+  expect_equal(tidyplot_parser("$'\\$'*alpha$"), expression("$" * alpha))
+})
+
+test_that("plots with expressions and missing labels are drawn", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  data <- study |>
+    dplyr::mutate(
+      label = c(A = "$TNF*alpha$", B = NA, C = "C", D = "D")[treatment]
+    )
+  plot <- data |>
+    tidyplot(x = label, y = score, color = label) |>
+    add_mean_bar()
+  expect_no_error(ggplot2::ggplotGrob(plot))
+  expect_no_error(ggplot2::ggplotGrob(plot |> split_plot(by = label)))
+})
+
+test_that("titles of subplots support expressions", {
+  labels <- data.frame(a = factor(c("$TNF*alpha$", "b")), b = 1:2)
+  expect_equal(
+    label_tidyplot(labels),
+    list(a = list(expression(TNF * alpha), expression("b")), b = c("1", "2"))
+  )
+  # plain text is the same as in ggplot2
+  plain <- data.frame(a = c("x", NA))
+  expect_equal(label_tidyplot(plain), ggplot2::label_value(plain))
+})
+
 test_that("is_hex_vector works", {
   expect_equal(is_hex_vector(c(2, 3, 3)), FALSE)
   expect_equal(is_hex_vector(c("jdj", "koi", "klk")), FALSE)
@@ -165,4 +232,12 @@ test_that("color schemes can be returned as HTML", {
   shown <- knitr::knit_print(html)
   expect_s3_class(shown, "knit_asis")
   expect_match(shown, "^<!--html_preserve--><div ")
+})
+
+test_that("missing annotations next to an expression stay empty", {
+  plot <- study |>
+    tidyplot(x = dose, y = score) |>
+    add_annotation_text(c("$alpha$", NA, "b"), x = 1:3, y = 10)
+  label <- ggplot2::layer_data(plot)$label
+  expect_equal(as.list(label), list(quote(alpha), "", "b"))
 })

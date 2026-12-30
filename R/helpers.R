@@ -270,42 +270,117 @@ mean_cl_boot <- function(x) {
   data.frame(y = mean(x), ymin = ci[1], ymax = ci[2])
 }
 
+# Turns text between two "$" into plotmath expressions. Text around them stays
+# plain. As in Pandoc, "$5 to $10" is plain text: There is no space after the
+# opening and before the closing "$", and no digit after the closing "$". This
+# does not apply if the whole text is one expression. "\$" is always a plain "$".
 tidyplot_parser <- function(text) {
-  # detect expressions by a leading and trailing "$"
-  if (!any(stringr::str_detect(text, "^\\$.*\\$$"), na.rm = TRUE)) {
+  whole <- "^\\$(\\\\\\$|[^$])+(?<!\\\\)\\$$"
+  within <- "(?<!\\\\)\\$(?!\\s)(\\\\\\$|[^$])+?(?<![\\s\\\\])\\$(?!\\d)"
+
+  is_expression <- !is.na(text) &
+    (stringr::str_detect(text, whole) | stringr::str_detect(text, within))
+
+  if (!any(is_expression)) {
+    escaped <- grepl("\\$", text, fixed = TRUE)
+    text[escaped] <- unescape_dollar(text[escaped])
     return(text)
   }
 
   out <- vector("expression", length(text))
-
   for (i in seq_along(text)) {
-    # get rid of leading and trailing "$"
-    if (stringr::str_detect(text[[i]], "^\\$.*\\$$")) {
-      # check for valid plotmath expression
-      expr <- tryCatch(
-        parse(text = stringr::str_sub(text[[i]], 2, -2)),
-        error = function(e) {
-          msg <- c(
-            "Invalid plotmath expression",
-            "x" = conditionMessage(e),
-            "i" = "Run `?plotmath` in the console for help."
-          )
-          cli::cli_abort(msg, call = NULL)
-        }
-      )
+    out[[i]] <- if (!is_expression[[i]]) {
+      unescape_dollar(text[[i]])
+    } else if (stringr::str_detect(text[[i]], whole)) {
+      parse_plotmath(text[[i]])
     } else {
-      expr <- text[[i]]
-    }
-
-    if (length(expr) == 0) {
-      out[[i]] <- NA
-    } else {
-      out[[i]] <- expr[[1]]
+      parse_mixed_text(text[[i]], within)
     }
   }
-
   out
 }
+
+unescape_dollar <- function(text) {
+  gsub("\\$", "$", text, fixed = TRUE)
+}
+
+# Joins plain text and expressions, e.g. "TNF$alpha$" to `paste("TNF", alpha)`
+parse_mixed_text <- function(text, pattern) {
+  if (grepl("\n", text, fixed = TRUE)) {
+    cli::cli_abort(
+      c(
+        "Text with plotmath expressions cannot contain line breaks.",
+        "x" = "Problem with {.val {text}}.",
+        "i" = "Use {.code \\\\$} for a plain dollar sign."
+      ),
+      call = NULL
+    )
+  }
+  plain <- stringr::str_split(text, pattern)[[1]]
+  expressions <- lapply(
+    stringr::str_extract_all(text, pattern)[[1]],
+    parse_plotmath
+  )
+
+  parts <- list()
+  for (i in seq_along(plain)) {
+    # SVG files drop a space at the start of a text. As a separate part, it still
+    # moves the text that follows.
+    pieces <- stringr::str_match(plain[[i]], "^(\\s*)((?s).*)$")[-1]
+    parts <- c(parts, unescape_dollar(pieces[nzchar(pieces)]))
+    if (i <= length(expressions)) {
+      parts <- c(parts, expressions[i])
+    }
+  }
+  as.call(c(quote(paste), parts))
+}
+
+# Parses a single expression, including the leading and trailing "$"
+parse_plotmath <- function(text) {
+  expr <- tryCatch(
+    parse(
+      text = unescape_dollar(stringr::str_sub(text, 2, -2)),
+      keep.source = FALSE
+    ),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "Invalid plotmath expression",
+          "x" = "{conditionMessage(e)}",
+          "i" = "Run `?plotmath` in the console for help.",
+          "i" = "Use {.code \\\\$} for a plain dollar sign."
+        ),
+        call = NULL
+      )
+    }
+  )
+  if (length(expr) > 1) {
+    cli::cli_abort(
+      c(
+        "Invalid plotmath expression",
+        "x" = "{.val {text}} contains {length(expr)} expressions instead of one.",
+        "i" = "Use {.code *} or {.code ~} to combine them."
+      ),
+      call = NULL
+    )
+  }
+  if (length(expr) == 0) "" else expr[[1]]
+}
+
+# Labeller for the titles of the subplots in `split_plot()`
+label_tidyplot <- structure(
+  function(labels) {
+    lapply(ggplot2::label_value(labels), function(text) {
+      parsed <- tidyplot_parser(text)
+      # ggplot2 needs a list of expressions, see `ggplot2::label_parsed()`
+      if (is.expression(parsed)) {
+        parsed <- lapply(seq_along(parsed), function(i) parsed[i])
+      }
+      parsed
+    })
+  },
+  class = c("labeller", "function")
+)
 
 tidyplot_parse_labels <- function() {
   function(text) {

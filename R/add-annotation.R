@@ -6,6 +6,7 @@
 #'
 #' @details
 #' * `add_title()` and `add_caption()` support [plotmath expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath) to include special characters.
+#' Put them between two `$`, alone or within plain text, e.g. `"TNF$alpha$ level"`.
 #' See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 #'
 #' @examples
@@ -24,6 +25,12 @@
 #'   tidyplot(x = treatment, y = score) |>
 #'   add_data_points_beeswarm() |>
 #'   add_title("$H[2]*O~and~E==m*c^{2}$")
+#'
+#' # Plotmath expression within plain text
+#' study |>
+#'   tidyplot(x = treatment, y = score) |>
+#'   add_data_points_beeswarm() |>
+#'   add_title("TNF$alpha$ in $H[2]*O$")
 #'
 #' @export
 add_title <- function(plot, title = ggplot2::waiver()) {
@@ -339,7 +346,12 @@ add_data_labels_repel <- function(
 add_annotation_text <- function(plot, text, x, y, fontsize = 7, ...) {
   plot <- check_tidyplot(plot)
   # parse text
+  missing <- is.na(text)
   text <- tidyplot_parser(as.character(text))
+  # otherwise, missing values are shown as "NA" next to an expression
+  if (is.expression(text)) {
+    text[missing] <- ""
+  }
   plot +
     ggplot2::annotate(
       "text",

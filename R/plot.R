@@ -215,6 +215,11 @@ tidyplots_options <- function(
 #' Defaults to `"fixed"` when providing two splitting variables via `rows` and `cols`.
 #' @inherit common_arguments
 #'
+#' @details
+#' * The titles of the subplots support [plotmath expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath) to include special characters.
+#' Put them between two `$`, alone or within plain text, e.g. `"TNF$alpha$ level"`.
+#' See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
+#'
 #' @examples
 #' # Before splitting
 #' energy |>
@@ -254,6 +259,13 @@ tidyplots_options <- function(
 #'   add_donut() |>
 #'   adjust_size(14,14) |>
 #'   split_plot(rows = decade, cols = energy_type)
+#'
+#' # Titles with plotmath expressions
+#' study |>
+#'   dplyr::mutate(group = ifelse(group == "placebo", "placebo", "TNF$alpha$")) |>
+#'   tidyplot(x = dose, y = score) |>
+#'   add_mean_bar() |>
+#'   split_plot(by = group)
 #'
 #' @export
 split_plot <- function(

@@ -4,7 +4,7 @@ facet_grid_ext <- function(
   scales = "fixed",
   space = "fixed",
   shrink = TRUE,
-  labeller = "label_value",
+  labeller = label_tidyplot,
   as.table = TRUE,
   switch = "y",
   drop = TRUE,

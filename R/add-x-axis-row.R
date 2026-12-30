@@ -19,6 +19,9 @@
 #' `remove_x_axis_labels()`.
 #' * `add_x_axis_row()` requires a discrete x axis and does not support
 #' `flip_plot()`.
+#' * The title and the text in the row support [plotmath expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath) to include special characters.
+#' Put them between two `$`, alone or within plain text, e.g. `"TNF$alpha$ level"`.
+#' See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 #'
 #' @examples
 #' study |>
@@ -46,6 +49,13 @@
 #'   tidyplot(x = treatment, y = score) |>
 #'   add_mean_bar() |>
 #'   add_x_axis_row(stimulation, title = "Stimulation")
+#'
+#' # Title with a plotmath expression
+#' study |>
+#'   dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
+#'   tidyplot(x = treatment, y = score) |>
+#'   add_mean_bar() |>
+#'   add_x_axis_row(stimulation, title = "TNF$alpha$")
 #'
 #' @export
 add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
@@ -81,7 +91,8 @@ add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
     )
   }
   # shows errors now instead of when the plot is drawn
-  x_axis_row_values(plot, row)
+  tidyplot_parser(unname(x_axis_row_values(plot, row)))
+  tidyplot_parser(row$title)
 
   plot$tidyplot$x_axis_rows <- c(plot$tidyplot$x_axis_rows, list(row))
   plot
@@ -215,6 +226,7 @@ ggplot_gtable.tidyplot_built <- function(data) {
     max(vapply(
       rows$titles,
       function(title) {
+        title <- tidyplot_parser(title)
         width(grid::grobWidth(grid::textGrob(title, gp = rows$font)))
       },
       numeric(1)
@@ -300,11 +312,37 @@ x_axis_row_grob <- function(x, labels, title, font, space = 0) {
   mm <- function(x) grid::unit(x, "mm")
   height <- function(x) grid::convertHeight(x, "mm", valueOnly = TRUE)
   letters <- grid::textGrob("Ag", gp = font)
+  ascent <- height(grid::grobAscent(letters))
   descent <- height(grid::grobDescent(letters))
-  baseline <- descent + 0.15
 
   is_plus <- labels == "+"
   is_sign <- is_plus | labels %in% c("-", "\u2013", "\u2212")
+  title <- tidyplot_parser(title)
+  text <- tidyplot_parser(labels[!is_sign])
+
+  # Expressions are aligned at their lowest point instead of the baseline, and
+  # can be higher than letters
+  depth <- function(text) {
+    if (!is.expression(text)) {
+      return(0)
+    }
+    vapply(
+      seq_along(text),
+      function(i) {
+        height(grid::grobDescent(grid::textGrob(text[i], gp = font)))
+      },
+      numeric(1)
+    )
+  }
+  for (expr in Filter(is.expression, list(title, text))) {
+    for (i in seq_along(expr)) {
+      grob <- grid::textGrob(expr[i], gp = font)
+      ascent <- max(ascent, height(grid::grobAscent(grob)))
+      descent <- max(descent, height(grid::grobDescent(grob)))
+    }
+  }
+  baseline <- descent + 0.15
+
   size <- font$fontsize * 25.4 / 72
   arm <- 0.24 * size
   middle <- baseline + 0.35 * size
@@ -318,7 +356,7 @@ x_axis_row_grob <- function(x, labels, title, font, space = 0) {
   grobs <- list(grid::textGrob(
     title,
     x = mm(-x_axis_row_gap),
-    y = mm(baseline),
+    y = mm(baseline - depth(title)),
     hjust = 1,
     vjust = 0,
     gp = font,
@@ -326,9 +364,9 @@ x_axis_row_grob <- function(x, labels, title, font, space = 0) {
   ))
   if (any(!is_sign)) {
     grobs$text <- grid::textGrob(
-      labels[!is_sign],
+      text,
       x = x[!is_sign],
-      y = mm(baseline),
+      y = mm(baseline - depth(text)),
       vjust = 0,
       gp = font,
       name = "text"
@@ -356,7 +394,7 @@ x_axis_row_grob <- function(x, labels, title, font, space = 0) {
   }
   grid::gTree(
     children = rlang::inject(grid::gList(!!!unname(grobs))),
-    height = mm(height(grid::grobAscent(letters)) + descent + 0.7 + space),
+    height = mm(ascent + descent + 0.7 + space),
     cl = "tidyplots_x_axis_row"
   )
 }

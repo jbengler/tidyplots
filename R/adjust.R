@@ -303,6 +303,7 @@ ff_adjust_axis <- function(axis) {
 #'
 #' @details
 #' * The `title` argument of `adjust_x_axis()` and `adjust_y_axis()` supports [plotmath expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath) to include special characters.
+#' Put them between two `$`, alone or within plain text, e.g. `"TNF$alpha$ level"`.
 #' See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 #' * `limits` zoom into the plot, like `ggplot2::coord_cartesian()`. Data points
 #' outside the limits are cut off at the edge of the plot, but they are not removed
@@ -326,7 +327,7 @@ ff_adjust_axis <- function(axis) {
 #' animals |>
 #'   tidyplot(x = weight, y = size, color = family) |>
 #'   add_data_points() |>
-#'   adjust_x_axis(title = "$H[2]*O$") |>
+#'   adjust_x_axis(title = "Uptake of $H[2]*O$ (ml)") |>
 #'   adjust_y_axis(title = "$E==m*c^{2}$")
 #'
 #' # Axes limits
@@ -593,6 +594,7 @@ adjust_font <- function(plot, fontsize = 7, family = NULL, face = NULL) {
 #'
 #' @details
 #' * The `title` argument of `adjust_legend_title()` supports [plotmath expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath) to include special characters.
+#' Put them between two `$`, alone or within plain text, e.g. `"TNF$alpha$ level"`.
 #' See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 #'
 #' @examples
@@ -785,6 +787,7 @@ adjust_padding <- function(
 #' Adjust the plot title, axis titles and caption
 #'
 #' * All functions support [plotmath expressions](https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath) to include special characters.
+#' Put them between two `$`, alone or within plain text, e.g. `"TNF$alpha$ level"`.
 #' See examples and [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 #'
 #' @examples
@@ -813,11 +816,11 @@ adjust_padding <- function(
 #'   add_data_points() |>
 #'   add_mean_bar(alpha = 0.4) |>
 #'   add_sem_errorbar() |>
-#'   adjust_title("$H[2]*O$") |>
-#'   adjust_x_axis_title("$H[2]*O$") |>
-#'   adjust_y_axis_title("$H[2]*O$") |>
+#'   adjust_title("Response to TNF$alpha$") |>
+#'   adjust_x_axis_title("Treatment in $H[2]*O$") |>
+#'   adjust_y_axis_title("Cells per $mm^2$") |>
 #'   adjust_legend_title("$H[2]*O$") |>
-#'   adjust_caption("$H[2]*O$")
+#'   adjust_caption("$CD4^'+'$ T cells")
 #'
 #' @export
 adjust_title <- function(

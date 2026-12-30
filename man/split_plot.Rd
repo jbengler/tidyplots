@@ -46,6 +46,13 @@ A \code{tidyplot} object.
 \description{
 Split plot into multiple subplots
 }
+\details{
+\itemize{
+\item The titles of the subplots support \href{https://www.rdocumentation.org/packages/grDevices/versions/3.6.2/topics/plotmath}{plotmath expressions} to include special characters.
+Put them between two \code{$}, alone or within plain text, e.g. \code{"TNF$alpha$ level"}.
+See examples and \href{https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters}{Advanced plotting}.
+}
+}
 \examples{
 # Before splitting
 energy |>
@@ -85,5 +92,12 @@ energy |>
   add_donut() |>
   adjust_size(14,14) |>
   split_plot(rows = decade, cols = energy_type)
+
+# Titles with plotmath expressions
+study |>
+  dplyr::mutate(group = ifelse(group == "placebo", "placebo", "TNF$alpha$")) |>
+  tidyplot(x = dose, y = score) |>
+  add_mean_bar() |>
+  split_plot(by = group)
 
 }
