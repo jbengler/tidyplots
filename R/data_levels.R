@@ -5,10 +5,30 @@ ff_rename_axis_levels <- function(axis) {
     if (scale_type != "discrete") {
       cli::cli_abort("Axis must be discrete not {scale_type}!")
     }
-    if (is.null(names(new_names))) {
-      cli::cli_abort("{.arg new_names} must be a named character vector!")
-    }
     var <- get_variable(plot, axis)
+    if (is_label_function(new_names)) {
+      old <- levels(as.factor(plot$data[[var]]))
+      new_names <- apply_label_function(new_names, old)
+      if (anyNA(new_names)) {
+        cli::cli_abort(
+          "The function returned no name for {.val {old[is.na(new_names)]}}."
+        )
+      }
+      # merged groups would change the plot, e.g. the means
+      same <- new_names == new_names[duplicated(new_names)][1]
+      if (any(same, na.rm = TRUE)) {
+        cli::cli_abort(c(
+          "The function must return a different name for each group.",
+          "x" = "{.val {old[same]}} would all be named {.val {new_names[same][[1]]}}.",
+          "i" = "To merge groups, use a named character vector."
+        ))
+      }
+    }
+    if (is.null(names(new_names))) {
+      cli::cli_abort(
+        "{.arg new_names} must be a named character vector or a function!"
+      )
+    }
 
     new_factors <- setNames(names(new_names), new_names)
     new_data <-
@@ -37,7 +57,8 @@ ff_rename_axis_levels <- function(axis) {
 }
 #' Rename axis or color levels
 #'
-#' @param new_names Named character vector in the format c("old1" = "new1", "old2" = "new2").
+#' @param new_names Named character vector in the format `c("old1" = "new1", "old2" = "new2")`.
+#'  Alternatively, a function that takes the names and returns the new ones, e.g. `toupper`.
 #' @inherit common_arguments
 #'
 #' @examples
@@ -59,6 +80,14 @@ ff_rename_axis_levels <- function(axis) {
 #'     "B" = "is",
 #'     "C" = "totally",
 #'     "D" = "new"))
+#'
+#' # Rename x-axis levels with a function
+#' study |>
+#'   tidyplot(x = treatment, y = score) |>
+#'   add_data_points() |>
+#'   add_mean_bar(alpha = 0.4) |>
+#'   add_sem_errorbar() |>
+#'   rename_x_axis_levels(\(x) paste("Group", x))
 #'
 #' # Before adjustments
 #' study |>

@@ -270,6 +270,26 @@ mean_cl_boot <- function(x) {
   data.frame(y = mean(x), ymin = ci[1], ymax = ci[2])
 }
 
+# Functions to change labels, also as a formula such as `~ paste0(.x, " mg")`
+is_label_function <- function(x) {
+  is.function(x) || rlang::is_formula(x)
+}
+
+# New labels for `values`, named by the old ones
+apply_label_function <- function(fun, values, call = rlang::caller_env()) {
+  new <- rlang::as_function(fun)(values)
+  if (!rlang::is_atomic(new) || length(new) != length(values)) {
+    cli::cli_abort(
+      c(
+        "The function must return one label for each of the {length(values)} value{?s}.",
+        "x" = "It returned {.obj_type_friendly {new}} of length {length(new)}."
+      ),
+      call = call
+    )
+  }
+  stats::setNames(as.character(new), as.character(values))
+}
+
 # Turns text between two "$" into plotmath expressions. Text around them stays
 # plain. As in Pandoc, "$5 to $10" is plain text: There is no space after the
 # opening and before the closing "$", and no digit after the closing "$". This

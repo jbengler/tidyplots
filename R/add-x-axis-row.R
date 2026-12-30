@@ -9,7 +9,8 @@
 #' @param title Title on the left of the row. Defaults to `NULL`, the name of the
 #'  variable.
 #' @param labels Named character vector in the format `c("old" = "new")` to change
-#'  the text in the row. Values that are not included stay the same. In contrast to
+#'  the text in the row. Values that are not included stay the same. Alternatively,
+#'  a function that takes the values and returns the text. In contrast to
 #'  `rename_x_axis_levels()`, this does not change the data or the legend.
 #' @inherit common_arguments
 #'
@@ -50,6 +51,12 @@
 #'   add_mean_bar() |>
 #'   add_x_axis_row(stimulation, title = "Stimulation")
 #'
+#' # Change the text with a function
+#' study |>
+#'   tidyplot(x = treatment, y = score) |>
+#'   add_mean_bar() |>
+#'   add_x_axis_row(dose, title = "Dose", labels = toupper)
+#'
 #' # Title with a plotmath expression
 #' study |>
 #'   dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
@@ -77,14 +84,20 @@ add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
   if (!is.null(title) && !rlang::is_string(title)) {
     cli::cli_abort("{.arg title} must be a single text.")
   }
-  if (!is.null(labels) && (!is.character(labels) || !rlang::is_named(labels))) {
+  if (
+    !is.null(labels) &&
+      !is_label_function(labels) &&
+      (!is.character(labels) || !rlang::is_named(labels))
+  ) {
     cli::cli_abort(
-      "{.arg labels} must be a named character vector in the format {.code c(\"old\" = \"new\")}."
+      "{.arg labels} must be a function or a named character vector in the format {.code c(\"old\" = \"new\")}."
     )
   }
   row <- list(variable = variable, title = title %||% variable, labels = labels)
 
-  unknown <- setdiff(names(labels), as.character(plot$data[[variable]]))
+  unknown <- if (!is_label_function(labels)) {
+    setdiff(names(labels), as.character(plot$data[[variable]]))
+  }
   if (length(unknown) > 0) {
     cli::cli_warn(
       "{.val {variable}} has no value {.val {unknown}}, used in {.arg labels}."
@@ -120,7 +133,16 @@ x_axis_row_values <- function(plot, row, call = rlang::caller_env()) {
   }
 
   labels <- if (is.logical(value)) c("TRUE" = "+", "FALSE" = "-")
-  labels[names(row$labels)] <- row$labels
+  new <- row$labels
+  if (is_label_function(new)) {
+    # numbers stay numbers, so that functions can format them
+    old <- unique(value[!is.na(value)])
+    if (is.factor(old)) {
+      old <- as.character(old)
+    }
+    new <- apply_label_function(new, old, call = call)
+  }
+  labels[names(new)] <- new
   text <- values$value
   change <- text %in% names(labels)
   text[change] <- labels[text[change]]

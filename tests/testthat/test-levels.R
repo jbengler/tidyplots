@@ -14,6 +14,56 @@ test_that("groups keep their named colors when color levels are renamed", {
   expect_equal(drawn(special), unname(colors))
 })
 
+test_that("levels can be renamed with a function", {
+  bars <- study |>
+    tidyplot(x = treatment, y = score, color = dose) |>
+    add_mean_bar()
+  renamed <- function(plot, var) levels(plot$data[[var]])
+  expect_equal(
+    renamed(bars |> rename_x_axis_levels(tolower), "treatment"),
+    c("a", "b", "c", "d")
+  )
+  expect_equal(
+    renamed(bars |> rename_x_axis_levels(~ paste("Group", .x)), "treatment"),
+    paste("Group", c("A", "B", "C", "D"))
+  )
+  expect_equal(
+    renamed(bars |> rename_color_levels(toupper), "dose"),
+    c("HIGH", "LOW")
+  )
+  horizontal <- study |>
+    tidyplot(x = score, y = treatment) |>
+    add_mean_bar()
+  expect_equal(
+    renamed(horizontal |> rename_y_axis_levels(tolower), "treatment"),
+    c("a", "b", "c", "d")
+  )
+  # same result as with a named vector, also for the colors
+  colored <- bars |> adjust_colors(c("high" = "#FF0000", "low" = "#0000FF"))
+  expect_equal(
+    (colored |> rename_color_levels(toupper))$tidyplot$named_colors,
+    c("HIGH" = "#FF0000", "LOW" = "#0000FF")
+  )
+  # the order and missing values stay
+  data <- data.frame(g = factor(c("b", "a", NA), c("b", "a")), v = 1:3)
+  plot <- data |> tidyplot(x = g, y = v) |> add_data_points()
+  expect_equal(
+    (plot |> rename_x_axis_levels(toupper))$data$g,
+    factor(c("B", "A", NA), c("B", "A"))
+  )
+
+  expect_error(
+    bars |> rename_x_axis_levels(\(x) c("x", "y", "x", "z")),
+    "\"A\" and \"C\" would all be named \"x\""
+  )
+  expect_error(bars |> rename_x_axis_levels(\(x) "x"), "each of the 4")
+  expect_error(
+    bars |> rename_x_axis_levels(\(x) c("x", NA, "y", "z")),
+    "no name for \"B\""
+  )
+  expect_error(bars |> rename_x_axis_levels("x"), "or a function")
+})
+
 if (Sys.getenv("CI") == "true") {
   testthat::skip("Skipping vdiffr tests on CI")
 }

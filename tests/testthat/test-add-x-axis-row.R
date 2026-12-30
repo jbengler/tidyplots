@@ -61,6 +61,21 @@ test_that("values of rows are taken from the data", {
     row_values(bars |> add_x_axis_row(stimulation, labels = c("FALSE" = "no"))),
     c(A = "no", B = "+", C = "no", D = "+")
   )
+  # functions get the original values, without missing values
+  expect_equal(
+    row_values(bars |> add_x_axis_row(amount, labels = \(x) x * 1000)),
+    c(A = "", B = "500", C = "", D = "700")
+  )
+  expect_equal(
+    row_values(bars |> add_x_axis_row(group, labels = ~ substr(.x, 1, 1))),
+    c(A = "p", B = "p", C = "t", D = "t")
+  )
+  expect_equal(
+    row_values(
+      bars |> add_x_axis_row(stimulation, labels = \(x) ifelse(x, "yes", NA))
+    ),
+    c(A = "", B = "yes", C = "", D = "yes")
+  )
   # the title is the name of the variable by default
   expect_equal(labelled$tidyplot$x_axis_rows[[1]]$title, "group")
   # rows follow later changes of the axis
@@ -80,7 +95,10 @@ test_that("wrong input of add_x_axis_row() is reported", {
   expect_error(bars |> add_x_axis_row(group, title = 1), "title")
   expect_error(bars |> add_x_axis_row(group, title = "$a b$"), "plotmath")
   expect_error(bars |> add_x_axis_row(group, labels = c("-", "+")), "named")
-  expect_error(bars |> add_x_axis_row(group, labels = toupper), "named")
+  expect_error(
+    bars |> add_x_axis_row(group, labels = \(x) "x"),
+    "each of the 2"
+  )
   expect_warning(
     bars |> add_x_axis_row(group, labels = c("plcebo" = "-")),
     "plcebo"

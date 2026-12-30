@@ -41,6 +41,7 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 * New `add_x_axis_row()` adds rows with additional information below the x axis, such as `+` and `-` for a treatment, or its dose.
 * Plotmath expressions can now be used within plain text, e.g. `"TNF$alpha$ level"`. Before, the whole text had to be one expression, e.g. `"$TNF*alpha~level$"`, which still works. Dollar signs as in `"$5 to $10"` stay as they are, and `"\\$"` is always a plain dollar sign.
 * The titles of the subplots in `split_plot()` now support plotmath expressions, as axes and legends do. Before, the text was shown with the `$` signs.
+* `rename_x_axis_levels()`, `rename_y_axis_levels()`, and `rename_color_levels()` now also accept a function, e.g. `rename_x_axis_levels(toupper)`.
 * New `remove_clipping()` for disabling plot area clipping.
 * `add_mean_bar()`, `add_median_bar()`, `add_sum_bar()`, and `add_count_bar()` gain a `radius` argument for rounded corners, in mm.
 * `add_mean_area()`, `add_median_area()`, `add_sum_area()`, and `add_count_area()` gain a `gradient_alpha` argument for a color gradient that fades towards the axis. Areas with a gradient get a `linewidth` of `0.25`.

@@ -17,7 +17,8 @@ values are left empty.}
 variable.}
 
 \item{labels}{Named character vector in the format \code{c("old" = "new")} to change
-the text in the row. Values that are not included stay the same. In contrast to
+the text in the row. Values that are not included stay the same. Alternatively,
+a function that takes the values and returns the text. In contrast to
 \code{rename_x_axis_levels()}, this does not change the data or the legend.}
 }
 \value{
@@ -65,6 +66,12 @@ study |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
   add_x_axis_row(stimulation, title = "Stimulation")
+
+# Change the text with a function
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_mean_bar() |>
+  add_x_axis_row(dose, title = "Dose", labels = toupper)
 
 # Title with a plotmath expression
 study |>

@@ -18,7 +18,8 @@ rename_color_levels(plot, new_names)
 \arguments{
 \item{plot}{A \code{tidyplot} generated with the function \code{tidyplot()}.}
 
-\item{new_names}{Named character vector in the format c("old1" = "new1", "old2" = "new2").}
+\item{new_names}{Named character vector in the format \code{c("old1" = "new1", "old2" = "new2")}.
+Alternatively, a function that takes the names and returns the new ones, e.g. \code{toupper}.}
 }
 \value{
 A \code{tidyplot} object.
@@ -45,6 +46,14 @@ study |>
     "B" = "is",
     "C" = "totally",
     "D" = "new"))
+
+# Rename x-axis levels with a function
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_data_points() |>
+  add_mean_bar(alpha = 0.4) |>
+  add_sem_errorbar() |>
+  rename_x_axis_levels(\(x) paste("Group", x))
 
 # Before adjustments
 study |>
