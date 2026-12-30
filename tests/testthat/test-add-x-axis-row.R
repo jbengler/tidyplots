@@ -29,15 +29,25 @@ test_that("rows below the x axis work", {
   both |>
     split_plot(by = group) |>
     vdiffr::expect_doppelganger("x axis rows with free scales", fig = _)
-  bars |>
+})
+
+test_that("rows with plotmath expressions work", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  plot <- bars |>
     add_x_axis_row(stimulation, title = "$TNF*alpha~(ng/ml)$") |>
     add_x_axis_row(
       group,
       title = "$Drug[g]$",
       labels = c("placebo" = "$H[2]*O$")
     ) |>
-    add_x_axis_row(amount, title = "Dose (mg)") |>
-    vdiffr::expect_doppelganger("x axis rows with expressions", fig = _)
+    add_x_axis_row(amount, title = "Dose (mg)")
+  expect_no_error(ggplot2::ggplotGrob(plot))
+
+  # The position of subscripts differs slightly between versions of R
+  testthat::skip_on_ci()
+  testthat::skip_on_cran()
+  vdiffr::expect_doppelganger("x axis rows with expressions", plot)
 })
 
 test_that("values of rows are taken from the data", {

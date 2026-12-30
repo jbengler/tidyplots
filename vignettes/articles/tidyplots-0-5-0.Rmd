@@ -16,13 +16,14 @@ knitr::opts_chunk$set(
 ```
 
 ::: {.lead}
-tidyplots 0.5.0 is now on CRAN. The statistical tests have been rewritten from the ground up, plots can show the experimental design below the x axis, and there are new ways to normalize your data and to style bars and areas. This article shows the highlights. For the full list of changes, see the [changelog](https://jbengler.github.io/tidyplots/news/index.html).
+tidyplots 0.5.0 is a big update. The statistical tests have been rewritten from the ground up, plots can show the experimental design below the x axis, and there are new ways to normalize your data and to style bars and areas. This article shows the highlights. For the full list of changes, see the [changelog](https://jbengler.github.io/tidyplots/news/index.html).
 :::
 
-You can install the new version with:
+tidyplots 0.5.0 will be released on CRAN in January 2027. Until then, you can install the development version from GitHub:
 
 ```{r, eval = FALSE}
-install.packages("tidyplots")
+# install.packages("pak")
+pak::pak("jbengler/tidyplots")
 ```
 
 Here is a plot that uses several of the new features at once:
