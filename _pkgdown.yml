@@ -2,6 +2,11 @@ url: https://jbengler.github.io/tidyplots/
 template:
   bootstrap: 5
 
+# Released versions are published on the main site, development versions
+# (such as 0.5.0.9000) in /dev
+development:
+  mode: auto
+
 authors:
   Jan Broder Engler:
     href: https://github.com/jbengler
