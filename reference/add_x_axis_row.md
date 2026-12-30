@@ -30,8 +30,9 @@ add_x_axis_row(plot, variable, title = NULL, labels = NULL)
 - labels:
 
   Named character vector in the format `c("old" = "new")` to change the
-  text in the row. Values that are not included stay the same. In
-  contrast to
+  text in the row. Values that are not included stay the same.
+  Alternatively, a function that takes the values and returns the text.
+  In contrast to
   [`rename_x_axis_levels()`](https://jbengler.github.io/tidyplots/reference/rename_x_axis_levels.md),
   this does not change the data or the legend.
 
@@ -87,6 +88,13 @@ study |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
   add_x_axis_row(stimulation, title = "Stimulation")
+
+
+# Change the text with a function
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_mean_bar() |>
+  add_x_axis_row(dose, title = "Dose", labels = toupper)
 
 
 # Title with a plotmath expression

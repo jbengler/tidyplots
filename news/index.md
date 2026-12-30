@@ -116,6 +116,11 @@ new. Their arguments may still change.
   [`split_plot()`](https://jbengler.github.io/tidyplots/reference/split_plot.md)
   now support plotmath expressions, as axes and legends do. Before, the
   text was shown with the `$` signs.
+- [`rename_x_axis_levels()`](https://jbengler.github.io/tidyplots/reference/rename_x_axis_levels.md),
+  [`rename_y_axis_levels()`](https://jbengler.github.io/tidyplots/reference/rename_x_axis_levels.md),
+  and
+  [`rename_color_levels()`](https://jbengler.github.io/tidyplots/reference/rename_x_axis_levels.md)
+  now also accept a function, e.g. `rename_x_axis_levels(toupper)`.
 - New
   [`remove_clipping()`](https://jbengler.github.io/tidyplots/reference/remove_clipping.md)
   for disabling plot area clipping.
