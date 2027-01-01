@@ -96,12 +96,82 @@ test_that("values of rows are taken from the data", {
   expect_equal(row_values(renamed)[["new"]], "0.7")
 })
 
+test_that("rows can be computed by a condition", {
+  signs <- c(A = "-", B = "-", C = "+", D = "+")
+  treated_row <- bars |> add_x_axis_row(group == "treatment")
+  expect_equal(row_values(treated_row), signs)
+  expect_equal(
+    treated_row$tidyplot$x_axis_rows[[1]]$title,
+    "group == \"treatment\""
+  )
+  expect_equal(
+    row_values(bars |> add_x_axis_row(stringr::str_detect(group, "treat"))),
+    signs
+  )
+  # other values than TRUE and FALSE, labels, missing values
+  expect_equal(
+    row_values(bars |> add_x_axis_row(amount * 1000)),
+    c(A = "", B = "500", C = "", D = "700")
+  )
+  expect_equal(
+    row_values(
+      bars |> add_x_axis_row(amount > 0.6, labels = c("TRUE" = "yes"))
+    ),
+    c(A = "", B = "-", C = "", D = "yes")
+  )
+  # variables from outside of the data, also in functions
+  wanted <- "treatment"
+  expect_equal(row_values(bars |> add_x_axis_row(group == wanted)), signs)
+  add_row <- function(plot, var, value) {
+    plot |> add_x_axis_row({{ var }} == value)
+  }
+  expect_equal(row_values(bars |> add_row(group, "treatment")), signs)
+  # a `$` in the condition is not an expression
+  pronoun <- bars |> add_x_axis_row(.data$group == .env$wanted)
+  expect_equal(row_values(pronoun), signs)
+  expect_equal(
+    tidyplot_parser(pronoun$tidyplot$x_axis_rows[[1]]$title),
+    ".data$group == .env$wanted"
+  )
+
+  # several rows do not overwrite each other, and stay correct after renaming
+  # the values used in the condition
+  renamed <- bars |>
+    add_x_axis_row(treatment == "D") |>
+    add_x_axis_row(group) |>
+    add_x_axis_row(treatment == "A") |>
+    rename_x_axis_levels(c("D" = "new", "A" = "D")) |>
+    reorder_x_axis_levels("new")
+  expect_equal(
+    row_values(renamed, 1)[c("new", "D", "B")],
+    c(new = "+", D = "-", B = "-")
+  )
+  expect_equal(row_values(renamed, 2)[["new"]], "treatment")
+  expect_equal(
+    row_values(renamed, 3)[c("new", "D", "B")],
+    c(new = "-", D = "+", B = "-")
+  )
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_no_error(ggplot2::ggplotGrob(renamed |> split_plot(by = sex)))
+})
+
 test_that("wrong input of add_x_axis_row() is reported", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   expect_error(bars |> add_x_axis_row(age), "one value for each position")
   expect_error(bars |> add_x_axis_row(nothing), "no variable")
-  expect_error(bars |> add_x_axis_row(paste(group)), "name of a variable")
+  expect_error(bars |> add_x_axis_row(), "missing")
+  expect_error(bars |> add_x_axis_row(\(x) group == x), "not a function")
+  expect_error(bars |> add_x_axis_row(~ .x == "A"), "not a function")
+  expect_error(bars |> add_x_axis_row(c("-", "+")), "at least one variable")
+  expect_error(bars |> add_x_axis_row(TRUE), "at least one variable")
+  expect_error(bars |> add_x_axis_row(group == nothing), "Cannot compute")
+  expect_error(
+    bars |> add_x_axis_row(any(group == "a")),
+    "each row of the data"
+  )
+  expect_error(bars |> add_x_axis_row(score > 10), "score > 10.*one value")
   expect_error(bars |> add_x_axis_row(group, title = 1), "title")
   expect_error(bars |> add_x_axis_row(group, title = "$a b$"), "plotmath")
   expect_error(bars |> add_x_axis_row(group, labels = c("-", "+")), "named")

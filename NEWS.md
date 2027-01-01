@@ -38,7 +38,7 @@ All `add_test_*()` functions and `get_stats()` are marked as experimental in thi
 ### Other improvements
 
 * New `normalize_x()`, `normalize_y()`, and `normalize_color()` for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.
-* New `add_x_axis_row()` adds rows with additional information below the x axis, such as `+` and `-` for a treatment, or its dose.
+* New `add_x_axis_row()` adds rows with additional information below the x axis, such as `+` and `-` for a treatment, or its dose. The rows show a variable, or a condition such as `group == "treatment"`.
 * Plotmath expressions can now be used within plain text, e.g. `"TNF$alpha$ level"`. Before, the whole text had to be one expression, e.g. `"$TNF*alpha~level$"`, which still works. Dollar signs as in `"$5 to $10"` stay as they are, and `"\\$"` is always a plain dollar sign.
 * The titles of the subplots in `split_plot()` now support plotmath expressions, as axes and legends do. Before, the text was shown with the `$` signs.
 * `rename_x_axis_levels()`, `rename_y_axis_levels()`, and `rename_color_levels()` now also accept a function, e.g. `rename_x_axis_levels(toupper)`.

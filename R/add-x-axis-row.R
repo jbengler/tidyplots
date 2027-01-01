@@ -3,11 +3,11 @@
 #' Adds a row with additional information below the x axis, such as `+` and `-`
 #' for a treatment, or its dose. Use it several times to stack rows.
 #'
-#' @param variable Variable to show in the row. It must have one value for each
-#'  position on the x axis. `TRUE` and `FALSE` are shown as `+` and `-`, missing
-#'  values are left empty.
+#' @param variable Variable to show in the row, or a condition such as
+#'  `group == "treatment"`. It must have one value for each position on the x axis.
+#'  `TRUE` and `FALSE` are shown as `+` and `-`, missing values are left empty.
 #' @param title Title on the left of the row. Defaults to `NULL`, the name of the
-#'  variable.
+#'  variable or the text of the condition.
 #' @param labels Named character vector in the format `c("old" = "new")` to change
 #'  the text in the row. Values that are not included stay the same. Alternatively,
 #'  a function that takes the values and returns the text. In contrast to
@@ -44,12 +44,12 @@
 #'   remove_x_axis_labels() |>
 #'   remove_x_axis_title()
 #'
-#' # `TRUE` and `FALSE` are shown as + and -
+#' # Show + and - depending on a condition
 #' study |>
-#'   dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
 #'   tidyplot(x = treatment, y = score) |>
 #'   add_mean_bar() |>
-#'   add_x_axis_row(stimulation, title = "Stimulation")
+#'   add_x_axis_row(group == "treatment", title = "Treated") |>
+#'   add_x_axis_row(treatment %in% c("B", "D"), title = "Stimulation")
 #'
 #' # Change the text with a function
 #' study |>
@@ -59,10 +59,9 @@
 #'
 #' # Title with a plotmath expression
 #' study |>
-#'   dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
 #'   tidyplot(x = treatment, y = score) |>
 #'   add_mean_bar() |>
-#'   add_x_axis_row(stimulation, title = "TNF$alpha$")
+#'   add_x_axis_row(treatment %in% c("B", "D"), title = "TNF$alpha$")
 #'
 #' @export
 add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
@@ -72,14 +71,23 @@ add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
   }
   variable <- rlang::enquo(variable)
   if (
-    !rlang::quo_is_symbol(variable) &&
-      !rlang::is_string(rlang::quo_get_expr(variable))
+    rlang::quo_is_symbol(variable) ||
+      rlang::is_string(rlang::quo_get_expr(variable))
   ) {
-    cli::cli_abort("{.arg variable} must be the name of a variable.")
-  }
-  variable <- rlang::as_name(variable)
-  if (!variable %in% names(plot$data)) {
-    cli::cli_abort("The data has no variable {.val {variable}}.")
+    variable <- rlang::as_name(variable)
+    name <- variable
+    if (!variable %in% names(plot$data)) {
+      cli::cli_abort("The data has no variable {.val {variable}}.")
+    }
+  } else {
+    name <- rlang::as_label(variable)
+    value <- x_axis_row_condition(plot, variable)
+    # The result is stored in the data, as the condition would no longer be true
+    # after renaming the values, e.g. by `rename_x_axis_levels()`
+    variable <- paste0(".x_axis_row_", length(plot$tidyplot$x_axis_rows) + 1)
+    new_data <- plot$data
+    new_data[[variable]] <- value
+    plot <- update_data(plot, new_data)
   }
   if (!is.null(title) && !rlang::is_string(title)) {
     cli::cli_abort("{.arg title} must be a single text.")
@@ -93,14 +101,21 @@ add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
       "{.arg labels} must be a function or a named character vector in the format {.code c(\"old\" = \"new\")}."
     )
   }
-  row <- list(variable = variable, title = title %||% variable, labels = labels)
+  row <- list(
+    variable = variable,
+    name = name,
+    # a `$` in a condition does not start an expression
+    title = title %||%
+      if (name == variable) name else gsub("$", "\\$", name, fixed = TRUE),
+    labels = labels
+  )
 
   unknown <- if (!is_label_function(labels)) {
     setdiff(names(labels), as.character(plot$data[[variable]]))
   }
   if (length(unknown) > 0) {
     cli::cli_warn(
-      "{.val {variable}} has no value {.val {unknown}}, used in {.arg labels}."
+      "{.val {name}} has no value {.val {unknown}}, used in {.arg labels}."
     )
   }
   # shows errors now instead of when the plot is drawn
@@ -109,6 +124,50 @@ add_x_axis_row <- function(plot, variable, title = NULL, labels = NULL) {
 
   plot$tidyplot$x_axis_rows <- c(plot$tidyplot$x_axis_rows, list(row))
   plot
+}
+
+# Values of a condition such as `group == "treatment"`, one for each row of the data
+x_axis_row_condition <- function(
+  plot,
+  condition,
+  call = rlang::caller_env()
+) {
+  if (rlang::quo_is_missing(condition)) {
+    cli::cli_abort("{.arg variable} is missing.", call = call)
+  }
+  expr <- rlang::quo_squash(condition)
+  if (is.function(expr) || rlang::is_call(expr, c("function", "~"))) {
+    cli::cli_abort(
+      c(
+        "{.arg variable} must be a variable or a condition, not a function.",
+        "i" = "Write the condition directly, e.g. {.code group == \"treatment\"}."
+      ),
+      call = call
+    )
+  }
+  if (!any(all.vars(expr) %in% c(names(plot$data), ".data"))) {
+    cli::cli_abort(
+      "{.arg variable} must use at least one variable of the data.",
+      call = call
+    )
+  }
+  value <- rlang::try_fetch(
+    rlang::eval_tidy(condition, plot$data),
+    error = function(cnd) {
+      cli::cli_abort(
+        "Cannot compute {.code {rlang::as_label(condition)}}.",
+        parent = cnd,
+        call = call
+      )
+    }
+  )
+  if (!is.atomic(value) || length(value) != nrow(plot$data)) {
+    cli::cli_abort(
+      "{.code {rlang::as_label(condition)}} must give one value for each row of the data.",
+      call = call
+    )
+  }
+  value
 }
 
 # Text of a row, named by the levels of the x axis
@@ -125,7 +184,7 @@ x_axis_row_values <- function(plot, row, call = rlang::caller_env()) {
     found <- values$value[values$x == several[1]]
     cli::cli_abort(
       c(
-        "{.val {row$variable}} must have one value for each position on the x axis.",
+        "{.val {row$name}} must have one value for each position on the x axis.",
         "x" = "{.val {several[1]}} has the values {.val {found}}."
       ),
       call = call

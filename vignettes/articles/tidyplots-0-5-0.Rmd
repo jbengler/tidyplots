@@ -19,11 +19,10 @@ knitr::opts_chunk$set(
 tidyplots 0.5.0 is a big update. The statistical tests have been rewritten from the ground up, plots can show the experimental design below the x axis, and there are new ways to normalize your data and to style bars and areas. This article shows the highlights. For the full list of changes, see the [changelog](https://jbengler.github.io/tidyplots/news/index.html).
 :::
 
-tidyplots 0.5.0 will be released on CRAN in January 2027. Until then, you can install the development version from GitHub:
+The new version can be installed from CRAN using:
 
 ```{r, eval = FALSE}
-# install.packages("pak")
-pak::pak("jbengler/tidyplots")
+install.packages("tidyplots")
 ```
 
 Here is a plot that uses several of the new features at once:
@@ -35,24 +34,20 @@ study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_bar(alpha = 0.4, radius = 1) |>
   add_sem_errorbar() |>
-  add_data_points() |>
+  add_data_points_beeswarm() |>
+  add_test_omnibus() |> 
   add_test_letters(hide_info = TRUE) |>
-  add_x_axis_row(group,
-                 title = "Treatment",
-                 labels = c("placebo" = "-", "treatment" = "+")) |>
-  add_x_axis_row(dose,
-                 title = "Dose (mg)",
-                 labels = c("high" = "2.5", "low" = "0.5")) |>
-  normalize_y(one = treatment == "A") |>
+  add_x_axis_row(group == "treatment", title = "Treated") |>
+  add_x_axis_row(dose == "high", title = "High dose") |>
+  normalize_y(one = treatment == "C") |>
   adjust_y_axis_title("Fold change of score") |>
   remove_x_axis_labels() |>
-  remove_x_axis_title() |>
-  remove_legend()
+  remove_x_axis_title()
 ```
 
 # Statistics, rewritten
 
-Until now, tidyplots relied on another package to compute and draw statistical tests. In 0.5.0, it does both itself. The new article [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html) compares the p values with independent references.
+Until now, tidyplots relied on `ggpubr` to compute and draw statistical tests. In 0.5.0, it does both itself. The new article [Validating statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html) compares the p values with independent references.
 
 As this code is new, all `add_test_*()` functions and `get_stats()` are marked as experimental in this release. Please [report](https://github.com/jbengler/tidyplots/issues) anything that looks wrong.
 
@@ -72,9 +67,9 @@ study |>
   add_test_pvalue(method = "games_howell", hide_ns = TRUE)
 ```
 
-## Letters instead of brackets
+## Compact letter display
 
-With many groups, brackets can take up a lot of space. `add_test_letters()` adds letters instead. Groups that share a letter are not significantly different.
+With many groups, brackets can take up a lot of space. `add_test_letters()` adds letters instead. This is called compact letter display and is common in plant science, for example. Groups that share a letter are not significantly different.
 
 ```{r}
 study |>
@@ -87,7 +82,7 @@ study |>
 
 ## Get the full results
 
-`get_stats()` returns the results of all tests in a plot, for example for the supplement of a paper.
+`get_stats()` returns the results of all tests in a plot, for example for the figure legends or the supplement of a paper.
 
 ```{r}
 study |>
@@ -121,20 +116,55 @@ Outside of statistics, `add_heatmap()` with `scale = "row"` or `scale = "column"
 
 # Rows below the x axis
 
-Many experiments combine several treatments. `add_x_axis_row()` shows them below the x axis, one row for each variable. `TRUE` and `FALSE` are shown as `+` and `-`.
+Many experiments combine several treatments. `add_x_axis_row()` shows them below the x axis, one row at a time. Use a condition to show `+` and `-`:
 
 ```{r, fig.asp = 0.9}
 study |>
-  dplyr::mutate(
-    treated = group == "treatment",
-    high_dose = dose == "high"
-  ) |>
   tidyplot(x = treatment, y = score) |>
-  add_mean_bar(alpha = 0.4) |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  add_x_axis_row(treated, title = "Treated") |>
-  add_x_axis_row(high_dose, title = "High dose") |>
+  add_boxplot() |> 
+  add_x_axis_row(group == "treatment", title = "Treated") |>
+  add_x_axis_row(group == "placebo", title = "Placebo") |>
+  add_x_axis_row(dose == "high", title = "High dose") |>
+  add_x_axis_row(dose == "low", title = "Low dose") |>
+  remove_x_axis_labels() |>
+  remove_x_axis_title()
+```
+
+The same also works for function calls that return `TRUE` or `FALSE`.
+
+```{r, fig.asp = 0.9}
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_boxplot() |> 
+  add_x_axis_row(stringr::str_detect(group, "plac"), title = "Placebo") |>
+  remove_x_axis_labels() |>
+  remove_x_axis_title()
+```
+
+You can also display the labels from the data.
+
+```{r, fig.asp = 0.9}
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_boxplot() |> 
+  add_x_axis_row(group, title = "Treatment") |>
+  add_x_axis_row(dose, title = "Dose") |>
+  remove_x_axis_labels() |>
+  remove_x_axis_title()
+```
+
+Or rename existing labels to shorter ones.
+
+```{r, fig.asp = 0.9}
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_boxplot() |> 
+  add_x_axis_row(group,
+                 title = "Treatment",
+                 labels = c("placebo" = "-", "treatment" = "+")) |>
+  add_x_axis_row(dose,
+                 title = "Dose (mg)",
+                 labels = c("high" = "2.5", "low" = "0.5")) |>
   remove_x_axis_labels() |>
   remove_x_axis_title()
 ```
@@ -143,19 +173,27 @@ The rows come from your data. So they stay correct when you reorder or sort the 
 
 # Normalize within the plot
 
-`normalize_y()` turns values into a fold change, a difference from baseline, or a scale between two references. You choose the reference with a condition. Here, the mean of treatment A becomes 1:
+`normalize_y()` turns values into a fold change, a difference from baseline, or a scale between two references. You choose the reference with a condition. Here, the median of treatment C becomes 1:
 
 ```{r}
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
-  add_mean_bar(alpha = 0.4) |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  normalize_y(one = treatment == "A") |>
+  add_boxplot() |>
+  normalize_y(one = treatment == "C", fun = median) |>
   adjust_y_axis_title("Fold change")
 ```
 
-With `zero`, the reference is subtracted. This plot shows how much each year differs from the average of 1961 to 1990, computed separately for each month:
+In this example, values are scaled between the median of treatment A (set to zero) and treatment C (set to one).
+
+```{r}
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_boxplot() |>
+  normalize_y(zero = treatment == "A", one = treatment == "C", fun = median) |>
+  adjust_y_axis_title("Scaled score")
+```
+
+With `zero` alone, the reference is only subtracted. This plot shows how much each year differs from the average of 1961 to 1990, computed separately for each month:
 
 ```{r}
 climate |>
@@ -184,9 +222,11 @@ study |>
 
 This also works for the names of groups on axes, in legends, and as titles of subplots. You can find more details in [Advanced plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 
-# Rounded bars and color gradients
+# Eye candy
 
-Bars can have rounded corners. The `radius` is given in mm.
+Bars can now have rounded corners and the area fill can carry a gradient. Both are purely decorative and can make a plot harder to read, so use them with care.
+
+The `radius` of the corners is given in mm.
 
 ```{r}
 study |>
@@ -213,4 +253,4 @@ time_course |>
 
 # Thank you
 
-A big thank you to everyone who reported issues, asked questions, and contributed code. Special thanks to [\@M-Colley](https://github.com/M-Colley), who found and fixed bugs in many places, and to [\@lhdjung](https://github.com/lhdjung), who made tidyplots much lighter to install.
+A big thank you to everyone who reported issues, asked questions, and contributed code. Special thanks to [\@M-Colley](https://github.com/M-Colley), who found and fixed bugs in many places, and to [\@lhdjung](https://github.com/lhdjung) for the initiative to make tidyplots much lighter to install.

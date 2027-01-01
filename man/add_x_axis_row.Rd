@@ -9,12 +9,12 @@ add_x_axis_row(plot, variable, title = NULL, labels = NULL)
 \arguments{
 \item{plot}{A \code{tidyplot} generated with the function \code{tidyplot()}.}
 
-\item{variable}{Variable to show in the row. It must have one value for each
-position on the x axis. \code{TRUE} and \code{FALSE} are shown as \code{+} and \code{-}, missing
-values are left empty.}
+\item{variable}{Variable to show in the row, or a condition such as
+\code{group == "treatment"}. It must have one value for each position on the x axis.
+\code{TRUE} and \code{FALSE} are shown as \code{+} and \code{-}, missing values are left empty.}
 
 \item{title}{Title on the left of the row. Defaults to \code{NULL}, the name of the
-variable.}
+variable or the text of the condition.}
 
 \item{labels}{Named character vector in the format \code{c("old" = "new")} to change
 the text in the row. Values that are not included stay the same. Alternatively,
@@ -60,12 +60,12 @@ study |>
   remove_x_axis_labels() |>
   remove_x_axis_title()
 
-# `TRUE` and `FALSE` are shown as + and -
+# Show + and - depending on a condition
 study |>
-  dplyr::mutate(stimulation = treatment \%in\% c("B", "D")) |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
-  add_x_axis_row(stimulation, title = "Stimulation")
+  add_x_axis_row(group == "treatment", title = "Treated") |>
+  add_x_axis_row(treatment \%in\% c("B", "D"), title = "Stimulation")
 
 # Change the text with a function
 study |>
@@ -75,9 +75,8 @@ study |>
 
 # Title with a plotmath expression
 study |>
-  dplyr::mutate(stimulation = treatment \%in\% c("B", "D")) |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
-  add_x_axis_row(stimulation, title = "TNF$alpha$")
+  add_x_axis_row(treatment \%in\% c("B", "D"), title = "TNF$alpha$")
 
 }
