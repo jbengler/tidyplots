@@ -66,14 +66,14 @@ for a treatment, or its dose. Use it several times to stack rows.</p>
 
 
 <dt id="arg-variable">variable<a class="anchor" aria-label="anchor" href="#arg-variable"></a></dt>
-<dd><p>Variable to show in the row. It must have one value for each
-position on the x axis. <code>TRUE</code> and <code>FALSE</code> are shown as <code>+</code> and <code>-</code>, missing
-values are left empty.</p></dd>
+<dd><p>Variable to show in the row, or a condition such as
+<code>group == "treatment"</code>. It must have one value for each position on the x axis.
+<code>TRUE</code> and <code>FALSE</code> are shown as <code>+</code> and <code>-</code>, missing values are left empty.</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>Title on the left of the row. Defaults to <code>NULL</code>, the name of the
-variable.</p></dd>
+variable or the text of the condition.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -123,12 +123,12 @@ See examples and <a href="https://jbengler.github.io/tidyplots/articles/Advanced
 <span class="r-in"><span>  <span class="fu"><a href="remove_x_axis.html">remove_x_axis_title</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="add_x_axis_row-2.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># `TRUE` and `FALSE` are shown as + and -</span></span></span>
+<span class="r-in"><span><span class="co"># Show + and - depending on a condition</span></span></span>
 <span class="r-in"><span><span class="va">study</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>stimulation <span class="op">=</span> <span class="va">treatment</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="st">"D"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">treatment</span>, y <span class="op">=</span> <span class="va">score</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_mean_bar.html">add_mean_bar</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">add_x_axis_row</span><span class="op">(</span><span class="va">stimulation</span>, title <span class="op">=</span> <span class="st">"Stimulation"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_x_axis_row</span><span class="op">(</span><span class="va">group</span> <span class="op">==</span> <span class="st">"treatment"</span>, title <span class="op">=</span> <span class="st">"Treated"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_x_axis_row</span><span class="op">(</span><span class="va">treatment</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="st">"D"</span><span class="op">)</span>, title <span class="op">=</span> <span class="st">"Stimulation"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="add_x_axis_row-3.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Change the text with a function</span></span></span>
@@ -140,10 +140,9 @@ See examples and <a href="https://jbengler.github.io/tidyplots/articles/Advanced
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Title with a plotmath expression</span></span></span>
 <span class="r-in"><span><span class="va">study</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>stimulation <span class="op">=</span> <span class="va">treatment</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="st">"D"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tidyplot.html">tidyplot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">treatment</span>, y <span class="op">=</span> <span class="va">score</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_mean_bar.html">add_mean_bar</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">add_x_axis_row</span><span class="op">(</span><span class="va">stimulation</span>, title <span class="op">=</span> <span class="st">"TNF$alpha$"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_x_axis_row</span><span class="op">(</span><span class="va">treatment</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="st">"D"</span><span class="op">)</span>, title <span class="op">=</span> <span class="st">"TNF$alpha$"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="add_x_axis_row-5.png" alt="" width="800" height="600"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

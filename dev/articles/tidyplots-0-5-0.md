@@ -7,13 +7,11 @@ style bars and areas. This article shows the highlights. For the full
 list of changes, see the
 [changelog](https://jbengler.github.io/tidyplots/news/index.html).
 
-tidyplots 0.5.0 will be released on CRAN in January 2027. Until then,
-you can install the development version from GitHub:
+The new version can be installed from CRAN using:
 
 ``` r
 
-# install.packages("pak")
-pak::pak("jbengler/tidyplots")
+install.packages("tidyplots")
 ```
 
 Here is a plot that uses several of the new features at once:
@@ -26,28 +24,23 @@ study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
   add_mean_bar(alpha = 0.4, radius = 1) |>
   add_sem_errorbar() |>
-  add_data_points() |>
+  add_data_points_beeswarm() |>
+  add_test_omnibus() |> 
   add_test_letters(hide_info = TRUE) |>
-  add_x_axis_row(group,
-                 title = "Treatment",
-                 labels = c("placebo" = "-", "treatment" = "+")) |>
-  add_x_axis_row(dose,
-                 title = "Dose (mg)",
-                 labels = c("high" = "2.5", "low" = "0.5")) |>
-  normalize_y(one = treatment == "A") |>
+  add_x_axis_row(group == "treatment", title = "Treated") |>
+  add_x_axis_row(dose == "high", title = "High dose") |>
+  normalize_y(one = treatment == "C") |>
   adjust_y_axis_title("Fold change of score") |>
   remove_x_axis_labels() |>
-  remove_x_axis_title() |>
-  remove_legend()
+  remove_x_axis_title()
 ```
 
 ![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-3-1.png)
 
 ## Statistics, rewritten
 
-Until now, tidyplots relied on another package to compute and draw
-statistical tests. In 0.5.0, it does both itself. The new article
-[Validating
+Until now, tidyplots relied on `ggpubr` to compute and draw statistical
+tests. In 0.5.0, it does both itself. The new article [Validating
 statistics](https://jbengler.github.io/tidyplots/articles/Validating-statistics.html)
 compares the p values with independent references.
 
@@ -84,12 +77,13 @@ study |>
 
 ![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-4-1.png)
 
-### Letters instead of brackets
+### Compact letter display
 
 With many groups, brackets can take up a lot of space.
 [`add_test_letters()`](https://jbengler.github.io/tidyplots/dev/reference/add_test_letters.md)
-adds letters instead. Groups that share a letter are not significantly
-different.
+adds letters instead. This is called compact letter display and is
+common in plant science, for example. Groups that share a letter are not
+significantly different.
 
 ``` r
 
@@ -106,8 +100,8 @@ study |>
 ### Get the full results
 
 [`get_stats()`](https://jbengler.github.io/tidyplots/dev/reference/get_stats.md)
-returns the results of all tests in a plot, for example for the
-supplement of a paper.
+returns the results of all tests in a plot, for example for the figure
+legends or the supplement of a paper.
 
 ``` r
 
@@ -171,27 +165,71 @@ argument `unit` is now called `units`.
 
 Many experiments combine several treatments.
 [`add_x_axis_row()`](https://jbengler.github.io/tidyplots/dev/reference/add_x_axis_row.md)
-shows them below the x axis, one row for each variable. `TRUE` and
-`FALSE` are shown as `+` and `-`.
+shows them below the x axis, one row at a time. Use a condition to show
+`+` and `-`:
 
 ``` r
 
 study |>
-  dplyr::mutate(
-    treated = group == "treatment",
-    high_dose = dose == "high"
-  ) |>
   tidyplot(x = treatment, y = score) |>
-  add_mean_bar(alpha = 0.4) |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  add_x_axis_row(treated, title = "Treated") |>
-  add_x_axis_row(high_dose, title = "High dose") |>
+  add_boxplot() |> 
+  add_x_axis_row(group == "treatment", title = "Treated") |>
+  add_x_axis_row(group == "placebo", title = "Placebo") |>
+  add_x_axis_row(dose == "high", title = "High dose") |>
+  add_x_axis_row(dose == "low", title = "Low dose") |>
   remove_x_axis_labels() |>
   remove_x_axis_title()
 ```
 
 ![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-8-1.png)
+
+The same also works for function calls that return `TRUE` or `FALSE`.
+
+``` r
+
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_boxplot() |> 
+  add_x_axis_row(stringr::str_detect(group, "plac"), title = "Placebo") |>
+  remove_x_axis_labels() |>
+  remove_x_axis_title()
+```
+
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-9-1.png)
+
+You can also display the labels from the data.
+
+``` r
+
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_boxplot() |> 
+  add_x_axis_row(group, title = "Treatment") |>
+  add_x_axis_row(dose, title = "Dose") |>
+  remove_x_axis_labels() |>
+  remove_x_axis_title()
+```
+
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-10-1.png)
+
+Or rename existing labels to shorter ones.
+
+``` r
+
+study |>
+  tidyplot(x = treatment, y = score) |>
+  add_boxplot() |> 
+  add_x_axis_row(group,
+                 title = "Treatment",
+                 labels = c("placebo" = "-", "treatment" = "+")) |>
+  add_x_axis_row(dose,
+                 title = "Dose (mg)",
+                 labels = c("high" = "2.5", "low" = "0.5")) |>
+  remove_x_axis_labels() |>
+  remove_x_axis_title()
+```
+
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-11-1.png)
 
 The rows come from your data. So they stay correct when you reorder or
 sort the x axis.
@@ -201,24 +239,36 @@ sort the x axis.
 [`normalize_y()`](https://jbengler.github.io/tidyplots/dev/reference/normalize_y.md)
 turns values into a fold change, a difference from baseline, or a scale
 between two references. You choose the reference with a condition. Here,
-the mean of treatment A becomes 1:
+the median of treatment C becomes 1:
 
 ``` r
 
 study |>
   tidyplot(x = treatment, y = score, color = treatment) |>
-  add_mean_bar(alpha = 0.4) |>
-  add_sem_errorbar() |>
-  add_data_points() |>
-  normalize_y(one = treatment == "A") |>
+  add_boxplot() |>
+  normalize_y(one = treatment == "C", fun = median) |>
   adjust_y_axis_title("Fold change")
 ```
 
-![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-9-1.png)
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-12-1.png)
 
-With `zero`, the reference is subtracted. This plot shows how much each
-year differs from the average of 1961 to 1990, computed separately for
-each month:
+In this example, values are scaled between the median of treatment A
+(set to zero) and treatment C (set to one).
+
+``` r
+
+study |>
+  tidyplot(x = treatment, y = score, color = treatment) |>
+  add_boxplot() |>
+  normalize_y(zero = treatment == "A", one = treatment == "C", fun = median) |>
+  adjust_y_axis_title("Scaled score")
+```
+
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-13-1.png)
+
+With `zero` alone, the reference is only subtracted. This plot shows how
+much each year differs from the average of 1961 to 1990, computed
+separately for each month:
 
 ``` r
 
@@ -230,7 +280,7 @@ climate |>
   adjust_y_axis_title("Temperature anomaly (°C)")
 ```
 
-![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-10-1.png)
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-14-1.png)
 
 [`normalize_x()`](https://jbengler.github.io/tidyplots/dev/reference/normalize_y.md)
 and
@@ -254,15 +304,19 @@ study |>
   adjust_y_axis_title("$CD4^'+'$ T cells per $mm^2$")
 ```
 
-![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-11-1.png)
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-15-1.png)
 
 This also works for the names of groups on axes, in legends, and as
 titles of subplots. You can find more details in [Advanced
 plotting](https://jbengler.github.io/tidyplots/articles/Advanced-plotting.html#special-characters).
 
-## Rounded bars and color gradients
+## Eye candy
 
-Bars can have rounded corners. The `radius` is given in mm.
+Bars can now have rounded corners and the area fill can carry a
+gradient. Both are purely decorative and can make a plot harder to read,
+so use them with care.
+
+The `radius` of the corners is given in mm.
 
 ``` r
 
@@ -272,7 +326,7 @@ study |>
   add_sem_errorbar()
 ```
 
-![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-12-1.png)
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-16-1.png)
 
 Areas can fade towards the axis with `gradient_alpha`:
 
@@ -284,7 +338,7 @@ time_course |>
   add_mean_area(gradient_alpha = 0.5)
 ```
 
-![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-13-1.png)
+![](tidyplots-0-5-0_files/figure-html/unnamed-chunk-17-1.png)
 
 ## And more
 
@@ -302,5 +356,5 @@ time_course |>
 A big thank you to everyone who reported issues, asked questions, and
 contributed code. Special thanks to
 [@M-Colley](https://github.com/M-Colley), who found and fixed bugs in
-many places, and to [@lhdjung](https://github.com/lhdjung), who made
-tidyplots much lighter to install.
+many places, and to [@lhdjung](https://github.com/lhdjung) for the
+initiative to make tidyplots much lighter to install.

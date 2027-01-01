@@ -87,7 +87,7 @@
 <div class="section level4">
 <h4 id="other-improvements-development-version">Other improvements<a class="anchor" aria-label="anchor" href="#other-improvements-development-version"></a></h4>
 <ul><li>New <code><a href="../reference/normalize_y.html">normalize_x()</a></code>, <code><a href="../reference/normalize_y.html">normalize_y()</a></code>, and <code><a href="../reference/normalize_y.html">normalize_color()</a></code> for normalizing continuous values relative to reference rows, e.g. as fold change, baseline subtraction, or scaling between two references.</li>
-<li>New <code><a href="../reference/add_x_axis_row.html">add_x_axis_row()</a></code> adds rows with additional information below the x axis, such as <code>+</code> and <code>-</code> for a treatment, or its dose.</li>
+<li>New <code><a href="../reference/add_x_axis_row.html">add_x_axis_row()</a></code> adds rows with additional information below the x axis, such as <code>+</code> and <code>-</code> for a treatment, or its dose. The rows show a variable, or a condition such as <code>group == "treatment"</code>.</li>
 <li>Plotmath expressions can now be used within plain text, e.g. <code>"TNF$alpha$ level"</code>. Before, the whole text had to be one expression, e.g. <code>"$TNF*alpha~level$"</code>, which still works. Dollar signs as in <code>"$5 to $10"</code> stay as they are, and <code>"\\$"</code> is always a plain dollar sign.</li>
 <li>The titles of the subplots in <code><a href="../reference/split_plot.html">split_plot()</a></code> now support plotmath expressions, as axes and legends do. Before, the text was shown with the <code>$</code> signs.</li>
 <li>

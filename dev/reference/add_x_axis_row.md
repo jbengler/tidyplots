@@ -18,14 +18,15 @@ add_x_axis_row(plot, variable, title = NULL, labels = NULL)
 
 - variable:
 
-  Variable to show in the row. It must have one value for each position
-  on the x axis. `TRUE` and `FALSE` are shown as `+` and `-`, missing
+  Variable to show in the row, or a condition such as
+  `group == "treatment"`. It must have one value for each position on
+  the x axis. `TRUE` and `FALSE` are shown as `+` and `-`, missing
   values are left empty.
 
 - title:
 
   Title on the left of the row. Defaults to `NULL`, the name of the
-  variable.
+  variable or the text of the condition.
 
 - labels:
 
@@ -82,12 +83,12 @@ study |>
   remove_x_axis_title()
 
 
-# `TRUE` and `FALSE` are shown as + and -
+# Show + and - depending on a condition
 study |>
-  dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
-  add_x_axis_row(stimulation, title = "Stimulation")
+  add_x_axis_row(group == "treatment", title = "Treated") |>
+  add_x_axis_row(treatment %in% c("B", "D"), title = "Stimulation")
 
 
 # Change the text with a function
@@ -99,9 +100,8 @@ study |>
 
 # Title with a plotmath expression
 study |>
-  dplyr::mutate(stimulation = treatment %in% c("B", "D")) |>
   tidyplot(x = treatment, y = score) |>
   add_mean_bar() |>
-  add_x_axis_row(stimulation, title = "TNF$alpha$")
+  add_x_axis_row(treatment %in% c("B", "D"), title = "TNF$alpha$")
 
 ```

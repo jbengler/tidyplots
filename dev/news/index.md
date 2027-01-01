@@ -106,7 +106,8 @@ new. Their arguments may still change.
 - New
   [`add_x_axis_row()`](https://jbengler.github.io/tidyplots/dev/reference/add_x_axis_row.md)
   adds rows with additional information below the x axis, such as `+`
-  and `-` for a treatment, or its dose.
+  and `-` for a treatment, or its dose. The rows show a variable, or a
+  condition such as `group == "treatment"`.
 - Plotmath expressions can now be used within plain text,
   e.g. `"TNF$alpha$ level"`. Before, the whole text had to be one
   expression, e.g. `"$TNF*alpha~level$"`, which still works. Dollar
